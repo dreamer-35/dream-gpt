@@ -171,6 +171,12 @@
     color:#0a4ba6;font-weight:600;
     box-shadow:0 1px 4px rgba(10,132,255,0.15);
   }
+  #robotics-tabs .short-title{display:none}
+  @media(max-width:640px){
+    #robotics-tabs .full-title{display:none}
+    #robotics-tabs .short-title{display:inline}
+    #robotics-tabs .tab-btn{flex:1 1 0;min-width:0;padding:8px 1px}
+  }
   .tab-panels{position:relative}
   .tab-panel{display:none;animation:fadeUp .3s ease both}
   .tab-panel.on{display:block}
@@ -424,6 +430,7 @@
   .ev-infer{background:rgba(139,92,246,0.18);color:#5b21b6;border:1px solid rgba(139,92,246,0.42)}    /* 🧠 推断 */
   .ev-eng{background:rgba(10,132,255,0.16);color:#0a4ba6;border:1px solid rgba(10,132,255,0.42)}       /* 📐 工程常识 */
   .ev-public{background:rgba(217,119,6,0.16);color:#92570c;border:1px solid rgba(217,119,6,0.42)}      /* 📖 官方公开 */
+  .ev-community{background:rgba(219,39,119,0.12);color:#9d174d;border:1px solid rgba(219,39,119,0.38)} /* 💬 社区自述 */
   .ev-legend{display:flex;flex-wrap:wrap;gap:8px;padding:12px 14px;background:rgba(255,255,255,0.55);border:1px solid rgba(170,195,230,0.3);border-radius:12px;margin:10px 0 18px;font-size:12.5px;color:var(--fg-2);align-items:center}
   .ev-legend strong{color:var(--fg);margin-right:4px}
 
@@ -559,6 +566,14 @@
     <li><a href="#training" class="nav-featured"><span class="num">27</span>训练管道 · RL</a></li>
     <li><a href="#data-pipe" class="nav-hot"><span class="num">28</span>训练数据管道</a></li>
 
+    <li class="nav-sect">VLM、VLA 与具身智能</li>
+    <li><a href="#stream-vlm" class="nav-featured"><span class="num">29</span>Streaming VLM</a></li>
+    <li><a href="#gui-robot" class="nav-featured"><span class="num">30</span>从桌面到机器人</a></li>
+    <li><a href="#vla-rtc" class="nav-featured"><span class="num">31</span>VLA 与实时控制</a></li>
+    <li><a href="#world-dynamics" class="nav-featured"><span class="num">32</span>世界模型与时延</a></li>
+    <li><a href="#trajectory-data" class="nav-featured"><span class="num">33</span>轨迹与 Data Infra</a></li>
+    <li><a href="#robot-trials" class="nav-featured"><span class="num">34</span>真机实验与争议</a></li>
+
     <li class="nav-sect">架构层</li>
     <li><a href="#arch"><span class="num">01</span>三进程架构</a></li>
     <li><a href="#rtc"><span class="num">02</span>WebRTC 链路</a></li>
@@ -587,6 +602,7 @@
     <li class="nav-sect">附录</li>
     <li><a href="#glossary" class="nav-warm"><span class="num">G</span>术语词典</a></li>
     <li><a href="#evidence" class="nav-warm"><span class="num">E</span>二进制证据索引</a></li>
+    <li><a href="#robotics-files" class="nav-warm"><span class="num">F</span>具身智能资料与数据</a></li>
   </ul>
 </aside>
 
@@ -1318,6 +1334,7 @@ codex.turn.token_usage.reasoning_output_tokens = 63</code></pre>
     <span class="ev ev-public">📖 官方公开</span>来自 System Card / 博客 / 定价页。
     <span class="ev ev-eng">📐 工程常识</span>业界已成熟技术/物理不等式/数学推算。
     <span class="ev ev-infer">🧠 推断</span>黑盒部分的合理猜测，可能不唯一。
+    <span class="ev ev-community">💬 社区自述</span>演示者原帖、开源目录及转述其说法的媒体报道，未经独立复现（第 29–34 章使用）。
   </div>
 
   <h3>23.1 四路输入的时空对齐</h3>
@@ -2320,6 +2337,552 @@ GPT-6.1 Base
   </div>
 </section>
 
+
+<!-- 29 STREAMING VLM -->
+<section id="stream-vlm" data-robotics>
+  <h2>29 · Streaming VLM 与持续视觉感知</h2>
+  <p>夹爪合上了，积木却还在桌上。只有把闭合前后的画面和刚才的动作对齐，才能分辨“夹爪已闭合”和“积木已抓住”。对视觉语言模型（VLM）而言，关键问题是下一次决策能用到多新的画面。</p>
+  <div class="ev-legend">
+    <strong>本组证据等级：</strong>
+    <span class="ev ev-public">📖 官方公开</span>OpenAI 产品页与 System Card。
+    <span class="ev ev-eng">📐 工程常识</span>已发表论文、物理关系与算例。
+    <span class="ev ev-infer">🧠 推断</span>对 Skydive 内部机制的猜测。
+    <span class="ev ev-community">💬 社区自述</span>演示者原帖、开源目录与媒体转述，未经独立复现。
+  </div>
+  <h3>29.1 截图请求和连续输入</h3>
+  <p><span class="ev ev-public">📖 官方公开</span>OpenAI 介绍，Skydive 在操作过程中持续接收桌面视频，语音直接以音频 Token 输入。过去的截图式流程要在动作之后再次请求截图。连续输入让感知与执行有机会重叠，但视频传输帧率、视觉编码频率和决策频率仍是三个独立的量。<a href="https://openai.com/index/meet-skydive/" target="_blank" rel="noopener noreferrer" title="OpenAI · Meet Skydive">[01]</a></p>  <div class="fig">
+    <div class="fig-title">▸ 同一动作期间，哪些输入还在更新？</div>
+    <div class="flow-scroll">
+      <svg data-skip-terms data-flow="stream-vlm" data-interval="440" role="img" aria-label="同一动作期间，哪些输入还在更新？" viewBox="0 0 900 310" xmlns="http://www.w3.org/2000/svg">
+        <desc>时序示意。V1–V10 代表依次到达的画面，间距和音视频数量不代表实际采样比。</desc>
+        <defs><marker id="stream-vlm-tip" viewBox="0 0 8 8" markerWidth="6" markerHeight="6" refX="7" refY="4" orient="auto"><path d="M0 0L8 4L0 8Z" fill="#8397b4"/></marker></defs>
+        <rect x="143" y="23" width="144" height="47" rx="9" fill="#0a84ff" fill-opacity="0.075" stroke="#0a84ff" stroke-opacity=".55" data-beat="0"/>
+        <text x="215.0" y="51.5" fill="#0f1729" font-size="14" font-weight="700" text-anchor="middle">请求截图</text>
+        <path d="M287 46h37" fill="none" stroke="#bdcce0" stroke-width="1.6" marker-end="url(#stream-vlm-tip)"/>
+        <path d="M287 46h37" fill="none" stroke="#bdcce0" stroke-width="3" stroke-linecap="round" pathLength="100" stroke-dasharray="18 100" opacity="0" data-run="0.45"/>
+        <rect x="325" y="23" width="144" height="47" rx="9" fill="#8056db" fill-opacity="0.075" stroke="#8056db" stroke-opacity=".55" data-beat="1"/>
+        <text x="397.0" y="51.5" fill="#0f1729" font-size="14" font-weight="700" text-anchor="middle">等待推理</text>
+        <path d="M469 46h37" fill="none" stroke="#bdcce0" stroke-width="1.6" marker-end="url(#stream-vlm-tip)"/>
+        <path d="M469 46h37" fill="none" stroke="#bdcce0" stroke-width="3" stroke-linecap="round" pathLength="100" stroke-dasharray="18 100" opacity="0" data-run="1.45"/>
+        <rect x="507" y="23" width="144" height="47" rx="9" fill="#d97706" fill-opacity="0.075" stroke="#d97706" stroke-opacity=".55" data-beat="2"/>
+        <text x="579.0" y="51.5" fill="#0f1729" font-size="14" font-weight="700" text-anchor="middle">执行点击</text>
+        <path d="M651 46h37" fill="none" stroke="#bdcce0" stroke-width="1.6" marker-end="url(#stream-vlm-tip)"/>
+        <path d="M651 46h37" fill="none" stroke="#bdcce0" stroke-width="3" stroke-linecap="round" pathLength="100" stroke-dasharray="18 100" opacity="0" data-run="2.45"/>
+        <rect x="689" y="23" width="144" height="47" rx="9" fill="#0a84ff" fill-opacity="0.075" stroke="#0a84ff" stroke-opacity=".55" data-beat="3"/>
+        <text x="761.0" y="51.5" fill="#0f1729" font-size="14" font-weight="700" text-anchor="middle">再次截图</text>
+        <text x="14" y="51" fill="#0f1729" font-size="15" font-weight="700" text-anchor="start">逐次请求</text>
+        <path d="M14 97H875" fill="none" stroke="#bdcce0" stroke-width="1.6"/>
+        <text x="14" y="143" fill="#0f1729" font-size="14" font-weight="700" text-anchor="start">桌面视频</text>
+        <text x="14" y="198" fill="#0f1729" font-size="14" font-weight="700" text-anchor="start">语音输入</text>
+        <text x="14" y="253" fill="#0f1729" font-size="14" font-weight="700" text-anchor="start">动作执行</text>
+        <rect x="143" y="118" width="62" height="37" rx="6" fill="#0a84ff" fill-opacity="0.075" stroke="#0a84ff" stroke-opacity=".55" data-beat="0.0"/>
+        <text x="174" y="141" fill="#0a84ff" font-size="13" font-weight="700" text-anchor="middle">V1</text>
+        <rect x="215" y="118" width="62" height="37" rx="6" fill="#0a84ff" fill-opacity="0.075" stroke="#0a84ff" stroke-opacity=".55" data-beat="0.5"/>
+        <text x="246" y="141" fill="#0a84ff" font-size="13" font-weight="700" text-anchor="middle">V2</text>
+        <rect x="287" y="118" width="62" height="37" rx="6" fill="#0a84ff" fill-opacity="0.075" stroke="#0a84ff" stroke-opacity=".55" data-beat="1.0"/>
+        <text x="318" y="141" fill="#0a84ff" font-size="13" font-weight="700" text-anchor="middle">V3</text>
+        <rect x="359" y="118" width="62" height="37" rx="6" fill="#0a84ff" fill-opacity="0.075" stroke="#0a84ff" stroke-opacity=".55" data-beat="1.5"/>
+        <text x="390" y="141" fill="#0a84ff" font-size="13" font-weight="700" text-anchor="middle">V4</text>
+        <rect x="431" y="118" width="62" height="37" rx="6" fill="#0a84ff" fill-opacity="0.075" stroke="#0a84ff" stroke-opacity=".55" data-beat="2.0"/>
+        <text x="462" y="141" fill="#0a84ff" font-size="13" font-weight="700" text-anchor="middle">V5</text>
+        <rect x="503" y="118" width="62" height="37" rx="6" fill="#0a84ff" fill-opacity="0.075" stroke="#0a84ff" stroke-opacity=".55" data-beat="2.5"/>
+        <text x="534" y="141" fill="#0a84ff" font-size="13" font-weight="700" text-anchor="middle">V6</text>
+        <rect x="575" y="118" width="62" height="37" rx="6" fill="#0a84ff" fill-opacity="0.075" stroke="#0a84ff" stroke-opacity=".55" data-beat="3.0"/>
+        <text x="606" y="141" fill="#0a84ff" font-size="13" font-weight="700" text-anchor="middle">V7</text>
+        <rect x="647" y="118" width="62" height="37" rx="6" fill="#0a84ff" fill-opacity="0.075" stroke="#0a84ff" stroke-opacity=".55" data-beat="3.5"/>
+        <text x="678" y="141" fill="#0a84ff" font-size="13" font-weight="700" text-anchor="middle">V8</text>
+        <rect x="719" y="118" width="62" height="37" rx="6" fill="#0a84ff" fill-opacity="0.075" stroke="#0a84ff" stroke-opacity=".55" data-beat="4.0"/>
+        <text x="750" y="141" fill="#0a84ff" font-size="13" font-weight="700" text-anchor="middle">V9</text>
+        <rect x="791" y="118" width="62" height="37" rx="6" fill="#0a84ff" fill-opacity="0.075" stroke="#0a84ff" stroke-opacity=".55" data-beat="4.5"/>
+        <text x="822" y="141" fill="#0a84ff" font-size="13" font-weight="700" text-anchor="middle">V10</text>
+        <rect x="143" y="173" width="134" height="37" rx="9" fill="#00a88c" fill-opacity="0.075" stroke="#00a88c" stroke-opacity=".55" data-beat="0"/>
+        <text x="210.0" y="196.5" fill="#0f1729" font-size="13" font-weight="700" text-anchor="middle">音频 1</text>
+        <rect x="287" y="173" width="134" height="37" rx="9" fill="#00a88c" fill-opacity="0.075" stroke="#00a88c" stroke-opacity=".55" data-beat="1"/>
+        <text x="354.0" y="196.5" fill="#0f1729" font-size="13" font-weight="700" text-anchor="middle">音频 2</text>
+        <rect x="431" y="173" width="134" height="37" rx="9" fill="#00a88c" fill-opacity="0.075" stroke="#00a88c" stroke-opacity=".55" data-beat="2"/>
+        <text x="498.0" y="196.5" fill="#0f1729" font-size="13" font-weight="700" text-anchor="middle">音频 3</text>
+        <rect x="575" y="173" width="134" height="37" rx="9" fill="#00a88c" fill-opacity="0.075" stroke="#00a88c" stroke-opacity=".55" data-beat="3"/>
+        <text x="642.0" y="196.5" fill="#0f1729" font-size="13" font-weight="700" text-anchor="middle">音频 4</text>
+        <rect x="719" y="173" width="134" height="37" rx="9" fill="#00a88c" fill-opacity="0.075" stroke="#00a88c" stroke-opacity=".55" data-beat="4"/>
+        <text x="786.0" y="196.5" fill="#0f1729" font-size="13" font-weight="700" text-anchor="middle">音频 5</text>
+        <rect x="215" y="228" width="134" height="37" rx="9" fill="#8056db" fill-opacity="0.075" stroke="#8056db" stroke-opacity=".55" data-beat="1.0"/>
+        <text x="282.0" y="251.5" fill="#0f1729" font-size="14" font-weight="700" text-anchor="middle">定位</text>
+        <rect x="431" y="228" width="134" height="37" rx="9" fill="#d97706" fill-opacity="0.075" stroke="#d97706" stroke-opacity=".55" data-beat="2.5"/>
+        <text x="498.0" y="251.5" fill="#0f1729" font-size="14" font-weight="700" text-anchor="middle">点击</text>
+        <rect x="647" y="228" width="134" height="37" rx="9" fill="#00a88c" fill-opacity="0.075" stroke="#00a88c" stroke-opacity=".55" data-beat="4.0"/>
+        <text x="714.0" y="251.5" fill="#0f1729" font-size="14" font-weight="700" text-anchor="middle">检查结果</text>
+        <path d="M143 290H869" fill="none" stroke="#526582" stroke-width="1.6" marker-end="url(#stream-vlm-tip)"/>
+        <text x="14" y="295" fill="#526582" font-size="13" font-weight="500" text-anchor="start">时间</text>
+      </svg>
+    </div>
+    
+    <p style="font-size:13px;color:var(--muted);margin:12px 0 0">时序示意。V1–V10 代表依次到达的画面，间距和音视频数量不代表实际采样比。</p>
+  </div>
+  <h3>29.2 视觉 Token 预算</h3>
+  <p><span class="ev ev-eng">📐 工程常识</span>假设每秒采样 30 帧，每帧保留 256 个视觉 Token。半小时内累计输入 <code>30 × 256 × 1,800 = 13,824,000</code> 个 Token。这个数描述累计处理量，不能直接当作常驻上下文长度或 KV Cache 占用。实际预算还取决于采样、压缩与淘汰策略。</p>
+  <p>256 是视频 VLM 对单帧做空间池化后的常见量级，属于偏保守的假设。<a href="#tokenize">第 23.2 节</a>按 1080p 桌面的 patch 密度推断为每帧 500–2000 个 Token，代入同一算式，累计量为 2,700 万至 1.08 亿。两者差距说明，采样率和单帧压缩比对预算的影响可达数倍，这也是 <a href="#kvcache">第 25 章</a>讨论缓存淘汰的前提。</p>
+  <h3>29.3 哪些信息值得保留</h3>
+  <div class="principle"><div class="k">帧内</div><div class="v">固定工具栏可以低频更新。夹爪边缘、按钮状态和光标附近的小区域即使变化很小，也可能决定下一步。</div></div>
+  <div class="principle"><div class="k">帧间</div><div class="v">动作前后保留关键帧，给中间帧记录时间差。丢帧后仍需知道过去了多久，否则会低估目标速度。OpenAI 也把“让模型理解时间流逝”列为连续视频输入的收益之一。</div></div>
+  <div class="principle"><div class="k">跨回合</div><div class="v">摘要可以保留任务进度，精确定位仍需最新画面。评测时可分别统计短暂事件漏检率和从事件出现到首次正确响应的延迟。</div></div>
+  <p><span class="ev ev-eng">📐 工程常识</span>VideoLLM-online 研究了连续输入下的在线对话和响应时机。StreamingVLM 给出了一种具体的缓存结构：保留 attention sink 的状态、一段较短的近期视觉 Token 窗口和一段较长的近期文本 Token 窗口，训练时也按同样的窗口对齐。视觉窗口短、文本窗口长，与上面“精确定位靠最新画面，任务进度靠摘要”的分工一致。<a href="https://arxiv.org/abs/2406.11816" target="_blank" rel="noopener noreferrer" title="Chen 等 · VideoLLM-online">[02]</a> <a href="https://arxiv.org/abs/2510.09608" target="_blank" rel="noopener noreferrer" title="Xu 等 · StreamingVLM">[16]</a></p>
+  <p><span class="ev ev-infer">🧠 推断</span>以上是可选设计。Skydive 的视觉采样率、压缩算法与缓存策略仍未公开，客户端侧可观察到的只有 <a href="#tokenize">第 23 章</a>整理的四路输入调用点。<a href="https://openai.com/index/meet-skydive/" target="_blank" rel="noopener noreferrer" title="OpenAI · Meet Skydive">[01]</a></p>
+  <p><a data-vla-link href="#robotics-files">附录 F · 来源与数据文件</a></p>
+</section>
+
+<!-- 30 GUI TO ROBOT -->
+<section id="gui-robot" data-robotics>
+  <h2>30 · 从 Computer Use 到具身智能</h2>
+  <p><span class="ev ev-community">💬 社区自述</span>Josh Gruenstein 的视频里，左边是四个相机视角，右边有两组机械臂的切换按钮，以及平移、旋转、开合夹爪等控件。模型通过点击界面改变物理环境，再从相机画面判断下一步。<a href="https://x.com/joshgruenstein/status/2132690652102037679" target="_blank" rel="noopener noreferrer" title="Josh Gruenstein · 积木入盒">[X1]</a> <a href="https://www.nbd.com.cn/articles/2026-12-16/4679728.html" target="_blank" rel="noopener noreferrer" title="每日经济新闻 · 机械臂实验报道">[10]</a></p>
+  <div class="fig">
+    <div class="fig-title">▸ 从屏幕到机械臂的反馈路径</div>
+    <div class="flow-scroll">
+      <svg data-skip-terms data-flow="gui-robot" data-interval="440" role="img" aria-label="从屏幕到机械臂的反馈路径" viewBox="0 0 900 295" xmlns="http://www.w3.org/2000/svg">
+        <desc>按多视角演示重绘。面板上的一步位移由设备端解释，图中没有假设模型直接输出关节力矩。</desc>
+        <defs><marker id="gui-robot-tip" viewBox="0 0 8 8" markerWidth="6" markerHeight="6" refX="7" refY="4" orient="auto"><path d="M0 0L8 4L0 8Z" fill="#8397b4"/></marker></defs>
+        <text x="130" y="25" fill="#0f1729" font-size="16" font-weight="700" text-anchor="middle">Skydive</text>
+        <text x="450" y="25" fill="#0f1729" font-size="16" font-weight="700" text-anchor="middle">机器人控制面板</text>
+        <text x="770" y="25" fill="#0f1729" font-size="16" font-weight="700" text-anchor="middle">机器人本体</text>
+        <rect x="18" y="70" width="224" height="114" rx="9" fill="#0a84ff" fill-opacity="0.075" stroke="#0a84ff" stroke-opacity=".55" data-beat="0"/>
+        <text x="130.0" y="122.0" fill="#0f1729" font-size="14" font-weight="700" text-anchor="middle">识别积木与盒子</text>
+        <text x="130.0" y="142.0" fill="#526582" font-size="12" font-weight="500" text-anchor="middle">选择手臂、方向和步长</text>
+        <rect x="320" y="46" width="260" height="165" rx="9" fill="#8056db" fill-opacity="0.075" stroke="#8056db" stroke-opacity=".55" data-beat="1"/>
+        <rect x="335" y="60" width="62" height="61" rx="5" fill="#0a84ff" fill-opacity="0.075" stroke="#0a84ff" stroke-opacity=".55" data-beat="3.6"/>
+        <text x="366" y="95" fill="#0a84ff" font-size="12" font-weight="700" text-anchor="middle">CAM 1</text>
+        <rect x="404" y="60" width="62" height="61" rx="5" fill="#0a84ff" fill-opacity="0.075" stroke="#0a84ff" stroke-opacity=".55" data-beat="3.72"/>
+        <text x="435" y="95" fill="#0a84ff" font-size="12" font-weight="700" text-anchor="middle">CAM 2</text>
+        <rect x="335" y="130" width="62" height="61" rx="5" fill="#0a84ff" fill-opacity="0.075" stroke="#0a84ff" stroke-opacity=".55" data-beat="3.84"/>
+        <text x="366" y="165" fill="#0a84ff" font-size="12" font-weight="700" text-anchor="middle">CAM 3</text>
+        <rect x="404" y="130" width="62" height="61" rx="5" fill="#0a84ff" fill-opacity="0.075" stroke="#0a84ff" stroke-opacity=".55" data-beat="3.96"/>
+        <text x="435" y="165" fill="#0a84ff" font-size="12" font-weight="700" text-anchor="middle">CAM 4</text>
+        <rect x="482" y="61" width="82" height="37" rx="9" fill="#8056db" fill-opacity="0.075" stroke="#8056db" stroke-opacity=".55" data-beat="1.2"/>
+        <text x="523.0" y="84.5" fill="#0f1729" font-size="13" font-weight="700" text-anchor="middle">平移</text>
+        <rect x="482" y="108" width="82" height="37" rx="9" fill="#8056db" fill-opacity="0.075" stroke="#8056db" stroke-opacity=".55" data-beat="1.4"/>
+        <text x="523.0" y="131.5" fill="#0f1729" font-size="13" font-weight="700" text-anchor="middle">旋转</text>
+        <rect x="482" y="155" width="82" height="37" rx="9" fill="#8056db" fill-opacity="0.075" stroke="#8056db" stroke-opacity=".55" data-beat="1.6"/>
+        <text x="523.0" y="178.5" fill="#0f1729" font-size="13" font-weight="700" text-anchor="middle">夹爪</text>
+        <rect x="658" y="70" width="224" height="114" rx="9" fill="#00a88c" fill-opacity="0.075" stroke="#00a88c" stroke-opacity=".55" data-beat="2.3"/>
+        <text x="770.0" y="122.0" fill="#0f1729" font-size="14" font-weight="700" text-anchor="middle">执行位移与夹取</text>
+        <text x="770.0" y="142.0" fill="#526582" font-size="12" font-weight="500" text-anchor="middle">控制器处理具体运动</text>
+        <path d="M242 127H319" fill="none" stroke="#0a84ff" stroke-width="1.6" marker-end="url(#gui-robot-tip)"/>
+        <path d="M242 127H319" fill="none" stroke="#0a84ff" stroke-width="3" stroke-linecap="round" pathLength="100" stroke-dasharray="18 100" opacity="0" data-run="0.6"/>
+        <text x="280" y="113" fill="#526582" font-size="12" font-weight="500" text-anchor="middle">点击</text>
+        <path d="M580 127H657" fill="none" stroke="#8056db" stroke-width="1.6" marker-end="url(#gui-robot-tip)"/>
+        <path d="M580 127H657" fill="none" stroke="#8056db" stroke-width="3" stroke-linecap="round" pathLength="100" stroke-dasharray="18 100" opacity="0" data-run="1.8"/>
+        <text x="619" y="113" fill="#526582" font-size="12" font-weight="500" text-anchor="middle">指令</text>
+        <path d="M770 184V248H130V185" fill="none" stroke="#00a88c" stroke-width="1.6" marker-end="url(#gui-robot-tip)"/>
+        <path d="M770 184V248H130V185" fill="none" stroke="#00a88c" stroke-width="3" stroke-linecap="round" pathLength="100" stroke-dasharray="18 100" opacity="0" data-run="3"/>
+        <text x="450" y="275" fill="#00a88c" font-size="14" font-weight="700" text-anchor="middle">相机回传画面   ·   检查积木是否随夹爪抬起</text>
+      </svg>
+    </div>
+    
+    <p style="font-size:13px;color:var(--muted);margin:12px 0 0">按多视角演示重绘。面板上的一步位移由设备端解释，图中没有假设模型直接输出关节力矩。</p>
+  </div>
+  <h3>30.1 动作接口决定了模型需要学什么</h3>
+  <p><span class="ev ev-eng">📐 工程常识</span>可以把这个系统写成两步。模型先根据指令和画面选择界面操作 <code>u = π(视频, 指令, 历史)</code>，设备再结合当前状态，把它转成运动 <code>a = f(u, 机器人状态)</code>。换机械臂时，只要控制面板保留相近的语义，部分任务规划就有机会复用。坐标变换、接触力和关节约束依然由具体设备处理。</p>
+  <p><span class="ev ev-community">💬 社区自述</span>把移动步长从 40 mm 改为 10 mm，同一段距离需要约四倍的点击次数，但末端可以更细地对齐。报道中的 40 mm 是这次界面的设置，10 mm 是对照假设。若只看耗时，就会把界面差异算到模型头上。<a href="https://www.nbd.com.cn/articles/2026-12-16/4679728.html" target="_blank" rel="noopener noreferrer" title="每日经济新闻 · 机械臂实验报道">[10]</a></p>
+<table><thead><tr><th>路线</th><th>模型输出</th><th>执行端承担的工作</th></tr></thead><tbody>
+<tr><td>GUI 遥操作 <a href="https://x.com/joshgruenstein/status/2132690652102037679" target="_blank" rel="noopener noreferrer" title="Josh Gruenstein · 积木入盒">[X1]</a></td><td>选择按钮、输入参数</td><td>把界面事件转换为设备指令，再执行运动</td></tr>
+<tr><td>原生 VLA <a href="https://openvla.github.io/" target="_blank" rel="noopener noreferrer" title="Kim 等 · OpenVLA">[03]</a></td><td>根据图像和指令预测机器人动作</td><td>解码动作，按具体设备的坐标与单位执行</td></tr>
+<tr><td>分层协作 <a href="https://deepmind.google/models/gemini-robotics/embodied-reasoning/" target="_blank" rel="noopener noreferrer" title="Google DeepMind · Gemini Robotics ER 2">[08]</a></td><td>上层产出子目标，下层策略生成动作</td><td>根据反馈调整局部运动并报告结果</td></tr></tbody></table>
+  <h3>30.2 “零样本”的范围</h3>
+  <p><span class="ev ev-community">💬 社区自述</span>Nikhil Abraham 称，模型在未专门适配这台机器人和界面的情况下完成了礼盒组装。这里的零样本描述本次部署。操作面板已经编码了可选动作，视频也没有给出模型预训练数据的完整清单。<a href="https://x.com/nikhilabm/status/2132725993974743377" target="_blank" rel="noopener noreferrer" title="Nikhil Abraham · 礼盒组装">[X2]</a> <a href="https://roboticsweekly.news/issues/2026-12-15" target="_blank" rel="noopener noreferrer" title="Robotics Daily · A computer-use model just drove a robot zero-shot">[11]</a></p>
+  <p><span class="ev ev-community">💬 社区自述</span>X 上一条评论提出了一个有用的对照：保持按钮映射不变，只把相机画面旋转 90°。如果初次移动出错，能否根据位移方向在几步内纠正？记录这个过程，比只展示最后抓起物体更能说明视角迁移能力。该对照尚无结果。<a href="https://x.com/moshimoshimo_ev/status/2132877903394463903" target="_blank" rel="noopener noreferrer" title="mo · 旋转摄像头的对照建议">[X7]</a></p>
+  <p><a data-vla-link href="#robotics-files">附录 F · 来源与数据文件</a></p>
+</section>
+
+<!-- 31 VLA & REAL-TIME CHUNKING -->
+<section id="vla-rtc" data-robotics>
+  <h2>31 · VLA、Action Chunking 与实时闭环控制</h2>
+  <p>连续动作有两个相互牵制的要求。机器人要平滑地接上下一段轨迹，也要尽快采纳最新画面。一次多预测几步可以减少等待，却会延长旧计划对未来的约束。</p>
+  <h3>31.1 从单步动作到动作块</h3>
+  <p><span class="ev ev-eng">📐 工程常识</span>视觉语言动作模型（VLA）把观察和任务指令映射成可执行的动作。例如 OpenVLA 将机器人动作离散化，π₀ 则在视觉语言底座上加入流匹配模块，从噪声逐步生成一段连续动作。<strong>动作分块</strong>决定一次预测多少步，<strong>流匹配</strong>描述怎样生成这段动作，两者可以独立讨论。<a href="https://openvla.github.io/" target="_blank" rel="noopener noreferrer" title="Kim 等 · OpenVLA">[03]</a> <a href="https://arxiv.org/abs/2410.24164" target="_blank" rel="noopener noreferrer" title="Black 等 · π₀">[04]</a></p>
+  <p>动作分块在 ACT（Action Chunking with Transformers）中被系统化用于低成本双臂精细操作。ACT 一次预测 k 步，并提出时间集成：更频繁地查询策略，对重叠动作块在同一时刻的预测加权平均，以换取平滑度。代价是每一步都混入了旧观测下的预测。实时分块（RTC）在生成新动作块时使用软掩码。推理期间必然执行的动作权重为 1，随后重叠区内旧计划的引导权重逐渐衰减，超出旧计划的部分权重为 0。这里的权重控制生成过程中的约束强度。<a href="https://arxiv.org/abs/2304.13705" target="_blank" rel="noopener noreferrer" title="Zhao 等 · ACT">[13]</a></p>  <div class="fig">
+    <div class="fig-title">▸ 相同推理耗时下，提前两步计算下一块</div>
+    <div class="flow-scroll">
+      <svg data-skip-terms data-flow="vla-rtc" data-interval="670" role="img" aria-label="相同推理耗时下，提前两步计算下一块" viewBox="0 0 900 304" xmlns="http://www.w3.org/2000/svg">
+        <desc>图中每块执行四步，推理占两步。上排第 4–6 步出现等待，下排从第 2 步开始算，在第 4 步接续。</desc>
+        <defs><marker id="vla-rtc-tip" viewBox="0 0 8 8" markerWidth="6" markerHeight="6" refX="7" refY="4" orient="auto"><path d="M0 0L8 4L0 8Z" fill="#8397b4"/></marker></defs>
+        <text x="142" y="25" fill="#526582" font-size="12" font-weight="500" text-anchor="middle">0</text>
+        <text x="213" y="25" fill="#526582" font-size="12" font-weight="500" text-anchor="middle">1</text>
+        <text x="284" y="25" fill="#526582" font-size="12" font-weight="500" text-anchor="middle">2</text>
+        <text x="355" y="25" fill="#526582" font-size="12" font-weight="500" text-anchor="middle">3</text>
+        <text x="426" y="25" fill="#526582" font-size="12" font-weight="500" text-anchor="middle">4</text>
+        <text x="497" y="25" fill="#526582" font-size="12" font-weight="500" text-anchor="middle">5</text>
+        <text x="568" y="25" fill="#526582" font-size="12" font-weight="500" text-anchor="middle">6</text>
+        <text x="639" y="25" fill="#526582" font-size="12" font-weight="500" text-anchor="middle">7</text>
+        <text x="710" y="25" fill="#526582" font-size="12" font-weight="500" text-anchor="middle">8</text>
+        <text x="781" y="25" fill="#526582" font-size="12" font-weight="500" text-anchor="middle">9</text>
+        <text x="852" y="25" fill="#526582" font-size="12" font-weight="500" text-anchor="middle">10</text>
+        <text x="14" y="25" fill="#526582" font-size="13" font-weight="500" text-anchor="start">示意时间步</text>
+        <text x="14" y="74" fill="#0f1729" font-size="14" font-weight="700" text-anchor="start">串行执行</text>
+        <text x="14" y="176" fill="#0f1729" font-size="14" font-weight="700" text-anchor="start">异步执行</text>
+        <text x="14" y="231" fill="#0f1729" font-size="14" font-weight="700" text-anchor="start">后台推理</text>
+        <rect x="142" y="50" width="284" height="46" rx="9" fill="#0a84ff" fill-opacity="0.075" stroke="#0a84ff" stroke-opacity=".55" data-beat="0"/>
+        <text x="284.0" y="78.0" fill="#0f1729" font-size="14" font-weight="700" text-anchor="middle">动作块 A</text>
+        <rect x="426" y="50" width="142" height="46" rx="9" fill="#d97706" fill-opacity="0.075" stroke="#d97706" stroke-opacity=".55" data-beat="2"/>
+        <text x="497.0" y="78.0" fill="#0f1729" font-size="14" font-weight="700" text-anchor="middle">等待 B</text>
+        <rect x="568" y="50" width="284" height="46" rx="9" fill="#00a88c" fill-opacity="0.075" stroke="#00a88c" stroke-opacity=".55" data-beat="3"/>
+        <text x="710.0" y="78.0" fill="#0f1729" font-size="14" font-weight="700" text-anchor="middle">动作块 B</text>
+        <path d="M14 120H875" fill="none" stroke="#bdcce0" stroke-width="1.6"/>
+        <rect x="142" y="150" width="142" height="45" rx="9" fill="#0a84ff" fill-opacity="0.075" stroke="#0a84ff" stroke-opacity=".55" data-beat="0"/>
+        <text x="213.0" y="177.5" fill="#0f1729" font-size="14" font-weight="700" text-anchor="middle">A · 前两步</text>
+        <rect x="284" y="150" width="142" height="45" rx="9" fill="#8056db" fill-opacity="0.075" stroke="#8056db" stroke-opacity=".55" data-beat="1"/>
+        <text x="355.0" y="177.5" fill="#0f1729" font-size="14" font-weight="700" text-anchor="middle">A · 已承诺前缀</text>
+        <rect x="426" y="150" width="284" height="45" rx="9" fill="#00a88c" fill-opacity="0.075" stroke="#00a88c" stroke-opacity=".55" data-beat="2"/>
+        <text x="568.0" y="177.5" fill="#0f1729" font-size="14" font-weight="700" text-anchor="middle">B · 新预测的可改部分</text>
+        <rect x="284" y="207" width="142" height="40" rx="9" fill="#d97706" fill-opacity="0.075" stroke="#d97706" stroke-opacity=".55" data-beat="1"/>
+        <text x="355.0" y="232.0" fill="#0f1729" font-size="13" font-weight="700" text-anchor="middle">生成下一块</text>
+        <path d="M426 227H470V196" fill="none" stroke="#d97706" stroke-width="1.6" marker-end="url(#vla-rtc-tip)"/>
+        <path d="M426 227H470V196" fill="none" stroke="#d97706" stroke-width="3" stroke-linecap="round" pathLength="100" stroke-dasharray="18 100" opacity="0" data-run="1.6"/>
+        <text x="284" y="278" fill="#8056db" font-size="13" font-weight="700" text-anchor="middle">↑ 读取新观测</text>
+        <text x="568" y="278" fill="#00a88c" font-size="13" font-weight="700" text-anchor="middle">接续点之后，策略才可改写动作</text>
+      </svg>
+    </div>
+    
+    <p style="font-size:13px;color:var(--muted);margin:12px 0 0">图中每块执行四步，推理占两步。上排第 4–6 步出现等待，下排从第 2 步开始算，在第 4 步接续。</p>
+  </div>
+  <p><span class="ev ev-eng">📐 工程常识</span>流匹配的训练可以从一条示范轨迹和一组随机噪声出发，在两者之间采样中间状态。网络结合视觉、语言和机器人状态，学习动作序列应往哪个方向变化。推理时对这个速度场做数值积分，逐步得到一段动作。这里的积分时间描述生成进度，与机械臂实际运动的时间轴不同。<a href="https://arxiv.org/abs/2410.24164" target="_blank" rel="noopener noreferrer" title="Black 等 · π₀">[04]</a></p>
+  <h3>31.2 实时分块（Real-Time Chunking）如何接续</h3>
+  <p><span class="ev ev-eng">📐 工程常识</span>直接并行计算有一个缺口。发起推理时，机械臂还在位置 A。推理完成时，它可能已到 B。若新轨迹仍从 A 开始，切换时就会出现跳变。实时分块在生成下一块时约束推理期间必然执行的前缀，让后续轨迹从已承诺的动作平滑延续。论文简称 RTC，注意与 <a href="#rtc">第 02 章</a>的 WebRTC 区分。<a href="https://arxiv.org/abs/2506.07339" target="_blank" rel="noopener noreferrer" title="Black 等 · Real-Time Execution of Action Chunking Flow Policies">[05]</a></p>
+  <div class="principle"><div class="k">执行窗口</div><div class="v">预测 16 步不代表要执行完 16 步。每次只执行前几步便可重新观测。窗口越短，对推理延迟和抖动越敏感。</div></div>
+  <div class="principle"><div class="k">控制频率</div><div class="v">假设策略每秒调用 5 次，每次交付 10 个依次执行的动作点，理想吞吐量可达每秒 50 点。新观测影响决策的机会仍只有每秒 5 次。底层伺服还有自己的时钟。</div></div>
+  <p><span class="ev ev-infer">🧠 推断</span>Skydive 桌面侧有一个解决同类问题的机制。<a href="#display">第 06 章</a>的 DisplayFrameFence 让动作携带源帧的 fence_id，执行前校验画面是否已变；<a href="#data-pipe">第 28.2 节</a>反推的回执枚举里相应有 <code>cancelled_fence</code>（该枚举值为推断）。两者回答的都是“基于某一帧做出的决策，现在还能不能执行”。处理方式不同：fence 直接作废、按新画面重发，实时分块则保留必然执行的前缀并平滑接续。桌面点击可以丢弃重来，运动中的机械臂无法瞬间停下，这是两套机制分化的原因。</p>
+  <div class="fig">
+    <div class="fig-title">▸ ACT 与 RTC 如何接续动作</div>
+    <div class="flow-scroll">
+      <svg data-skip-terms data-flow="act-vs-rtc" data-interval="660" role="img" aria-label="ACT 与 RTC 如何接续动作" viewBox="0 0 800 404" xmlns="http://www.w3.org/2000/svg">
+        <desc>上图取出三次预测中对应时刻 t 的动作，合成一个执行值。下图假设推理耗时两步，颜色深浅表示旧计划对新动作的引导强度。步数仅作示意。</desc>
+        <defs><marker id="act-vs-rtc-tip" viewBox="0 0 8 8" markerWidth="6" markerHeight="6" refX="7" refY="4" orient="auto"><path d="M0 0L8 4L0 8Z" fill="#8397b4"/></marker></defs>
+        <text x="12" y="24" font-size="18" font-weight="700" fill="#0f1729" text-anchor="start">ACT · 同一时刻，合并多次预测</text>
+        <text x="14" y="66" font-size="14" font-weight="500" fill="#526582" text-anchor="start">前两步预测</text>
+        <rect x="125" y="43" width="58" height="34" rx="9" fill="#0a84ff" fill-opacity="0.05" stroke="#0a84ff" stroke-opacity=".55" data-beat="0"/>
+        <text x="154.0" y="65.0" font-size="15" font-weight="600" fill="#0f1729" text-anchor="middle">t−2</text>
+        <rect x="191" y="43" width="58" height="34" rx="9" fill="#0a84ff" fill-opacity="0.05" stroke="#0a84ff" stroke-opacity=".55" data-beat="0"/>
+        <text x="220.0" y="65.0" font-size="15" font-weight="600" fill="#0f1729" text-anchor="middle">t−1</text>
+        <rect x="257" y="43" width="58" height="34" rx="9" fill="#8056db" fill-opacity="0.16" stroke="#8056db" stroke-opacity=".55" data-beat="0"/>
+        <text x="286.0" y="65.0" font-size="15" font-weight="600" fill="#0f1729" text-anchor="middle">t</text>
+        <rect x="323" y="43" width="58" height="34" rx="9" fill="#0a84ff" fill-opacity="0.05" stroke="#0a84ff" stroke-opacity=".55" data-beat="0"/>
+        <text x="352.0" y="65.0" font-size="15" font-weight="600" fill="#0f1729" text-anchor="middle">t+1</text>
+        <path d="M315 60v20H563V105H584" fill="none" stroke="#94a9c4" stroke-width="1.6" marker-end="url(#act-vs-rtc-tip)"/><path d="M315 60v20H563V105H584" fill="none" stroke="#8056db" stroke-width="3" stroke-linecap="round" pathLength="100" stroke-dasharray="18 100" opacity="0" data-run="0.4"/>
+        <text x="14" y="111" font-size="14" font-weight="500" fill="#526582" text-anchor="start">上一步预测</text>
+        <rect x="191" y="88" width="58" height="34" rx="9" fill="#0a84ff" fill-opacity="0.05" stroke="#0a84ff" stroke-opacity=".55" data-beat="1"/>
+        <text x="220.0" y="110.0" font-size="15" font-weight="600" fill="#0f1729" text-anchor="middle">t−1</text>
+        <rect x="257" y="88" width="58" height="34" rx="9" fill="#8056db" fill-opacity="0.16" stroke="#8056db" stroke-opacity=".55" data-beat="1"/>
+        <text x="286.0" y="110.0" font-size="15" font-weight="600" fill="#0f1729" text-anchor="middle">t</text>
+        <rect x="323" y="88" width="58" height="34" rx="9" fill="#0a84ff" fill-opacity="0.05" stroke="#0a84ff" stroke-opacity=".55" data-beat="1"/>
+        <text x="352.0" y="110.0" font-size="15" font-weight="600" fill="#0f1729" text-anchor="middle">t+1</text>
+        <rect x="389" y="88" width="58" height="34" rx="9" fill="#0a84ff" fill-opacity="0.05" stroke="#0a84ff" stroke-opacity=".55" data-beat="1"/>
+        <text x="418.0" y="110.0" font-size="15" font-weight="600" fill="#0f1729" text-anchor="middle">t+2</text>
+        <path d="M315 105v20H563V105H584" fill="none" stroke="#94a9c4" stroke-width="1.6" marker-end="url(#act-vs-rtc-tip)"/><path d="M315 105v20H563V105H584" fill="none" stroke="#8056db" stroke-width="3" stroke-linecap="round" pathLength="100" stroke-dasharray="18 100" opacity="0" data-run="1.4"/>
+        <text x="14" y="156" font-size="14" font-weight="500" fill="#526582" text-anchor="start">当前预测</text>
+        <rect x="257" y="133" width="58" height="34" rx="9" fill="#8056db" fill-opacity="0.16" stroke="#8056db" stroke-opacity=".55" data-beat="2"/>
+        <text x="286.0" y="155.0" font-size="15" font-weight="600" fill="#0f1729" text-anchor="middle">t</text>
+        <rect x="323" y="133" width="58" height="34" rx="9" fill="#0a84ff" fill-opacity="0.05" stroke="#0a84ff" stroke-opacity=".55" data-beat="2"/>
+        <text x="352.0" y="155.0" font-size="15" font-weight="600" fill="#0f1729" text-anchor="middle">t+1</text>
+        <rect x="389" y="133" width="58" height="34" rx="9" fill="#0a84ff" fill-opacity="0.05" stroke="#0a84ff" stroke-opacity=".55" data-beat="2"/>
+        <text x="418.0" y="155.0" font-size="15" font-weight="600" fill="#0f1729" text-anchor="middle">t+2</text>
+        <rect x="455" y="133" width="58" height="34" rx="9" fill="#0a84ff" fill-opacity="0.05" stroke="#0a84ff" stroke-opacity=".55" data-beat="2"/>
+        <text x="484.0" y="155.0" font-size="15" font-weight="600" fill="#0f1729" text-anchor="middle">t+3</text>
+        <path d="M315 150v20H563V105H584" fill="none" stroke="#94a9c4" stroke-width="1.6" marker-end="url(#act-vs-rtc-tip)"/><path d="M315 150v20H563V105H584" fill="none" stroke="#8056db" stroke-width="3" stroke-linecap="round" pathLength="100" stroke-dasharray="18 100" opacity="0" data-run="2.4"/>
+        <rect x="588" y="80" width="124" height="50" rx="9" fill="#8056db" fill-opacity="0.075" stroke="#8056db" stroke-opacity=".55" data-beat="3"/>
+        <text x="650.0" y="110.0" font-size="15" font-weight="600" fill="#0f1729" text-anchor="middle">加权平均</text>
+        <path d="M713 105H732" fill="none" stroke="#94a9c4" stroke-width="1.6" marker-end="url(#act-vs-rtc-tip)"/><path d="M713 105H732" fill="none" stroke="#00a88c" stroke-width="3" stroke-linecap="round" pathLength="100" stroke-dasharray="18 100" opacity="0" data-run="3.4"/>
+        <rect x="736" y="80" width="60" height="50" rx="9" fill="#00a88c" fill-opacity="0.075" stroke="#00a88c" stroke-opacity=".55" data-beat="4"/>
+        <text x="766.0" y="110.0" font-size="15" font-weight="600" fill="#0f1729" text-anchor="middle">执行</text>
+        <path d="M12 188H788" stroke="#bdcce0"/>
+        <text x="12" y="219" font-size="18" font-weight="700" fill="#0f1729" text-anchor="start">RTC · 生成新动作块时，逐步放松旧计划的约束</text>
+        <text x="193" y="248" font-size="14" font-weight="600" fill="#d97706" text-anchor="middle">推理期间</text>
+        <text x="424" y="248" font-size="14" font-weight="600" fill="#8056db" text-anchor="middle">重叠区</text>
+        <text x="688" y="248" font-size="14" font-weight="600" fill="#00a88c" text-anchor="middle">新增动作</text>
+        <rect x="109" y="260" width="78" height="32" rx="9" fill="#0a84ff" fill-opacity="0.075" stroke="#0a84ff" stroke-opacity=".55" data-beat="5"/>
+        <text x="148.0" y="281.0" font-size="15" font-weight="600" fill="#0f1729" text-anchor="middle">旧计划</text>
+        <path d="M148 294v26" fill="none" stroke="#94a9c4" stroke-width="1.6" marker-end="url(#act-vs-rtc-tip)"/><path d="M148 294v26" fill="none" stroke="#d97706" stroke-width="3" stroke-linecap="round" pathLength="100" stroke-dasharray="18 100" opacity="0" data-run="5.5"/>
+        <rect x="109" y="325" width="78" height="38" rx="9" fill="#d97706" fill-opacity="0.235" stroke="#d97706" stroke-opacity=".55" data-beat="6.0"/>
+        <text x="148.0" y="349.0" font-size="15" font-weight="600" fill="#0f1729" text-anchor="middle">沿用</text>
+        <rect x="195" y="260" width="78" height="32" rx="9" fill="#0a84ff" fill-opacity="0.075" stroke="#0a84ff" stroke-opacity=".55" data-beat="5"/>
+        <text x="234.0" y="281.0" font-size="15" font-weight="600" fill="#0f1729" text-anchor="middle">旧计划</text>
+        <path d="M234 294v26" fill="none" stroke="#94a9c4" stroke-width="1.6" marker-end="url(#act-vs-rtc-tip)"/><path d="M234 294v26" fill="none" stroke="#d97706" stroke-width="3" stroke-linecap="round" pathLength="100" stroke-dasharray="18 100" opacity="0" data-run="5.82"/>
+        <rect x="195" y="325" width="78" height="38" rx="9" fill="#d97706" fill-opacity="0.235" stroke="#d97706" stroke-opacity=".55" data-beat="6.32"/>
+        <text x="234.0" y="349.0" font-size="15" font-weight="600" fill="#0f1729" text-anchor="middle">沿用</text>
+        <rect x="281" y="260" width="78" height="32" rx="9" fill="#0a84ff" fill-opacity="0.075" stroke="#0a84ff" stroke-opacity=".55" data-beat="5"/>
+        <text x="320.0" y="281.0" font-size="15" font-weight="600" fill="#0f1729" text-anchor="middle">旧计划</text>
+        <path d="M320 294v26" fill="none" stroke="#94a9c4" stroke-width="1.6" marker-end="url(#act-vs-rtc-tip)"/><path d="M320 294v26" fill="none" stroke="#8056db" stroke-width="3" stroke-linecap="round" pathLength="100" stroke-dasharray="18 100" opacity="0" data-run="6.14"/>
+        <rect x="281" y="325" width="78" height="38" rx="9" fill="#8056db" fill-opacity="0.18180000000000002" stroke="#8056db" stroke-opacity=".55" data-beat="6.64"/>
+        <text x="320.0" y="349.0" font-size="15" font-weight="600" fill="#0f1729" text-anchor="middle">强</text>
+        <rect x="367" y="260" width="78" height="32" rx="9" fill="#0a84ff" fill-opacity="0.075" stroke="#0a84ff" stroke-opacity=".55" data-beat="5"/>
+        <text x="406.0" y="281.0" font-size="15" font-weight="600" fill="#0f1729" text-anchor="middle">旧计划</text>
+        <path d="M406 294v26" fill="none" stroke="#94a9c4" stroke-width="1.6" marker-end="url(#act-vs-rtc-tip)"/><path d="M406 294v26" fill="none" stroke="#8056db" stroke-width="3" stroke-linecap="round" pathLength="100" stroke-dasharray="18 100" opacity="0" data-run="6.46"/>
+        <rect x="367" y="325" width="78" height="38" rx="9" fill="#8056db" fill-opacity="0.1305" stroke="#8056db" stroke-opacity=".55" data-beat="6.96"/>
+        <text x="406.0" y="349.0" font-size="15" font-weight="600" fill="#0f1729" text-anchor="middle">较强</text>
+        <rect x="453" y="260" width="78" height="32" rx="9" fill="#0a84ff" fill-opacity="0.075" stroke="#0a84ff" stroke-opacity=".55" data-beat="5"/>
+        <text x="492.0" y="281.0" font-size="15" font-weight="600" fill="#0f1729" text-anchor="middle">旧计划</text>
+        <path d="M492 294v26" fill="none" stroke="#94a9c4" stroke-width="1.6" marker-end="url(#act-vs-rtc-tip)"/><path d="M492 294v26" fill="none" stroke="#8056db" stroke-width="3" stroke-linecap="round" pathLength="100" stroke-dasharray="18 100" opacity="0" data-run="6.78"/>
+        <rect x="453" y="325" width="78" height="38" rx="9" fill="#8056db" fill-opacity="0.0887" stroke="#8056db" stroke-opacity=".55" data-beat="7.28"/>
+        <text x="492.0" y="349.0" font-size="15" font-weight="600" fill="#0f1729" text-anchor="middle">较弱</text>
+        <rect x="539" y="260" width="78" height="32" rx="9" fill="#0a84ff" fill-opacity="0.075" stroke="#0a84ff" stroke-opacity=".55" data-beat="5"/>
+        <text x="578.0" y="281.0" font-size="15" font-weight="600" fill="#0f1729" text-anchor="middle">旧计划</text>
+        <path d="M578 294v26" fill="none" stroke="#94a9c4" stroke-width="1.6" marker-end="url(#act-vs-rtc-tip)"/><path d="M578 294v26" fill="none" stroke="#8056db" stroke-width="3" stroke-linecap="round" pathLength="100" stroke-dasharray="18 100" opacity="0" data-run="7.1"/>
+        <rect x="539" y="325" width="78" height="38" rx="9" fill="#8056db" fill-opacity="0.0621" stroke="#8056db" stroke-opacity=".55" data-beat="7.6"/>
+        <text x="578.0" y="349.0" font-size="15" font-weight="600" fill="#0f1729" text-anchor="middle">弱</text>
+        <text x="664" y="282" font-size="15" font-weight="600" fill="#526582" text-anchor="middle">—</text>
+        <rect x="625" y="325" width="78" height="38" rx="9" fill="#00a88c" fill-opacity="0.045" stroke="#00a88c" stroke-opacity=".55" data-beat="7.92"/>
+        <text x="664.0" y="349.0" font-size="15" font-weight="600" fill="#0f1729" text-anchor="middle">自由</text>
+        <text x="750" y="282" font-size="15" font-weight="600" fill="#526582" text-anchor="middle">—</text>
+        <rect x="711" y="325" width="78" height="38" rx="9" fill="#00a88c" fill-opacity="0.045" stroke="#00a88c" stroke-opacity=".55" data-beat="8.24"/>
+        <text x="750.0" y="349.0" font-size="15" font-weight="600" fill="#0f1729" text-anchor="middle">自由</text>
+        <text x="14" y="282" font-size="14" font-weight="500" fill="#526582" text-anchor="start">旧动作块</text>
+        <text x="14" y="349" font-size="14" font-weight="500" fill="#526582" text-anchor="start">新动作块</text>
+        <text x="193" y="388" font-size="14" font-weight="600" fill="#d97706" text-anchor="middle">权重 1</text>
+        <text x="424" y="388" font-size="14" font-weight="600" fill="#8056db" text-anchor="middle">引导权重逐步衰减</text>
+        <text x="688" y="388" font-size="14" font-weight="600" fill="#00a88c" text-anchor="middle">权重 0</text>
+      </svg>
+    </div>
+    <p style="font-size:13px;color:var(--muted);margin:12px 0 0">上图取出三次预测中对应时刻 t 的动作，合成一个执行值。下图假设推理耗时两步，颜色深浅表示旧计划对新动作的引导强度。步数仅作示意。 <a href="https://arxiv.org/abs/2304.13705" target="_blank" rel="noopener noreferrer">[13]</a> <a href="https://arxiv.org/abs/2506.07339" target="_blank" rel="noopener noreferrer">[05]</a></p>
+  </div>
+  <h3>31.3 桌面加速比能说明什么</h3>
+  <p><span class="ev ev-public">📖 官方公开</span>OpenAI 用“模型看到新信息到据此点击”的时间衡量动作速度：与同一模型（GPT-6.1 Terra，Fast 档）在原有 ChatGPT 电脑操作中的表现相比，Default 档快 17 倍，Fastest 档快 26 倍。OSWorld 2.1 上，准确率与原有功能相近，平均任务时间从约 11 分钟降到约 2 分钟。这些结果没有给出真机控制频率，也无法用来确认 Skydive 是否采用实时分块或流匹配。<a href="https://openai.com/index/meet-skydive/" target="_blank" rel="noopener noreferrer" title="OpenAI · Meet Skydive">[01]</a></p>
+  <p><a data-vla-link href="#robotics-files">附录 F · 来源与数据文件</a></p>
+</section>
+
+<!-- 32 WORLD MODEL & LATENCY -->
+<section id="world-dynamics" data-robotics>
+  <h2>32 · 世界模型与物理时序推理</h2>
+  <p><span class="ev ev-community">💬 社区自述</span>Chao Yu 团队报告，同一类移动抓取任务在暂停仿真时可以切换腕部视角、纠错并重试。让世界继续运行，等到指令发出时，目标已经离开。这个对照把“看懂了什么”和“何时能用上这次观察”分开了。<a href="https://x.com/ChaoYuTHU/status/2132852964607844609" target="_blank" rel="noopener noreferrer" title="Chao Yu · 抓取实验">[X3]</a> <a href="https://x.com/ChaoYuTHU/status/2132852981678719164" target="_blank" rel="noopener noreferrer" title="Chao Yu · 离线与实时">[X4]</a> <a href="https://github.com/LambdaHumanoid/Awesome-skydive-robotics/blob/48f5f1c97592d1ee1212ccef362a872364d33bbc/README.md" target="_blank" rel="noopener noreferrer" title="Awesome Skydive Robotics · 48f5f1c">[09]</a></p>
+  <h3>32.1 延迟会带来多大的位置偏差</h3>
+  <p><span class="ev ev-eng">📐 工程常识</span>设目标相对固定相机沿直线匀速移动。若用采集时的位置直接下指令，在没有预测补偿时，沿运动方向的偏移量为 <code>Δx = v × (t执行 − t采集)</code>。下图固定速度为 0.5 m/s，只改变端到端延迟。</p>  <div class="fig">
+    <div class="fig-title">▸ 移动目标 · 调整延迟查看位置偏移</div>
+    <div class="flow-scroll">
+      <svg data-skip-terms data-flow="world-dynamics" data-interval="440" role="img" aria-label="移动目标 · 调整延迟查看位置偏移" viewBox="0 0 900 264" xmlns="http://www.w3.org/2000/svg">
+        <desc>蓝色是采集时的位置，橙色是执行时的位置。滑块是匀速算例，未使用演示视频推算速度或延迟。</desc>
+        <defs><marker id="world-dynamics-tip" viewBox="0 0 8 8" markerWidth="6" markerHeight="6" refX="7" refY="4" orient="auto"><path d="M0 0L8 4L0 8Z" fill="#8397b4"/></marker></defs>
+        <text x="32" y="35" fill="#526582" font-size="14" font-weight="600" text-anchor="start">采集位置</text>
+        <text id="wd-distance" x="865" y="36" text-anchor="end" font-size="21" font-weight="750" fill="#d97706">200 ms  ·  10 cm</text>
+        <path d="M70 121H820" fill="none" stroke="#bdcce0" stroke-width="1.6"/>
+        <path d="M70 114v16" fill="none" stroke="#526582" stroke-width="1.6"/>
+        <text x="70" y="154" fill="#526582" font-size="13" font-weight="500" text-anchor="middle">0 cm</text>
+        <path d="M220 114v16" fill="none" stroke="#526582" stroke-width="1.6"/>
+        <text x="220" y="154" fill="#526582" font-size="13" font-weight="500" text-anchor="middle">5 cm</text>
+        <path d="M370 114v16" fill="none" stroke="#526582" stroke-width="1.6"/>
+        <text x="370" y="154" fill="#526582" font-size="13" font-weight="500" text-anchor="middle">10 cm</text>
+        <path d="M520 114v16" fill="none" stroke="#526582" stroke-width="1.6"/>
+        <text x="520" y="154" fill="#526582" font-size="13" font-weight="500" text-anchor="middle">15 cm</text>
+        <path d="M670 114v16" fill="none" stroke="#526582" stroke-width="1.6"/>
+        <text x="670" y="154" fill="#526582" font-size="13" font-weight="500" text-anchor="middle">20 cm</text>
+        <path d="M820 114v16" fill="none" stroke="#526582" stroke-width="1.6"/>
+        <text x="820" y="154" fill="#526582" font-size="13" font-weight="500" text-anchor="middle">25 cm</text>
+        <rect x="54" y="62" width="32" height="32" rx="7" fill="#0a84ff" fill-opacity="0.075" stroke="#0a84ff" stroke-opacity=".55" data-beat="0"/>
+        <path id="wd-offset" d="M70 105H370" stroke="#d97706" stroke-width="3" stroke-dasharray="6 4"/>
+        <g id="wd-object" transform="translate(300 0)">
+        <rect x="54" y="62" width="32" height="32" rx="7" fill="#d97706" fill-opacity="0.23" stroke="#d97706" stroke-opacity=".55" data-beat="1"/>
+        </g>
+        <rect x="21" y="184" width="256" height="65" rx="9" fill="#0a84ff" fill-opacity="0.075" stroke="#0a84ff" stroke-opacity=".55" data-beat="0"/>
+        <text x="149.0" y="211.5" fill="#0f1729" font-size="14" font-weight="700" text-anchor="middle">观测</text>
+        <text x="149.0" y="231.5" fill="#526582" font-size="12" font-weight="500" text-anchor="middle">以采集时刻为起点</text>
+        <rect x="322" y="184" width="256" height="65" rx="9" fill="#8056db" fill-opacity="0.075" stroke="#8056db" stroke-opacity=".55" data-beat="1"/>
+        <text x="450.0" y="211.5" fill="#0f1729" font-size="14" font-weight="700" text-anchor="middle">传输与计算</text>
+        <text x="450.0" y="231.5" fill="#526582" font-size="12" font-weight="500" text-anchor="middle">画面继续变旧</text>
+        <rect x="623" y="184" width="256" height="65" rx="9" fill="#d97706" fill-opacity="0.075" stroke="#d97706" stroke-opacity=".55" data-beat="2"/>
+        <text x="751.0" y="211.5" fill="#0f1729" font-size="14" font-weight="700" text-anchor="middle">执行</text>
+        <text x="751.0" y="231.5" fill="#526582" font-size="12" font-weight="500" text-anchor="middle">核对当前目标位置</text>
+        <path d="M277 216h44" fill="none" stroke="#bdcce0" stroke-width="1.6" marker-end="url(#world-dynamics-tip)"/>
+        <path d="M277 216h44" fill="none" stroke="#bdcce0" stroke-width="3" stroke-linecap="round" pathLength="100" stroke-dasharray="18 100" opacity="0" data-run="0.9233333333333333"/>
+        <path d="M578 216h44" fill="none" stroke="#bdcce0" stroke-width="1.6" marker-end="url(#world-dynamics-tip)"/>
+        <path d="M578 216h44" fill="none" stroke="#bdcce0" stroke-width="3" stroke-linecap="round" pathLength="100" stroke-dasharray="18 100" opacity="0" data-run="1.9266666666666667"/>
+      </svg>
+    </div>
+    <label style="display:flex;align-items:center;gap:12px;flex-wrap:wrap;font-size:13px;margin-top:10px">延迟
+    <input id="wd-delay" type="range" min="20" max="500" step="10" value="200" style="flex:1;min-width:110px;accent-color:var(--accent)">
+    <output for="wd-delay" id="wd-value">200 ms · 10 cm</output></label>
+    <p style="font-size:13px;color:var(--muted);margin:12px 0 0">蓝色是采集时的位置，橙色是执行时的位置。滑块是匀速算例，未使用演示视频推算速度或延迟。</p>
+  </div>
+  <h3>32.2 预测动作的后果</h3>
+  <p><span class="ev ev-eng">📐 工程常识</span>匀速外推只需要速度和时间差。世界模型还要回答另一个问题：如果此刻换一个动作，下一刻会看到什么？以 PlaNet 为例，编码器把观察压缩成潜在状态，动力学模型在这个空间中推演不同动作序列，规划器按预计回报选择动作。新画面到达后，再修正对当前状态的估计。<a href="https://arxiv.org/abs/1811.04551" target="_blank" rel="noopener noreferrer" title="Hafner 等 · PlaNet">[06]</a></p>
+  <p>后续工作沿两个方向推进。DreamerV3 沿用潜在动力学加想象中训练策略的框架，在大量领域上使用同一组固定超参数，降低了换任务时的调参成本。V-JEPA 2 先在互联网视频上做无动作标签的自监督预训练，再冻结视频编码器，用 DROID 数据集约 62 小时的机器人视频及同步的末端状态训练动作条件预测器 V-JEPA 2-AC。训练无需人工标注任务。研究者计算相邻帧之间末端位置、姿态和夹爪状态的变化，得到每一步的动作。预测器据此学习不同动作会怎样改变画面表征。<a href="https://arxiv.org/abs/2301.04104" target="_blank" rel="noopener noreferrer" title="Hafner 等 · DreamerV3">[14]</a> <a href="https://arxiv.org/abs/2506.09985" target="_blank" rel="noopener noreferrer" title="Assran 等 · V-JEPA 2">[15]</a></p>
+  <div class="fig">
+    <div class="fig-title">▸ V-JEPA 2 与 V-JEPA 2-AC 的训练和推理</div>
+    <div class="flow-scroll">
+      <svg data-skip-terms data-flow="vjepa-stages" data-interval="660" role="img" aria-label="V-JEPA 2 与 V-JEPA 2-AC 的训练和推理" viewBox="0 0 800 416" xmlns="http://www.w3.org/2000/svg">
+        <desc>预训练得到视频编码器，后训练得到动作条件预测器。推理时，机器人在表征空间比较多条候选路径，每执行一小段便用新画面更新计划。</desc>
+        <defs><marker id="vjepa-stages-tip" viewBox="0 0 8 8" markerWidth="6" markerHeight="6" refX="7" refY="4" orient="auto"><path d="M0 0L8 4L0 8Z" fill="#8397b4"/></marker></defs>
+        <text x="15" y="26" font-size="18" font-weight="700" fill="#0f1729" text-anchor="start">预训练 · 学习视频表征</text>
+        <rect x="16" y="43" width="228" height="73" rx="9" fill="#0a84ff" fill-opacity="0.075" stroke="#0a84ff" stroke-opacity=".55" data-beat="0"/>
+        <text x="130" y="72" font-size="16" font-weight="600" fill="#0f1729" text-anchor="middle">视频片段</text>
+        <text x="130" y="97" font-size="14" font-weight="500" fill="#526582" text-anchor="middle">遮住部分时空区域</text>
+        <path d="M245 79h37" fill="none" stroke="#94a9c4" stroke-width="1.6" marker-end="url(#vjepa-stages-tip)"/><path d="M245 79h37" fill="none" stroke="#0a84ff" stroke-width="3" stroke-linecap="round" pathLength="100" stroke-dasharray="18 100" opacity="0" data-run="0.5"/>
+        <rect x="286" y="43" width="228" height="73" rx="9" fill="#0a84ff" fill-opacity="0.075" stroke="#0a84ff" stroke-opacity=".55" data-beat="1"/>
+        <text x="400" y="72" font-size="16" font-weight="600" fill="#0f1729" text-anchor="middle">视频编码器</text>
+        <text x="400" y="97" font-size="14" font-weight="500" fill="#526582" text-anchor="middle">编码可见区域</text>
+        <path d="M515 79h37" fill="none" stroke="#94a9c4" stroke-width="1.6" marker-end="url(#vjepa-stages-tip)"/><path d="M515 79h37" fill="none" stroke="#0a84ff" stroke-width="3" stroke-linecap="round" pathLength="100" stroke-dasharray="18 100" opacity="0" data-run="1.5"/>
+        <rect x="556" y="43" width="228" height="73" rx="9" fill="#0a84ff" fill-opacity="0.075" stroke="#0a84ff" stroke-opacity=".55" data-beat="2"/>
+        <text x="670" y="72" font-size="16" font-weight="600" fill="#0f1729" text-anchor="middle">预测遮挡区的表征</text>
+        <text x="670" y="97" font-size="14" font-weight="500" fill="#526582" text-anchor="middle">与目标表征比较</text>
+        <path d="M400 117V166" fill="none" stroke="#94a9c4" stroke-width="1.6" marker-end="url(#vjepa-stages-tip)"/><path d="M400 117V166" fill="none" stroke="#0a84ff" stroke-width="3" stroke-linecap="round" pathLength="100" stroke-dasharray="18 100" opacity="0" data-run="2.45"/>
+        <text x="15" y="153" font-size="18" font-weight="700" fill="#0f1729" text-anchor="start">后训练 · 学习动作的后果</text>
+        <rect x="16" y="170" width="228" height="73" rx="9" fill="#8056db" fill-opacity="0.075" stroke="#8056db" stroke-opacity=".55" data-beat="3"/>
+        <text x="130" y="199" font-size="16" font-weight="600" fill="#0f1729" text-anchor="middle">DROID 视频与状态</text>
+        <text x="130" y="224" font-size="14" font-weight="500" fill="#526582" text-anchor="middle">相邻状态作差得到动作</text>
+        <path d="M245 206h37" fill="none" stroke="#94a9c4" stroke-width="1.6" marker-end="url(#vjepa-stages-tip)"/><path d="M245 206h37" fill="none" stroke="#8056db" stroke-width="3" stroke-linecap="round" pathLength="100" stroke-dasharray="18 100" opacity="0" data-run="3.5"/>
+        <rect x="286" y="170" width="228" height="73" rx="9" fill="#8056db" fill-opacity="0.075" stroke="#8056db" stroke-opacity=".55" data-beat="4"/>
+        <text x="400" y="199" font-size="16" font-weight="600" fill="#0f1729" text-anchor="middle">用冻结的编码器提取表征</text>
+        <text x="400" y="224" font-size="14" font-weight="500" fill="#526582" text-anchor="middle">结合末端状态与动作</text>
+        <path d="M515 206h37" fill="none" stroke="#94a9c4" stroke-width="1.6" marker-end="url(#vjepa-stages-tip)"/><path d="M515 206h37" fill="none" stroke="#8056db" stroke-width="3" stroke-linecap="round" pathLength="100" stroke-dasharray="18 100" opacity="0" data-run="4.5"/>
+        <rect x="556" y="170" width="228" height="73" rx="9" fill="#8056db" fill-opacity="0.075" stroke="#8056db" stroke-opacity=".55" data-beat="5"/>
+        <text x="670" y="199" font-size="16" font-weight="600" fill="#0f1729" text-anchor="middle">训练动作条件预测器</text>
+        <text x="670" y="224" font-size="14" font-weight="500" fill="#526582" text-anchor="middle">预测后续帧的表征</text>
+        <path d="M670 244V270H400V293" fill="none" stroke="#94a9c4" stroke-width="1.6" marker-end="url(#vjepa-stages-tip)"/><path d="M670 244V270H400V293" fill="none" stroke="#8056db" stroke-width="3" stroke-linecap="round" pathLength="100" stroke-dasharray="18 100" opacity="0" data-run="5.45"/>
+        <text x="15" y="280" font-size="18" font-weight="700" fill="#0f1729" text-anchor="start">推理 · 用目标图像规划</text>
+        <rect x="16" y="297" width="228" height="73" rx="9" fill="#00a88c" fill-opacity="0.075" stroke="#00a88c" stroke-opacity=".55" data-beat="6"/>
+        <text x="130" y="326" font-size="16" font-weight="600" fill="#0f1729" text-anchor="middle">当前画面与目标图</text>
+        <text x="130" y="351" font-size="14" font-weight="500" fill="#526582" text-anchor="middle">编码为两组表征</text>
+        <path d="M245 333h37" fill="none" stroke="#94a9c4" stroke-width="1.6" marker-end="url(#vjepa-stages-tip)"/><path d="M245 333h37" fill="none" stroke="#00a88c" stroke-width="3" stroke-linecap="round" pathLength="100" stroke-dasharray="18 100" opacity="0" data-run="6.5"/>
+        <rect x="286" y="297" width="228" height="73" rx="9" fill="#00a88c" fill-opacity="0.075" stroke="#00a88c" stroke-opacity=".55" data-beat="7"/>
+        <text x="400" y="326" font-size="16" font-weight="600" fill="#0f1729" text-anchor="middle">推演候选动作序列</text>
+        <text x="400" y="351" font-size="14" font-weight="500" fill="#526582" text-anchor="middle">比较预测与目标的距离</text>
+        <path d="M515 333h37" fill="none" stroke="#94a9c4" stroke-width="1.6" marker-end="url(#vjepa-stages-tip)"/><path d="M515 333h37" fill="none" stroke="#00a88c" stroke-width="3" stroke-linecap="round" pathLength="100" stroke-dasharray="18 100" opacity="0" data-run="7.5"/>
+        <rect x="556" y="297" width="228" height="73" rx="9" fill="#00a88c" fill-opacity="0.075" stroke="#00a88c" stroke-opacity=".55" data-beat="8"/>
+        <text x="670" y="326" font-size="16" font-weight="600" fill="#0f1729" text-anchor="middle">执行选中序列的前段</text>
+        <text x="670" y="351" font-size="14" font-weight="500" fill="#526582" text-anchor="middle">获取新画面</text>
+        <path d="M670 371V405H130V374" fill="none" stroke="#94a9c4" stroke-width="1.6" marker-end="url(#vjepa-stages-tip)"/><path d="M670 371V405H130V374" fill="none" stroke="#00a88c" stroke-width="3" stroke-linecap="round" pathLength="100" stroke-dasharray="18 100" opacity="0" data-run="8.5"/>
+        <text x="400" y="397" font-size="14" font-weight="600" fill="#00a88c" text-anchor="middle">重新观测，再规划</text>
+      </svg>
+    </div>
+    <p style="font-size:13px;color:var(--muted);margin:12px 0 0">预训练得到视频编码器，后训练得到动作条件预测器。推理时，机器人在表征空间比较多条候选路径，每执行一小段便用新画面更新计划。 <a href="https://arxiv.org/abs/2506.09985" target="_blank" rel="noopener noreferrer">[15]</a></p>
+  </div>
+  <p><span class="ev ev-infer">🧠 推断</span>Skydive 面向桌面操作，公开资料和客户端证据都没有显示它内置显式的动作条件世界模型。演示中的纠错更可能来自“看到结果、重新决策”的闭环，而不是事先推演。</p>
+<table><thead><tr><th>情形</th><th>可用于预测的信息</th><th>需要额外确认的条件</th></tr></thead><tbody>
+<tr><td>积木匀速移动</td><td>最近几帧的位置与时间差</td><td>速度是否突变，时钟有无漂移</td></tr>
+<tr><td>夹爪接触积木</td><td>相对位姿、接近方向、夹爪开度</td><td>摩擦、遮挡或滑移是否改变结果</td></tr>
+<tr><td>几种动作都可能成功</td><td>候选动作各自的预测结果</td><td>预测不确定性，何时应重新观测</td></tr></tbody></table>
+  <div class="info"><strong>证据边界</strong>　看到抓空后改用腕部视角，说明系统能利用反馈。简单的条件策略也能产生这种行为。要验证预测能力，可以暂时遮挡目标，比较不同延迟下的落点误差，并以匀速外推作为基线。</div>
+  <p><a data-vla-link href="#robotics-files">附录 F · 来源与数据文件</a></p>
+</section>
+
+<!-- 33 TRAJECTORY DATA INFRA -->
+<section id="trajectory-data" data-robotics>
+  <h2>33 · 多模态交互轨迹与下一代 Data Infra</h2>
+  <p>回放一条抓空记录时，最后一帧通常解释不了失败。需要知道策略看到哪一帧、指令何时生效，以及那一刻物体在哪里。只保存视频和最终分数，会丢掉这三者之间的关系。</p>
+  <div class="fig">
+    <div class="fig-title">▸ 一次抓空如何写入轨迹 · sim-007 / a1</div>
+    <div class="flow-scroll">
+      <svg data-skip-terms data-flow="trajectory-data" data-interval="440" role="img" aria-label="一次抓空如何写入轨迹 · sim-007 / a1" viewBox="0 0 900 281" xmlns="http://www.w3.org/2000/svg">
+        <desc>上方按统一时钟等比例绘制。采集至执行为 200 ms，采集至反馈为 260 ms。两段时间回答不同的问题。</desc>
+        <defs><marker id="trajectory-data-tip" viewBox="0 0 8 8" markerWidth="6" markerHeight="6" refX="7" refY="4" orient="auto"><path d="M0 0L8 4L0 8Z" fill="#8397b4"/></marker></defs>
+        <text x="70" y="31" fill="#0a84ff" font-size="15" font-weight="700" text-anchor="middle">采集</text>
+        <text x="70" y="56" fill="#0f1729" font-size="13" font-weight="500" text-anchor="middle">1,000 ms</text>
+        <rect x="63" y="79" width="14" height="14" rx="7" fill="#0a84ff" fill-opacity="0.18" stroke="#0a84ff" stroke-opacity=".55" data-beat="0"/>
+        <text x="238" y="31" fill="#0a84ff" font-size="15" font-weight="700" text-anchor="middle">接收</text>
+        <text x="238" y="56" fill="#0f1729" font-size="13" font-weight="500" text-anchor="middle">1,060 ms</text>
+        <rect x="231" y="79" width="14" height="14" rx="7" fill="#0a84ff" fill-opacity="0.18" stroke="#0a84ff" stroke-opacity=".55" data-beat="1"/>
+        <text x="490" y="31" fill="#8056db" font-size="15" font-weight="700" text-anchor="middle">发出</text>
+        <text x="490" y="56" fill="#0f1729" font-size="13" font-weight="500" text-anchor="middle">1,150 ms</text>
+        <rect x="483" y="79" width="14" height="14" rx="7" fill="#8056db" fill-opacity="0.18" stroke="#8056db" stroke-opacity=".55" data-beat="2"/>
+        <text x="630" y="31" fill="#d97706" font-size="15" font-weight="700" text-anchor="middle">执行</text>
+        <text x="630" y="56" fill="#0f1729" font-size="13" font-weight="500" text-anchor="middle">1,200 ms</text>
+        <rect x="623" y="79" width="14" height="14" rx="7" fill="#d97706" fill-opacity="0.18" stroke="#d97706" stroke-opacity=".55" data-beat="3"/>
+        <text x="798" y="31" fill="#00a88c" font-size="15" font-weight="700" text-anchor="middle">反馈</text>
+        <text x="798" y="56" fill="#0f1729" font-size="13" font-weight="500" text-anchor="middle">1,260 ms</text>
+        <rect x="791" y="79" width="14" height="14" rx="7" fill="#00a88c" fill-opacity="0.18" stroke="#00a88c" stroke-opacity=".55" data-beat="4"/>
+        <path d="M79 86H229" fill="none" stroke="#526582" stroke-width="1.6" marker-end="url(#trajectory-data-tip)"/>
+        <path d="M79 86H229" fill="none" stroke="#526582" stroke-width="3" stroke-linecap="round" pathLength="100" stroke-dasharray="18 100" opacity="0" data-run="0.5"/>
+        <text x="154.0" y="113" fill="#526582" font-size="12" font-weight="500" text-anchor="middle">60 ms</text>
+        <path d="M247 86H481" fill="none" stroke="#526582" stroke-width="1.6" marker-end="url(#trajectory-data-tip)"/>
+        <path d="M247 86H481" fill="none" stroke="#526582" stroke-width="3" stroke-linecap="round" pathLength="100" stroke-dasharray="18 100" opacity="0" data-run="1.5"/>
+        <text x="364.0" y="113" fill="#526582" font-size="12" font-weight="500" text-anchor="middle">90 ms</text>
+        <path d="M499 86H621" fill="none" stroke="#526582" stroke-width="1.6" marker-end="url(#trajectory-data-tip)"/>
+        <path d="M499 86H621" fill="none" stroke="#526582" stroke-width="3" stroke-linecap="round" pathLength="100" stroke-dasharray="18 100" opacity="0" data-run="2.5"/>
+        <text x="560.0" y="113" fill="#526582" font-size="12" font-weight="500" text-anchor="middle">50 ms</text>
+        <path d="M639 86H789" fill="none" stroke="#526582" stroke-width="1.6" marker-end="url(#trajectory-data-tip)"/>
+        <path d="M639 86H789" fill="none" stroke="#526582" stroke-width="3" stroke-linecap="round" pathLength="100" stroke-dasharray="18 100" opacity="0" data-run="3.5"/>
+        <text x="714.0" y="113" fill="#526582" font-size="12" font-weight="500" text-anchor="middle">60 ms</text>
+        <path d="M70 130v12h560v-12" fill="none" stroke="#d97706" stroke-width="1.6"/>
+        <path d="M70 130v12h560v-12" fill="none" stroke="#d97706" stroke-width="3" stroke-linecap="round" pathLength="100" stroke-dasharray="18 100" opacity="0" data-run="2.5"/>
+        <text x="350" y="166" fill="#d97706" font-size="14" font-weight="700" text-anchor="middle">执行时的观测年龄  ·  200 ms</text>
+        <rect x="24" y="197" width="252" height="66" rx="9" fill="#0a84ff" fill-opacity="0.075" stroke="#0a84ff" stroke-opacity=".55" data-beat="0"/>
+        <text x="150.0" y="225.0" fill="#0f1729" font-size="14" font-weight="700" text-anchor="middle">frame_id = 17</text>
+        <text x="150.0" y="245.0" fill="#526582" font-size="12" font-weight="500" text-anchor="middle">画面与采集时间</text>
+        <rect x="324" y="197" width="252" height="66" rx="9" fill="#8056db" fill-opacity="0.075" stroke="#8056db" stroke-opacity=".55" data-beat="2"/>
+        <text x="450.0" y="225.0" fill="#0f1729" font-size="14" font-weight="700" text-anchor="middle">action_id = a1</text>
+        <text x="450.0" y="245.0" fill="#526582" font-size="12" font-weight="500" text-anchor="middle">指令与生效时间</text>
+        <rect x="624" y="197" width="252" height="66" rx="9" fill="#00a88c" fill-opacity="0.075" stroke="#00a88c" stroke-opacity=".55" data-beat="4"/>
+        <text x="750.0" y="225.0" fill="#0f1729" font-size="14" font-weight="700" text-anchor="middle">result = miss</text>
+        <text x="750.0" y="245.0" fill="#526582" font-size="12" font-weight="500" text-anchor="middle">结果与接管标记</text>
+        <path d="M276 230h47" fill="none" stroke="#bdcce0" stroke-width="1.6" marker-end="url(#trajectory-data-tip)"/>
+        <path d="M276 230h47" fill="none" stroke="#bdcce0" stroke-width="3" stroke-linecap="round" pathLength="100" stroke-dasharray="18 100" opacity="0" data-run="1.6235294117647059"/>
+        <path d="M576 230h47" fill="none" stroke="#bdcce0" stroke-width="1.6" marker-end="url(#trajectory-data-tip)"/>
+        <path d="M576 230h47" fill="none" stroke="#bdcce0" stroke-width="3" stroke-linecap="round" pathLength="100" stroke-dasharray="18 100" opacity="0" data-run="3.388235294117647"/>
+      </svg>
+    </div>
+    
+    <p style="font-size:13px;color:var(--muted);margin:12px 0 0">上方按统一时钟等比例绘制。采集至执行为 200 ms，采集至反馈为 260 ms。两段时间回答不同的问题。</p>
+  </div>
+  <h3>33.1 先统一时钟，再关联文件</h3>
+  <p><span class="ev ev-eng">📐 工程常识</span>本例把一次任务记为一个 episode，事件使用同一单调时钟。真机跨设备采集还应保留时钟来源、校准偏差和同步误差。若只按接收顺序拼接，多路视频的网络抖动就可能把执行后的画面排到动作之前。</p>
+<table><thead><tr><th>数据对象</th><th>建议保存的关联键</th><th>回放时的用途</th></tr></thead><tbody>
+<tr><td>多机位视频</td><td>episode_id、camera_id、frame_id、capture_ms</td><td>按机位还原决策时真实可见的画面</td></tr>
+<tr><td>动作与状态</td><td>action_id、源帧 ID、issue_ms、apply_ms</td><td>分开统计推理前等待与指令排队</td></tr>
+<tr><td>事件及结果</td><td>feedback_ms、result、intervention</td><td>区分自主纠错、人工协助和最终任务结果</td></tr>
+<tr><td>版本清单</td><td>场景、标定、策略版本、任务与分组</td><td>复现实验，并将同源轨迹放在同一数据划分</td></tr></tbody></table>
+  <p>与 <a href="#data-pipe">第 28.2 节</a>反推的桌面训练样本 Schema 对照，差异集中在时间字段。桌面样本用 <code>fence_id</code> 关联帧与动作，只记一个相对时间 <code>t</code> 和执行耗时 <code>elapsed_ms</code>，因为点击几乎即时生效，画面变化也能用 AX 差分确认。机器人动作要经过控制器排队和机械运动，发出与生效之间可能相差数十毫秒，所以 <code>issue_ms</code> 与 <code>apply_ms</code> 必须分开记录。两者共有的设计是：结果回执与动作一一对应，人工接管单独标记（桌面侧为 <code>interrupts</code>，此处为 <code>intervention</code>）。</p>
+  <h3>33.2 从回放到训练</h3>
+  <p><span class="ev ev-eng">📐 工程常识</span>在图中样例里，第一帧到达后 90 ms 发出动作，另过 50 ms 才生效。若只看两者之和，会漏掉视频传输的 60 ms。比较不同策略时，应以同一时间起点计算延迟，并把人为暂停单独记账。</p>
+  <p>LeRobotDataset v3 把多条轨迹放入分片的 Parquet 和 MP4 文件，通过元数据定位各段。训练时，先按 episode 取时间窗，再按时间戳关联视觉与动作。要防止把决策之后才抵达的帧喂给模型，也要防止同一回放的相邻片段同时落入训练集和测试集。<a href="https://huggingface.co/docs/lerobot/lerobot-dataset-v3" target="_blank" rel="noopener noreferrer" title="Hugging Face · LeRobotDataset v3">[07]</a></p>
+  <p>附录中的 <a data-vla-link href="#robotics-files">trajectory.json</a> 是合成样本。第二次动作抬起了积木，但尚无入盒回执，整条轨迹仍记作未完成。<span class="ev ev-public">📖 官方公开</span>OpenAI 表示，使用 Skydive 期间不会保存屏幕图像、视频与麦克风音频；只有安全检查标记风险时，才可能保留指令转写、屏幕内容的文字摘要和 Skydive 的动作记录。本例不代表其内部训练数据。<a href="https://openai.com/index/meet-skydive/" target="_blank" rel="noopener noreferrer" title="OpenAI · Meet Skydive">[01]</a></p>
+  <p><a data-vla-link href="#robotics-files">附录 F · 来源与数据文件</a></p>
+</section>
+
+<!-- 34 ROBOT TRIALS -->
+<section id="robot-trials" data-robotics>
+  <h2>34 · 机器人实验、失败案例与技术路线争议</h2>
+  <p><span class="ev ev-community">💬 社区自述</span>把饮料罐放进抽屉，和把饮料罐收好并关上抽屉，是两个不同的验收条件。G1 仿真项目的原目标是把罐子放入已打开的抽屉。开源目录记录了 37 秒入柜，随后又尝试了 118 秒，没能关上抽屉。把追加操作算进原任务，会改变对这次演示的评价。<a href="https://github.com/ShengqianChen/Skydive-Humanoid" target="_blank" rel="noopener noreferrer" title="Shengqian Chen · Skydive-Humanoid">[12]</a> <a href="https://github.com/LambdaHumanoid/Awesome-skydive-robotics/blob/48f5f1c97592d1ee1212ccef362a872364d33bbc/README.md" target="_blank" rel="noopener noreferrer" title="Awesome Skydive Robotics · 48f5f1c">[09]</a></p>
+  <div class="fig">
+    <div class="fig-title">▸ 同一段轨迹，改变成功条件会怎样？</div>
+    <div class="flow-scroll">
+      <svg data-skip-terms data-flow="robot-trials" data-interval="650" role="img" aria-label="同一段轨迹，改变成功条件会怎样？" viewBox="0 0 900 279" xmlns="http://www.w3.org/2000/svg">
+        <desc>时长取自开源目录中 Skydive-Humanoid 的项目说明。155 秒是两个阶段的和，不是平均完成时间。</desc>
+        <defs><marker id="robot-trials-tip" viewBox="0 0 8 8" markerWidth="6" markerHeight="6" refX="7" refY="4" orient="auto"><path d="M0 0L8 4L0 8Z" fill="#8397b4"/></marker></defs>
+        <text x="20" y="28" fill="#0f1729" font-size="15" font-weight="700" text-anchor="start">G1 仿真  ·  同一次操作的两个阶段</text>
+        <rect x="40" y="57" width="185" height="50" rx="7" fill="#00a88c" fill-opacity="0.13" stroke="#00a88c" stroke-opacity=".55" data-beat="0"/>
+        <text x="132.5" y="88" fill="#0f1729" font-size="15" font-weight="700" text-anchor="middle">入柜  ·  37 s</text>
+        <rect x="225" y="57" width="590" height="50" rx="7" fill="#d97706" fill-opacity="0.13" stroke="#d97706" stroke-opacity=".55" data-beat="1"/>
+        <text x="520.0" y="88" fill="#0f1729" font-size="15" font-weight="700" text-anchor="middle">尝试关抽屉  ·  118 s</text>
+        <text x="40" y="134" fill="#526582" font-size="13" font-weight="500" text-anchor="middle">0 s</text>
+        <text x="225" y="134" fill="#526582" font-size="13" font-weight="500" text-anchor="middle">37 s</text>
+        <text x="815" y="134" fill="#526582" font-size="13" font-weight="500" text-anchor="middle">155 s</text>
+        <path d="M225 142V168H180V192" fill="none" stroke="#00a88c" stroke-width="1.6" marker-end="url(#robot-trials-tip)"/>
+        <path d="M225 142V168H180V192" fill="none" stroke="#00a88c" stroke-width="3" stroke-linecap="round" pathLength="100" stroke-dasharray="18 100" opacity="0" data-run="1.3"/>
+        <path d="M815 142V168H670V192" fill="none" stroke="#d97706" stroke-width="1.6" marker-end="url(#robot-trials-tip)"/>
+        <path d="M815 142V168H670V192" fill="none" stroke="#d97706" stroke-width="3" stroke-linecap="round" pathLength="100" stroke-dasharray="18 100" opacity="0" data-run="2.3"/>
+        <rect x="30" y="194" width="300" height="65" rx="9" fill="#00a88c" fill-opacity="0.075" stroke="#00a88c" stroke-opacity=".55" data-beat="2"/>
+        <text x="180.0" y="221.5" fill="#0f1729" font-size="14" font-weight="700" text-anchor="middle">原项目 · 判定入柜</text>
+        <text x="180.0" y="241.5" fill="#526582" font-size="12" font-weight="500" text-anchor="middle">放置目标完成</text>
+        <rect x="495" y="194" width="350" height="65" rx="9" fill="#d97706" fill-opacity="0.075" stroke="#d97706" stroke-opacity=".55" data-beat="3"/>
+        <text x="670.0" y="221.5" fill="#0f1729" font-size="14" font-weight="700" text-anchor="middle">追加要求 · 关好抽屉</text>
+        <text x="670.0" y="241.5" fill="#526582" font-size="12" font-weight="500" text-anchor="middle">追加操作未完成</text>
+      </svg>
+    </div>
+    
+    <p style="font-size:13px;color:var(--muted);margin:12px 0 0">时长取自开源目录中 Skydive-Humanoid 的项目说明。155 秒是两个阶段的和，不是平均完成时间。</p>
+  </div>
+  <h3>34.1 实验记录 · 截至 2026-12-17</h3>
+  <p><span class="ev ev-community">💬 社区自述</span>开源目录在本次快照中列出 168 项，其中混有代码项目、演示和测试。下面选取六条记录，保留同一团队的不同运行条件。既没有统一的试验次数，也没有随机抽样，因此不计算总体成功率。<a href="https://github.com/LambdaHumanoid/Awesome-skydive-robotics/blob/48f5f1c97592d1ee1212ccef362a872364d33bbc/README.md" target="_blank" rel="noopener noreferrer" title="Awesome Skydive Robotics · 48f5f1c">[09]</a></p>
+<table><thead><tr><th>任务</th><th>环境</th><th>报告结果</th><th>判读限制</th></tr></thead><tbody>
+<tr><td>积木入盒 <a href="https://x.com/joshgruenstein/status/2132690652102037679" target="_blank" rel="noopener noreferrer" title="Josh Gruenstein · 积木入盒">[X1]</a> <a href="https://www.nbd.com.cn/articles/2026-12-16/4679728.html" target="_blank" rel="noopener noreferrer" title="每日经济新闻 · 机械臂实验报道">[10]</a></td><td>真机 · 双臂</td><td>作者称首次完成，媒体报道约 66 秒</td><td>单次记录，未给出重复成功率</td></tr>
+<tr><td>礼盒组装 <a href="https://x.com/nikhilabm/status/2132725993974743377" target="_blank" rel="noopener noreferrer" title="Nikhil Abraham · 礼盒组装">[X2]</a> <a href="https://roboticsweekly.news/issues/2026-12-15" target="_blank" rel="noopener noreferrer" title="Robotics Daily · A computer-use model just drove a robot zero-shot">[11]</a></td><td>真机 · 双臂</td><td>作者称操作中发现错误并调整</td><td>缺少同任务 VLA 基线</td></tr>
+<tr><td>移动抓取 <a href="https://x.com/ChaoYuTHU/status/2132852964607844609" target="_blank" rel="noopener noreferrer" title="Chao Yu · 抓取实验">[X3]</a> <a href="https://x.com/ChaoYuTHU/status/2132852981678719164" target="_blank" rel="noopener noreferrer" title="Chao Yu · 离线与实时">[X4]</a> <a href="https://github.com/LambdaHumanoid/Awesome-skydive-robotics/blob/48f5f1c97592d1ee1212ccef362a872364d33bbc/README.md" target="_blank" rel="noopener noreferrer" title="Awesome Skydive Robotics · 48f5f1c">[09]</a></td><td>仿真 · 可暂停</td><td>首次抓空，换腕部视角后重试成功</td><td>暂停时间不能计作实时反应</td></tr>
+<tr><td>移动抓取 <a href="https://x.com/ChaoYuTHU/status/2132852981678719164" target="_blank" rel="noopener noreferrer" title="Chao Yu · 离线与实时">[X4]</a> <a href="https://github.com/LambdaHumanoid/Awesome-skydive-robotics/blob/48f5f1c97592d1ee1212ccef362a872364d33bbc/README.md" target="_blank" rel="noopener noreferrer" title="Awesome Skydive Robotics · 48f5f1c">[09]</a></td><td>仿真 · 实时</td><td>指令到达时目标已离开</td><td>未披露各段延迟分布</td></tr>
+<tr><td>饮料罐入柜 <a href="https://github.com/LambdaHumanoid/Awesome-skydive-robotics/blob/48f5f1c97592d1ee1212ccef362a872364d33bbc/README.md" target="_blank" rel="noopener noreferrer" title="Awesome Skydive Robotics · 48f5f1c">[09]</a> <a href="https://github.com/ShengqianChen/Skydive-Humanoid" target="_blank" rel="noopener noreferrer" title="Shengqian Chen · Skydive-Humanoid">[12]</a></td><td>G1 仿真</td><td>报告用 37 秒入柜，随后 118 秒未关上抽屉</td><td>原放置目标完成，追加关柜未完成</td></tr>
+<tr><td>桌面取放对照 <a href="https://x.com/ChaoYuTHU/status/2133245016969719873" target="_blank" rel="noopener noreferrer" title="Chao Yu · Lento 1.0 / Skydive">[X6]</a></td><td>真机 · 并排展示</td><td>作者称 Lento 在该次演示中较快</td><td>双方画面均标 2×，仅披露 Lento 用 8 张 H100</td></tr></tbody></table>  <h3>34.2 X 上的分歧</h3>
+  <p><span class="ev ev-community">💬 社区自述</span>Gruenstein 用约 5 Hz 的电脑操作能力解释为什么值得试一试。Abraham 进一步认为公开 VLA 很难复现礼盒组装。前者是对决策频率的判断，后者是演示者的比较观点。两条原帖都没有提供统一控制接口下的多轮对照。<a href="https://x.com/joshgruenstein/status/2132690652102037679" target="_blank" rel="noopener noreferrer" title="Josh Gruenstein · 积木入盒">[X1]</a> <a href="https://x.com/nikhilabm/status/2132725993974743377" target="_blank" rel="noopener noreferrer" title="Nikhil Abraham · 礼盒组装">[X2]</a></p>
+  <p><span class="ev ev-community">💬 社区自述</span>在 Chao Yu 的并排演示中，视频内计时约 13.6 秒处，左侧夹爪已经提起玉米，右侧仍在靠近。画面标明两侧均为 2 倍速。原帖披露 Lento 使用 8 张 H100，未给出双方相同的算力和网络预算。这个片段能说明当时两边进度不同，无法单独证明某条模型路线全面领先。<a href="https://x.com/ChaoYuTHU/status/2133245016969719873" target="_blank" rel="noopener noreferrer" title="Chao Yu · Lento 1.0 / Skydive">[X6]</a></p>
+  <h3>34.3 一组可复核的对照 <span class="ev ev-eng">📐 工程常识</span></h3>
+  <div class="principle"><div class="k">固定界面</div><div class="v">同一机械臂、机位、物体初始位置与控制步长，分别比较人类遥操作和模型操作。另列原生动作接口组，说明两组可调用的技能差异。</div></div>
+  <div class="principle"><div class="k">改变一个条件</div><div class="v">先对照暂停与实时，再分别改变相机朝向、网络延迟和夹爪类型。换成灵巧手会同时改变自由度和接触条件，需另设任务组。<a href="https://x.com/ChaoYuTHU/status/2132852981678719164" target="_blank" rel="noopener noreferrer" title="Chao Yu · 离线与实时">[X4]</a> <a href="https://x.com/ChaoYuTHU/status/2132852973093126173" target="_blank" rel="noopener noreferrer" title="Chao Yu · 二指夹爪与灵巧手">[X5]</a> <a href="https://x.com/moshimoshimo_ev/status/2132877903394463903" target="_blank" rel="noopener noreferrer" title="mo · 旋转摄像头的对照建议">[X7]</a></div></div>
+  <div class="principle"><div class="k">保留失败</div><div class="v">预先定义全部完成条件和超时上限。公开试验总数、无人接管成功数、超时数及接管数，分别报告成功任务耗时中位数和观测年龄 P95。失败回放与成功回放使用同一时钟。</div></div>
+  <div class="good"><strong>目前能支持的判断</strong>　通用模型通过现成界面完成了部分跨设备任务。真正有区分度的下一步，是在目标持续运动、视角变化或接触条件改变时，测量它还能多快纠错、多少次独立完成。</div>
+  <p><a data-vla-link href="#robotics-files">附录 F · 来源与数据文件</a></p>
+</section>
+
 <!-- 01 ARCH -->
 <section id="arch">
   <h2>01 · 三进程架构</h2>
@@ -2949,7 +3512,7 @@ log[1862f0c2dd0c9eaf6543] [0]=%{bool}d</code></pre>
 <!-- GLOSSARY APPENDIX -->
 <section id="glossary">
   <h2>附录 · 术语词典</h2>
-  <p>本报告涉及大量专业名词，这里按主题分 <strong>7 个 Tab</strong>，每个 Tab 给出<strong>通俗解释 + 技术定位</strong>。不懂术语的读者可以直接从这里入手倒着读整份报告。</p>
+  <p>本报告涉及大量专业名词，这里按主题分 <strong>8 个 Tab</strong>，每个 Tab 给出<strong>通俗解释 + 技术定位</strong>。不懂术语的读者可以直接从这里入手倒着读整份报告。</p>
 
   <div class="tabs" id="glossary-tabs">
     <div class="tabs-head">
@@ -2960,6 +3523,7 @@ log[1862f0c2dd0c9eaf6543] [0]=%{bool}d</code></pre>
       <button class="tab-btn" data-tab="g5">⑤ 安全与加密</button>
       <button class="tab-btn" data-tab="g6">⑥ 评测与性能</button>
       <button class="tab-btn" data-tab="g7">⑦ 产品特有名词</button>
+      <button class="tab-btn" data-tab="g8">⑧ 具身智能</button>
     </div>
     <div class="tab-panels">
 
@@ -3080,6 +3644,26 @@ log[1862f0c2dd0c9eaf6543] [0]=%{bool}d</code></pre>
   </table>
     </div>
 
+    <div class="tab-panel" data-tab="g8">
+  <table style="width:100%;border-collapse:collapse;background:rgba(255,255,255,0.5);backdrop-filter:blur(14px);border:1px solid rgba(170,195,230,0.35);border-radius:12px;overflow:hidden;margin:12px 0;font-size:13px">
+    <thead><tr style="background:rgba(219,39,119,0.10)"><th style="padding:10px 12px;text-align:left;width:160px">术语</th><th style="padding:10px 12px;text-align:left">通俗解释</th></tr></thead>
+    <tbody>
+      <tr style="border-top:1px solid rgba(170,195,230,0.2)"><td style="padding:8px 12px"><strong>具身智能 · Embodied AI</strong></td><td>让模型通过身体（机械臂、移动底盘、人形机器人）在物理世界中感知和行动。和纯软件 agent 的区别是动作不可撤销，且受物理时间约束。</td></tr>
+      <tr style="border-top:1px solid rgba(170,195,230,0.2)"><td style="padding:8px 12px"><strong>VLM · 视觉语言模型</strong></td><td>Vision-Language Model。输入图像或视频加文本，输出文本。Streaming VLM 指能持续接收视频流、边看边答的变体。</td></tr>
+      <tr style="border-top:1px solid rgba(170,195,230,0.2)"><td style="padding:8px 12px"><strong>VLA · 视觉-语言-动作模型</strong></td><td>Vision-Language-Action Model。在 VLM 基础上直接输出机器人动作（末端位姿、关节角、夹爪开合）。代表作有 OpenVLA、π₀。</td></tr>
+      <tr style="border-top:1px solid rgba(170,195,230,0.2)"><td style="padding:8px 12px"><strong>Action Chunking · 动作分块</strong></td><td>一次预测未来 k 步动作而非单步，减少推理次数并让轨迹更平滑。由 ACT 系统化提出，代价是旧计划会约束未来几步。</td></tr>
+      <tr style="border-top:1px solid rgba(170,195,230,0.2)"><td style="padding:8px 12px"><strong>Flow Matching · 流匹配</strong></td><td>一种生成方法：学习从噪声指向数据的速度场，推理时数值积分得到样本。π₀ 用它生成连续动作块。</td></tr>
+      <tr style="border-top:1px solid rgba(170,195,230,0.2)"><td style="padding:8px 12px"><strong>实时分块 · RTC</strong></td><td>Real-Time Chunking。推理下一块的同时继续执行当前块，并冻结推理期间必然执行的前缀，保证新旧轨迹平滑衔接。与 WebRTC 无关。</td></tr>
+      <tr style="border-top:1px solid rgba(170,195,230,0.2)"><td style="padding:8px 12px"><strong>世界模型 · World Model</strong></td><td>预测“执行某个动作后会看到什么”的模型，可用于在想象中规划或训练策略。代表作有 PlaNet、DreamerV3、V-JEPA 2-AC。</td></tr>
+      <tr style="border-top:1px solid rgba(170,195,230,0.2)"><td style="padding:8px 12px"><strong>观测年龄 · Observation Age</strong></td><td>动作生效时，所依据的那帧画面已经过去了多久（执行时刻减采集时刻）。目标在运动时，它直接决定位置偏差。</td></tr>
+      <tr style="border-top:1px solid rgba(170,195,230,0.2)"><td style="padding:8px 12px"><strong>Episode · 回合</strong></td><td>一次任务从开始到结束的完整轨迹，是机器人数据集切分、回放和统计成功率的基本单位。</td></tr>
+      <tr style="border-top:1px solid rgba(170,195,230,0.2)"><td style="padding:8px 12px"><strong>零样本 · Zero-shot</strong></td><td>不针对目标任务或设备做专门训练就直接部署。报告“零样本”时应说明是对任务、界面还是机器人本体而言。</td></tr>
+      <tr style="border-top:1px solid rgba(170,195,230,0.2)"><td style="padding:8px 12px"><strong>遥操作 · Teleoperation</strong></td><td>人通过手柄、主从臂或软件界面远程控制机器人，常用于采集示范数据。第 30 章的演示可看作“模型替代人做 GUI 遥操作”。</td></tr>
+      <tr style="border-top:1px solid rgba(170,195,230,0.2)"><td style="padding:8px 12px"><strong>LeRobotDataset</strong></td><td>Hugging Face LeRobot 的机器人数据格式。v3 把多条 episode 打包进分片的 Parquet（状态与动作）和 MP4（视频），用元数据定位每条轨迹。</td></tr>
+    </tbody>
+  </table>
+    </div>
+
     </div>
   </div>
 
@@ -3192,6 +3776,92 @@ log[1862f0c2dd0c9eaf6543] [0]=%{bool}d</code></pre>
   </div>
 
   <div class="good" style="margin-top:20px"><strong>独立核验</strong>：读者可以用 macOS 自带工具（<code>codesign -d</code>、<code>otool -L</code>、<code>strings</code>、<code>log show</code>、<code>nettop</code>、<code>lsof</code>）自行验证本附录的大部分条目。<strong>本报告不涉及任何对 Skydive 二进制的修改、注入或模型权重/密钥的提取</strong>。</div>
+</section>
+
+<section id="robotics-files" data-robotics>
+  <h2>附录 F · VLM、VLA 与具身智能资料</h2>
+  <p>资料核对日期为 2026 年 12 月 17 日。正文编号直达外部原文。以下文件随 HTML 内嵌，离线也能下载。</p>
+  <div class="tabs" id="robotics-tabs">
+    <div class="tabs-head">
+      <button class="tab-btn on" data-tab="rf1" aria-label="F.1 数据文件"><span class="full-title">F.1 数据文件</span><span class="short-title">数据文件</span></button>
+      <button class="tab-btn" data-tab="rf2" aria-label="F.2 产品资料、论文与项目"><span class="full-title">F.2 产品资料、论文与项目</span><span class="short-title">论文与项目</span></button>
+      <button class="tab-btn" data-tab="rf3" aria-label="F.3 X 原帖、视频与讨论"><span class="full-title">F.3 X 原帖、视频与讨论</span><span class="short-title">X 讨论</span></button>
+    </div>
+    <div class="tab-panels">
+      <div class="tab-panel on" data-tab="rf1">
+<table><thead><tr><th>下载</th><th>文件内容</th><th>大小</th></tr></thead><tbody>
+<tr><td><a download="sources.csv" href="data:text/csv;base64,77u/aWQsc291cmNlLGNoYXB0ZXJzLHNjb3BlLHVybA0KMDEsT3BlbkFJIMK3IE1lZXQgU2t5ZGl2ZSwyOeKAkzMx44CBMzMs5qGM6Z2i6KeG6aKR44CB6Z+z6aKR44CB5ZON5bqU6YCf5bqm5LiO5pWw5o2u55WZ5a2Y6K+05piOLGh0dHBzOi8vb3BlbmFpLmNvbS9pbmRleC9tZWV0LXNreWRpdmUvDQowMixDaGVuIOetiSDCtyBWaWRlb0xMTS1vbmxpbmUsMjks6L+e57ut6L6T5YWl44CB5Zyo57q/5a+56K+d5LiO5pe26Ze05qCH5rOoLGh0dHBzOi8vYXJ4aXYub3JnL2Ficy8yNDA2LjExODE2DQowMyxLaW0g562JIMK3IE9wZW5WTEEsMzDjgIEzNCzot6jlubPlj7Dorq3nu4PkuI7liqjkvZzooajnpLrvvIznuqYgOTcg5LiH5p2h5py65Zmo5Lq66L2o6L+5LGh0dHBzOi8vb3BlbnZsYS5naXRodWIuaW8vDQowNCxCbGFjayDnrYkgwrcgz4DigoAsMzEs6KeG6KeJ6K+t6KiA5bqV5bqn5LiK55qE5rWB5Yy56YWN5Yqo5L2c55Sf5oiQLGh0dHBzOi8vYXJ4aXYub3JnL2Ficy8yNDEwLjI0MTY0DQowNSxCbGFjayDnrYkgwrcgUmVhbC1UaW1lIEV4ZWN1dGlvbiBvZiBBY3Rpb24gQ2h1bmtpbmcgRmxvdyBQb2xpY2llcywzMSzmiafooYzkuI7ph4fmoLfph43lj6DvvIzliqjkvZzlnZfliY3nvIDnuqbmnZ8saHR0cHM6Ly9hcnhpdi5vcmcvYWJzLzI1MDYuMDczMzkNCjA2LEhhZm5lciDnrYkgwrcgUGxhTmV0LDMyLOS7pea9nOWcqOWKqOWKm+WtpumihOa1i+WAmemAieWKqOS9nOeahOWQjuaenCxodHRwczovL2FyeGl2Lm9yZy9hYnMvMTgxMS4wNDU1MQ0KMDcsSHVnZ2luZyBGYWNlIMK3IExlUm9ib3REYXRhc2V0IHYzLDMzLOinhumikeOAgee7k+aehOWMluaVsOaNruWSjCBlcGlzb2RlIOWFg+aVsOaNrueahOWFs+iBlCxodHRwczovL2h1Z2dpbmdmYWNlLmNvL2RvY3MvbGVyb2JvdC9sZXJvYm90LWRhdGFzZXQtdjMNCjA4LEdvb2dsZSBEZWVwTWluZCDCtyBHZW1pbmkgUm9ib3RpY3MgRVIgMiwzMOOAgTMxLOWFt+i6q+aOqOeQhuS4juS4i+WxgiBWTEEg55qE5YiG5belLGh0dHBzOi8vZGVlcG1pbmQuZ29vZ2xlL21vZGVscy9nZW1pbmktcm9ib3RpY3MvZW1ib2RpZWQtcmVhc29uaW5nLw0KMDksQXdlc29tZSBTa3lkaXZlIFJvYm90aWNzIMK3IDQ4ZjVmMWMsMzDjgIEzMuOAgTM0LDIwMjYtMTItMTcg5b+r54Wn77yM5ZCr6YOo5YiG5a6M5oiQ44CB5aSx6LSl5Y+K5Lu/55yf6K6w5b2VLGh0dHBzOi8vZ2l0aHViLmNvbS9MYW1iZGFIdW1hbm9pZC9Bd2Vzb21lLXNreWRpdmUtcm9ib3RpY3MvYmxvYi80OGY1ZjFjOTc1OTJkMWVlMTIxMmNjZWYzNjJhODcyMzY0ZDMzYmJjL1JFQURNRS5tZA0KMTAs5q+P5pel57uP5rWO5paw6Ze7IMK3IOacuuaisOiHguWunumqjOaKpemBkywzMOOAgTM0LOWbm+i3r+eUu+mdouOAgeS9jeenu+atpemVv+OAgeS7u+WKoeeUqOaXtuWPiumHh+iuv++8jDIwMjYtMTItMTYsaHR0cHM6Ly93d3cubmJkLmNvbS5jbi9hcnRpY2xlcy8yMDI2LTEyLTE2LzQ2Nzk3MjguaHRtbA0KMTEsUm9ib3RpY3MgRGFpbHkgwrcgQSBjb21wdXRlci11c2UgbW9kZWwganVzdCBkcm92ZSBhIHJvYm90IHplcm8tc2hvdCwzMOOAgTM0LOWvueeFp+S4pOS9jea8lOekuuiAheeahOWOn+Wni+ivtOazle+8jDIwMjYtMTItMTUsaHR0cHM6Ly9yb2JvdGljc3dlZWtseS5uZXdzL2lzc3Vlcy8yMDI2LTEyLTE1DQoxMixTaGVuZ3FpYW4gQ2hlbiDCtyBTa3lkaXZlLUh1bWFub2lkLDM0LOmhueebruS7u+WKoeivtOaYjuS4jua1j+iniOWZqOaOp+WItuWPsO+8jOebruagh+aYr+aUvuWFpeW3suaJk+W8gOeahOaKveWxiSxodHRwczovL2dpdGh1Yi5jb20vU2hlbmdxaWFuQ2hlbi9Ta3lkaXZlLUh1bWFub2lkDQoxMyxaaGFvIOetiSDCtyBBQ1QsMzEs5Yqo5L2c5YiG5Z2X5LiO5pe26Ze06ZuG5oiQ77yM5L2O5oiQ5pys5Y+M6IeC57K+57uG5pON5L2cLGh0dHBzOi8vYXJ4aXYub3JnL2Ficy8yMzA0LjEzNzA1DQoxNCxIYWZuZXIg562JIMK3IERyZWFtZXJWMywzMizmvZzlnKjliqjlipvlrabkuJbnlYzmqKHlnovvvIzot6jpoobln5/lm7rlrprotoXlj4LmlbAsaHR0cHM6Ly9hcnhpdi5vcmcvYWJzLzIzMDEuMDQxMDQNCjE1LEFzc3JhbiDnrYkgwrcgVi1KRVBBIDIsMzIs6KeG6aKR6Ieq55uR552j6aKE6K6t57uD77yM5bCR6YeP5py65Zmo5Lq66KeG6aKR5ZCO6K6t57uD5Yqo5L2c5p2h5Lu26aKE5rWL5ZmoLGh0dHBzOi8vYXJ4aXYub3JnL2Ficy8yNTA2LjA5OTg1DQoxNixYdSDnrYkgwrcgU3RyZWFtaW5nVkxNLDI5LGF0dGVudGlvbiBzaW5rIOWKoOefreinhuinieeql+WPo+S4jumVv+aWh+acrOeql+WPo+eahOa1geW8jyBLViDnvJPlrZgsaHR0cHM6Ly9hcnhpdi5vcmcvYWJzLzI1MTAuMDk2MDgNClgxLEpvc2ggR3J1ZW5zdGVpbiDCtyDnp6/mnKjlhaXnm5IsMzDjgIEzNCzop4bpopHmir3nnIvvvIzlm5vkuKrmnLrkvY3lkozni6znq4vnmoTkvY3np7vjgIHml4vovazjgIHlpLnniKrmjInpkq7jgILpppbmrKHlsJ3or5XkuLrkvZzogIXoh6rov7AsaHR0cHM6Ly94LmNvbS9qb3NoZ3J1ZW5zdGVpbi9zdGF0dXMvMjEzMjY5MDY1MjEwMjAzNzY3OQ0KWDIsTmlraGlsIEFicmFoYW0gwrcg56S855uS57uE6KOFLDMw44CBMzQs5Y6f5biW6Ieq6L+w77yM57uE6KOF5LiO57qg6ZSZ44CC5pyq5o+Q5L6b5YWs5byAIFZMQSDnmoTlkIzmnaHku7bmiJDnu6ksaHR0cHM6Ly94LmNvbS9uaWtoaWxhYm0vc3RhdHVzLzIxMzI3MjU5OTM5NzQ3NDMzNzcNClgzLENoYW8gWXUgwrcg5oqT5Y+W5a6e6aqMLDMy44CBMzQs6KeG6aKR5oq955yL77yM5Lu/55yf55S76Z2i44CB6IWV6YOo6KeG6KeS5LiO5oyH5Luk6Z2i5p2/LGh0dHBzOi8veC5jb20vQ2hhb1l1VEhVL3N0YXR1cy8yMTMyODUyOTY0NjA3ODQ0NjA5DQpYNCxDaGFvIFl1IMK3IOemu+e6v+S4juWunuaXtiwzMuOAgTM0LOS9nOiAheihpeWFhe+8jOWIh+aNouinhuinkumHjeivleS4juWunuaXtumUmeWkseebruaghyxodHRwczovL3guY29tL0NoYW9ZdVRIVS9zdGF0dXMvMjEzMjg1Mjk4MTY3ODcxOTE2NA0KWDUsQ2hhbyBZdSDCtyDkuozmjIflpLnniKrkuI7ngbXlt6fmiYssMzDjgIEzNCzkvZzogIXooaXlhYXvvIzlpJrmjIfljY/osIPkuI7nsr7nu4bmjqXop6bnmoTpmZDliLYsaHR0cHM6Ly94LmNvbS9DaGFvWXVUSFUvc3RhdHVzLzIxMzI4NTI5NzMwOTMxMjYxNzMNClg2LENoYW8gWXUgwrcgTGVudG8gMS4wIC8gU2t5ZGl2ZSwzMeOAgTM0LOinhumikeaKveeci++8jOWPjOaWueeUu+mdouagh+S4uiAyw5fvvIxMZW50byDnrpflipvphY3nva7lj5boh6rljp/luJYsaHR0cHM6Ly94LmNvbS9DaGFvWXVUSFUvc3RhdHVzLzIxMzMyNDUwMTY5Njk3MTk4NzMNClg3LG1vIMK3IOaXi+i9rOaRhOWDj+WktOeahOWvueeFp+W7uuiuriwzMOOAgTM0LOWOn+W4luivhOiuuuaPkOWHuueahOa1i+ivleiuvuiuoe+8jOacquaKpeWRiue7k+aenCxodHRwczovL3guY29tL21vc2hpbW9zaGltb19ldi9zdGF0dXMvMjEzMjg3NzkwMzM5NDQ2MzkwMw0K">↓ sources.csv</a></td><td>23 条来源 · 编号、标题、章节、引用范围、原始链接</td><td>3,459 B</td></tr>
+<tr><td><a download="cases.csv" href="data:text/csv;base64,77u/dGFzayxzZXR0aW5nLHJlcG9ydGVkX3Jlc3VsdCxsaW1pdGF0aW9uLHJlZmVyZW5jZXMNCuenr+acqOWFpeebkiznnJ/mnLogwrcg5Y+M6IeCLOS9nOiAheensOmmluasoeWujOaIkO+8jOWqkuS9k+aKpemBk+e6piA2NiDnp5Is5Y2V5qyh6K6w5b2V77yM5pyq57uZ5Ye66YeN5aSN5oiQ5Yqf546HLFgxIDEwDQrnpLznm5Lnu4Too4Us55yf5py6IMK3IOWPjOiHgizkvZzogIXnp7Dmk43kvZzkuK3lj5HnjrDplJnor6/lubbosIPmlbQs57y65bCR5ZCM5Lu75YqhIFZMQSDln7rnur8sWDIgMTENCuenu+WKqOaKk+WPlizku7/nnJ8gwrcg5Y+v5pqC5YGcLOmmluasoeaKk+epuu+8jOaNouiFlemDqOinhuinkuWQjumHjeivleaIkOWKnyzmmoLlgZzml7bpl7TkuI3og73orqHkvZzlrp7ml7blj43lupQsWDMgWDQgMDkNCuenu+WKqOaKk+WPlizku7/nnJ8gwrcg5a6e5pe2LOaMh+S7pOWIsOi+vuaXtuebruagh+W3suemu+W8gCzmnKrmiqvpnLLlkITmrrXlu7bov5/liIbluIMsWDQgMDkNCumlruaWmee9kOWFpeafnCxHMSDku7/nnJ8s5oql5ZGK55SoIDM3IOenkuWFpeafnO+8jOmaj+WQjiAxMTgg56eS5pyq5YWz5LiK5oq95bGJLOWOn+aUvue9ruebruagh+WujOaIkO+8jOi/veWKoOWFs+afnOacquWujOaIkCwwOSAxMg0K5qGM6Z2i5Y+W5pS+5a+554WnLOecn+acuiDCtyDlubbmjpLlsZXnpLos5L2c6ICF56ewIExlbnRvIOWcqOivpeasoea8lOekuuS4rei+g+W/qyzlj4zmlrnnlLvpnaLlnYfmoIcgMsOX77yM5LuF5oqr6ZyyIExlbnRvIOeUqCA4IOW8oCBIMTAwLFg2DQo=">↓ cases.csv</a></td><td>6 条实验记录 · 环境、作者报告、限制、来源编号</td><td>782 B</td></tr>
+<tr><td><a download="metrics.csv" href="data:text/csv;base64,77u/bWV0cmljLHNldHRpbmcsdmFsdWUsdW5pdCxzY29wZSxzb3VyY2UNCuahjOmdouWTjeW6lCxEZWZhdWx0LDE3LOWAjSzlkIzmqKHlnovljp/nlLXohJHmk43kvZwgRmFzdCDmoaMsMDENCuahjOmdouWTjeW6lCxGYXN0ZXN0LDI2LOWAjSzlkIzmqKHlnovljp/nlLXohJHmk43kvZwgRmFzdCDmoaMsMDENCk9TV29ybGQgMi4xLOWOn+eJiCwxMSzliIbpkp8v5Lu75YqhLOe6puWAvCwwMQ0KT1NXb3JsZCAyLjEsU2t5ZGl2ZSwyLOWIhumSny/ku7vliqEs57qm5YC8LDAxDQrop4bop4novpPlhaXkvLDnrpcsMzAgZnBzIMOXIDI1NiDDlyAxODAwIHMsMTM4MjQwMDAsVG9rZW4s5YGH6K6+5YC8LDI5LjINCumhueebruebruW9lSwyMDI2LTEyLTE3LDE2OCzpobks5ZCr5ryU56S65ZKM6aG555uu77yM6Z2e54us56uL6K+V6aqMLDA5DQo=">↓ metrics.csv</a></td><td>6 项数字 · 官方对照、假设计算、目录快照与单位</td><td>416 B</td></tr>
+<tr><td><a download="latency.csv" href="data:text/csv;base64,77u/c3BlZWRfbV9zLGRlbGF5X21zLGRpc3BsYWNlbWVudF9jbSx0eXBlDQowLjUsMjAsMS4wLGlsbHVzdHJhdGlvbg0KMC41LDUwLDIuNSxpbGx1c3RyYXRpb24NCjAuNSwxMDAsNS4wLGlsbHVzdHJhdGlvbg0KMC41LDIwMCwxMC4wLGlsbHVzdHJhdGlvbg0KMC41LDUwMCwyNS4wLGlsbHVzdHJhdGlvbg0K">↓ latency.csv</a></td><td>5 组匀速算例 · 速度、毫秒延迟、厘米偏移量</td><td>174 B</td></tr>
+<tr><td><a download="trajectory.json" href="data:application/json;base64,ewogICJpbGx1c3RyYXRpdmUiOiB0cnVlLAogICJlcGlzb2RlX2lkIjogInNpbS0wMDciLAogICJjbG9jayI6ICJzaW1fbW9ub3RvbmljX21zIiwKICAiZ29hbCI6ICLmiornp6/mnKjmlL7ov5vnm5LlrZAiLAogICJzcGxpdCI6ICJ0cmFpbiIsCiAgInNjZW5lIjogImJlbmNoLTAyIiwKICAiZXZlbnRzIjogWwogICAgewogICAgICAiZnJhbWVfaWQiOiAxNywKICAgICAgImNhcHR1cmVfbXMiOiAxMDAwLAogICAgICAicmVjZWl2ZV9tcyI6IDEwNjAsCiAgICAgICJhY3Rpb25faWQiOiAiYTEiLAogICAgICAiaXNzdWVfbXMiOiAxMTUwLAogICAgICAiYXBwbHlfbXMiOiAxMjAwLAogICAgICAiZmVlZGJhY2tfbXMiOiAxMjYwLAogICAgICAicmVzdWx0IjogIm1pc3MiLAogICAgICAiaW50ZXJ2ZW50aW9uIjogZmFsc2UKICAgIH0sCiAgICB7CiAgICAgICJmcmFtZV9pZCI6IDI5LAogICAgICAiY2FwdHVyZV9tcyI6IDEzMDAsCiAgICAgICJyZWNlaXZlX21zIjogMTM1MCwKICAgICAgImFjdGlvbl9pZCI6ICJhMiIsCiAgICAgICJpc3N1ZV9tcyI6IDE0MjAsCiAgICAgICJhcHBseV9tcyI6IDE0ODAsCiAgICAgICJmZWVkYmFja19tcyI6IDE1OTAsCiAgICAgICJyZXN1bHQiOiAibGlmdGVkIiwKICAgICAgImludGVydmVudGlvbiI6IGZhbHNlCiAgICB9CiAgXSwKICAiZXBpc29kZV9yZXN1bHQiOiAiaW5jb21wbGV0ZSIKfQo=">↓ trajectory.json</a></td><td>1 条合成轨迹 · 两次抓取尝试与五个时间点</td><td>695 B</td></tr></tbody></table><details class="flow-source"><summary>查看合成轨迹 · trajectory.json</summary><pre>{
+  &quot;illustrative&quot;: true,
+  &quot;episode_id&quot;: &quot;sim-007&quot;,
+  &quot;clock&quot;: &quot;sim_monotonic_ms&quot;,
+  &quot;goal&quot;: &quot;把积木放进盒子&quot;,
+  &quot;split&quot;: &quot;train&quot;,
+  &quot;scene&quot;: &quot;bench-02&quot;,
+  &quot;events&quot;: [
+    {
+      &quot;frame_id&quot;: 17,
+      &quot;capture_ms&quot;: 1000,
+      &quot;receive_ms&quot;: 1060,
+      &quot;action_id&quot;: &quot;a1&quot;,
+      &quot;issue_ms&quot;: 1150,
+      &quot;apply_ms&quot;: 1200,
+      &quot;feedback_ms&quot;: 1260,
+      &quot;result&quot;: &quot;miss&quot;,
+      &quot;intervention&quot;: false
+    },
+    {
+      &quot;frame_id&quot;: 29,
+      &quot;capture_ms&quot;: 1300,
+      &quot;receive_ms&quot;: 1350,
+      &quot;action_id&quot;: &quot;a2&quot;,
+      &quot;issue_ms&quot;: 1420,
+      &quot;apply_ms&quot;: 1480,
+      &quot;feedback_ms&quot;: 1590,
+      &quot;result&quot;: &quot;lifted&quot;,
+      &quot;intervention&quot;: false
+    }
+  ],
+  &quot;episode_result&quot;: &quot;incomplete&quot;
+}
+</pre></details>
+      </div>
+      <div class="tab-panel" data-tab="rf2">
+<table><thead><tr><th>来源与原文</th><th>相关章节</th><th>引用范围</th></tr></thead><tbody>
+<tr><td><a target="_blank" rel="noopener noreferrer" href="https://openai.com/index/meet-skydive/">[01] OpenAI · Meet Skydive</a></td><td>29–31、33</td><td>桌面视频、音频、响应速度与数据留存说明</td></tr>
+<tr><td><a target="_blank" rel="noopener noreferrer" href="https://arxiv.org/abs/2406.11816">[02] Chen 等 · VideoLLM-online</a></td><td>29</td><td>连续输入、在线对话与时间标注</td></tr>
+<tr><td><a target="_blank" rel="noopener noreferrer" href="https://openvla.github.io/">[03] Kim 等 · OpenVLA</a></td><td>30、34</td><td>跨平台训练与动作表示，约 97 万条机器人轨迹</td></tr>
+<tr><td><a target="_blank" rel="noopener noreferrer" href="https://arxiv.org/abs/2410.24164">[04] Black 等 · π₀</a></td><td>31</td><td>视觉语言底座上的流匹配动作生成</td></tr>
+<tr><td><a target="_blank" rel="noopener noreferrer" href="https://arxiv.org/abs/2506.07339">[05] Black 等 · Real-Time Execution of Action Chunking Flow Policies</a></td><td>31</td><td>执行与采样重叠，动作块前缀约束</td></tr>
+<tr><td><a target="_blank" rel="noopener noreferrer" href="https://arxiv.org/abs/1811.04551">[06] Hafner 等 · PlaNet</a></td><td>32</td><td>以潜在动力学预测候选动作的后果</td></tr>
+<tr><td><a target="_blank" rel="noopener noreferrer" href="https://huggingface.co/docs/lerobot/lerobot-dataset-v3">[07] Hugging Face · LeRobotDataset v3</a></td><td>33</td><td>视频、结构化数据和 episode 元数据的关联</td></tr>
+<tr><td><a target="_blank" rel="noopener noreferrer" href="https://deepmind.google/models/gemini-robotics/embodied-reasoning/">[08] Google DeepMind · Gemini Robotics ER 2</a></td><td>30、31</td><td>具身推理与下层 VLA 的分工</td></tr>
+<tr><td><a target="_blank" rel="noopener noreferrer" href="https://github.com/LambdaHumanoid/Awesome-skydive-robotics/blob/48f5f1c97592d1ee1212ccef362a872364d33bbc/README.md">[09] Awesome Skydive Robotics · 48f5f1c</a></td><td>30、32、34</td><td>2026-12-17 快照，含部分完成、失败及仿真记录</td></tr>
+<tr><td><a target="_blank" rel="noopener noreferrer" href="https://www.nbd.com.cn/articles/2026-12-16/4679728.html">[10] 每日经济新闻 · 机械臂实验报道</a></td><td>30、34</td><td>四路画面、位移步长、任务用时及采访，2026-12-16</td></tr>
+<tr><td><a target="_blank" rel="noopener noreferrer" href="https://roboticsweekly.news/issues/2026-12-15">[11] Robotics Daily · A computer-use model just drove a robot zero-shot</a></td><td>30、34</td><td>对照两位演示者的原始说法，2026-12-15</td></tr>
+<tr><td><a target="_blank" rel="noopener noreferrer" href="https://github.com/ShengqianChen/Skydive-Humanoid">[12] Shengqian Chen · Skydive-Humanoid</a></td><td>34</td><td>项目任务说明与浏览器控制台，目标是放入已打开的抽屉</td></tr>
+<tr><td><a target="_blank" rel="noopener noreferrer" href="https://arxiv.org/abs/2304.13705">[13] Zhao 等 · ACT</a></td><td>31</td><td>动作分块与时间集成，低成本双臂精细操作</td></tr>
+<tr><td><a target="_blank" rel="noopener noreferrer" href="https://arxiv.org/abs/2301.04104">[14] Hafner 等 · DreamerV3</a></td><td>32</td><td>潜在动力学世界模型，跨领域固定超参数</td></tr>
+<tr><td><a target="_blank" rel="noopener noreferrer" href="https://arxiv.org/abs/2506.09985">[15] Assran 等 · V-JEPA 2</a></td><td>32</td><td>视频自监督预训练，少量机器人视频后训练动作条件预测器</td></tr>
+<tr><td><a target="_blank" rel="noopener noreferrer" href="https://arxiv.org/abs/2510.09608">[16] Xu 等 · StreamingVLM</a></td><td>29</td><td>attention sink 加短视觉窗口与长文本窗口的流式 KV 缓存</td></tr></tbody></table>
+      </div>
+      <div class="tab-panel" data-tab="rf3">
+
+  <p>视频链接指向作者原帖，部分地区可能需要登录 X。标有“视频抽看”的条目只核对了部分画面。首试、零样本、硬件配置和未展示的过程按作者说法记录。未收录或转载视频文件。</p><table><thead><tr><th>来源与原文</th><th>相关章节</th><th>引用范围</th></tr></thead><tbody>
+<tr><td><a target="_blank" rel="noopener noreferrer" href="https://x.com/joshgruenstein/status/2132690652102037679">[X1] Josh Gruenstein · 积木入盒</a></td><td>30、34</td><td>视频抽看，四个机位和独立的位移、旋转、夹爪按钮。首次尝试为作者自述</td></tr>
+<tr><td><a target="_blank" rel="noopener noreferrer" href="https://x.com/nikhilabm/status/2132725993974743377">[X2] Nikhil Abraham · 礼盒组装</a></td><td>30、34</td><td>原帖自述，组装与纠错。未提供公开 VLA 的同条件成绩</td></tr>
+<tr><td><a target="_blank" rel="noopener noreferrer" href="https://x.com/ChaoYuTHU/status/2132852964607844609">[X3] Chao Yu · 抓取实验</a></td><td>32、34</td><td>视频抽看，仿真画面、腕部视角与指令面板</td></tr>
+<tr><td><a target="_blank" rel="noopener noreferrer" href="https://x.com/ChaoYuTHU/status/2132852981678719164">[X4] Chao Yu · 离线与实时</a></td><td>32、34</td><td>作者补充，切换视角重试与实时错失目标</td></tr>
+<tr><td><a target="_blank" rel="noopener noreferrer" href="https://x.com/ChaoYuTHU/status/2132852973093126173">[X5] Chao Yu · 二指夹爪与灵巧手</a></td><td>30、34</td><td>作者补充，多指协调与精细接触的限制</td></tr>
+<tr><td><a target="_blank" rel="noopener noreferrer" href="https://x.com/ChaoYuTHU/status/2133245016969719873">[X6] Chao Yu · Lento 1.0 / Skydive</a></td><td>31、34</td><td>视频抽看，双方画面标为 2×，Lento 算力配置取自原帖</td></tr>
+<tr><td><a target="_blank" rel="noopener noreferrer" href="https://x.com/moshimoshimo_ev/status/2132877903394463903">[X7] mo · 旋转摄像头的对照建议</a></td><td>30、34</td><td>原帖评论提出的测试设计，未报告结果</td></tr></tbody></table>
+      </div>
+    </div>
+  </div>
+  <p><a data-vla-link href="#stream-vlm">返回第 29 章</a>　·　<a data-vla-link href="#robot-trials">返回第 34 章实验记录</a></p>
 </section>
 
 <footer>
@@ -3446,6 +4116,20 @@ log[1862f0c2dd0c9eaf6543] [0]=%{bool}d</code></pre>
     'app-instructions':{title:'app-instructions',cat:'产品名词',def:'针对特定应用（Slack / Notion / Numbers 等）的专用操作剧本。'},
     'cualockscreenguardian':{title:'CUALockScreenGuardian',cat:'产品名词',def:'独立进程的锁屏哨兵。屏幕锁住 → 它立即杀死 Skydive 的动作执行。'},
     'computer.ink':{title:'computer.ink',cat:'产品名词',def:'Skydive 在屏幕上画红色确认圈的 API 端点名字。'},
+
+    // Embodied AI
+    '具身智能':{title:'具身智能 · Embodied AI',cat:'具身智能',def:'让模型通过机械臂、移动底盘或人形机器人在物理世界中感知和行动。动作不可撤销，且受物理时间约束。'},
+    'vlm':{title:'VLM · 视觉语言模型',cat:'具身智能',def:'Vision-Language Model。输入图像或视频加文本，输出文本。Streaming VLM 指能持续接收视频流、边看边答的变体。'},
+    'vla':{title:'VLA · 视觉-语言-动作模型',cat:'具身智能',def:'Vision-Language-Action Model。在 VLM 基础上直接输出机器人动作，代表作有 OpenVLA、π₀。'},
+    'action chunking':{title:'Action Chunking · 动作分块',cat:'具身智能',def:'一次预测未来 k 步动作而非单步，减少推理次数、平滑轨迹。由 ACT 系统化提出，代价是旧计划会约束未来几步。'},
+    'flow matching':{title:'Flow Matching · 流匹配',cat:'具身智能',def:'学习从噪声指向数据的速度场，推理时数值积分得到样本。π₀ 用它生成连续动作块。'},
+    '实时分块':{title:'实时分块 · RTC',cat:'具身智能',def:'Real-Time Chunking。推理下一块的同时执行当前块，冻结推理期间必然执行的前缀，让新旧轨迹平滑衔接。与 WebRTC 无关。'},
+    '世界模型':{title:'世界模型 · World Model',cat:'具身智能',def:'预测“执行某个动作后会看到什么”的模型，可用于想象中规划或训练策略。代表作有 PlaNet、DreamerV3、V-JEPA 2-AC。'},
+    '观测年龄':{title:'观测年龄 · Observation Age',cat:'具身智能',def:'动作生效时，所依据的画面已经过去多久（执行时刻减采集时刻）。目标运动时直接决定位置偏差。'},
+    'episode':{title:'Episode · 回合',cat:'具身智能',def:'一次任务从开始到结束的完整轨迹，是数据集切分、回放和统计成功率的基本单位。'},
+    '零样本':{title:'零样本 · Zero-shot',cat:'具身智能',def:'不针对目标任务或设备做专门训练就直接部署。应说明是对任务、界面还是机器人本体而言。'},
+    '遥操作':{title:'遥操作 · Teleoperation',cat:'具身智能',def:'人通过手柄、主从臂或软件界面远程控制机器人，常用于采集示范数据。'},
+    'lerobotdataset':{title:'LeRobotDataset',cat:'具身智能',def:'Hugging Face LeRobot 的机器人数据格式。v3 把多条 episode 打包进分片的 Parquet 与 MP4，用元数据定位每条轨迹。'},
   };
 
   // Resolve canonical term (case-insensitive, trimmed)
@@ -3481,7 +4165,7 @@ log[1862f0c2dd0c9eaf6543] [0]=%{bool}d</code></pre>
   // Mapping: glossary category label → tab key under #glossary
   const CAT_TO_TAB = {
     '网络传输':'g1','感知与自动化':'g2','模型与推理':'g3',
-    '架构协议':'g4','安全加密':'g5','评测性能':'g6','产品名词':'g7'
+    '架构协议':'g4','安全加密':'g5','评测性能':'g6','产品名词':'g7','具身智能':'g8'
   };
   function activateGlossaryTab(key){
     const group = document.getElementById('glossary-tabs');
@@ -3562,6 +4246,11 @@ log[1862f0c2dd0c9eaf6543] [0]=%{bool}d</code></pre>
     ['DisplayFrameFence','displayframefence'],
     ['ReAct','react'],['WebRTC','webrtc'],['QUIC','quic'],['HTTP/3','http3'],['DTLS','dtls'],
     ['Fernet','fernet'],['NTP','ntp'],['SEI','sei'],
+    ['VLM','vlm'],['VLA','vla'],['具身智能','具身智能'],
+    ['Action Chunking','action chunking'],['动作分块','action chunking'],
+    ['流匹配','flow matching'],['实时分块','实时分块'],['世界模型','世界模型'],
+    ['观测年龄','观测年龄'],['episode','episode'],['零样本','零样本'],['遥操作','遥操作'],
+    ['LeRobotDataset','lerobotdataset'],
   ];
   // Build set of keys we'll inject back into glossary for reverse links
   const termSourcesByKey = {}; // key -> Set(section-id)
@@ -3613,6 +4302,7 @@ log[1862f0c2dd0c9eaf6543] [0]=%{bool}d</code></pre>
   const AUTO_SECTIONS = [
     'overview','fast','duplex','models','reasoning','privacy','impact','dynamic',
     'tokenize','transformer','kvcache','duplex-proto','training','data-pipe',
+    'stream-vlm','gui-robot','vla-rtc','world-dynamics','trajectory-data','robot-trials',
     'arch','rtc','timing','dsl','ax','display','focus','guardian','memory',
     'app-dsl','storage','hardening','bench','timeline','takeaway'
   ];
@@ -3625,6 +4315,8 @@ log[1862f0c2dd0c9eaf6543] [0]=%{bool}d</code></pre>
     'reasoning':'19 推理原理','privacy':'20 隐私','impact':'21 思考','dynamic':'22 运行时协议',
     'tokenize':'23 Token 化','transformer':'24 Transformer','kvcache':'25 KV Cache',
     'duplex-proto':'26 全双工协议','training':'27 训练管道','data-pipe':'28 训练数据',
+    'stream-vlm':'29 Streaming VLM','gui-robot':'30 桌面到机器人','vla-rtc':'31 VLA 实时控制',
+    'world-dynamics':'32 世界模型','trajectory-data':'33 轨迹数据','robot-trials':'34 真机实验',
     'arch':'01 架构','rtc':'02 WebRTC','timing':'03 AVASTiming','dsl':'04 Action DSL',
     'ax':'05 AX','display':'06 显示器','focus':'07 焦点','guardian':'08 Guardian',
     'memory':'09 记忆','app-dsl':'10 应用 DSL','storage':'11 存储','hardening':'12 加固',
@@ -3958,6 +4650,47 @@ log[1862f0c2dd0c9eaf6543] [0]=%{bool}d</code></pre>
     }
     phone.addEventListener('change',update);
     update();
+  })();
+
+  // Open the correct pager group for README links and in-report references.
+  (() => {
+    const supplementLinks = document.querySelectorAll('[data-robotics] a[href^="#"]');
+    function showReportSection(hash) {
+      if (hash === '#robotics-files') document.querySelector('#robotics-tabs .tab-btn').click();
+      const section = document.getElementById(hash.slice(1));
+      if (!section || !section.matches('main section[id]') || !groupOfSection(section.id)) return;
+      if (document.body.classList.contains('pager-mode')) {
+        enterGroup(GROUPS.indexOf(groupOfSection(section.id)));
+      }
+      const group = [...document.querySelectorAll('.nav-sect')].find(item =>
+        item._children.some(li => li.querySelector('a')?.hash === hash));
+      if (group) {
+        group.classList.remove('folded');
+        group._children.forEach(li=>li.classList.remove('nav-hidden'));
+      }
+      requestAnimationFrame(()=>section.scrollIntoView({block:'start'}));
+    }
+    supplementLinks.forEach(a=>{
+      a.addEventListener('click',event=>{
+        if (event.metaKey || event.ctrlKey || event.shiftKey || event.altKey) return;
+        event.preventDefault();
+        showReportSection(a.hash);
+      });
+    });
+    window.addEventListener('hashchange',()=>showReportSection(location.hash));
+    showReportSection(location.hash);
+    const delay = document.getElementById('wd-delay');
+    function drawOffset(){
+      const ms = Number(delay.value);
+      const dx = ms * 1.5;
+      const label = ms+' ms · '+(ms/20)+' cm';
+      document.getElementById('wd-value').value = label;
+      document.getElementById('wd-distance').textContent = label;
+      document.getElementById('wd-offset').setAttribute('d','M70 105h'+dx);
+      document.getElementById('wd-object').setAttribute('transform','translate('+dx+' 0)');
+    }
+    delay.addEventListener('input',drawOffset);
+    drawOffset();
   })();
 </script>
 

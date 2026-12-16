@@ -1,9 +1,81 @@
 # GPT Skydive 技术拆解
 
-[在线阅读](https://dreamer-35.github.io/dream-gpt/) · 28 章，22 张动态图
+[在线阅读](https://dreamer-35.github.io/dream-gpt/) · 34 章 · 30 张图表 · 3 份附录
 
 在 Mac 上，Skydive 可以通过辅助功能树（AX）定位按钮，也可以按屏幕坐标点击。两次点击之间，窗口可能已经移位，用户也可能接管鼠标。
 
-这份笔记从一次点击说起，结合 macOS 客户端里的协议字段和运行日志，追踪画面采集、指令下发和执行回执。模型结构和训练流程的部分是根据客户端线索做的推测。
+报告结合 macOS 客户端的协议字段和运行日志，追踪画面采集、指令下发和执行回执。第 29–34 章沿着这条线索，讨论持续视觉感知、机器人控制和真机实验。涉及模型内部结构和训练流程的推测在文中单独标注。
 
-[![第 23.1 节：屏幕、音频、AX 控件变化和历史动作如何按时间戳排列。图为示意。](./token-flow.png)](https://dreamer-35.github.io/dream-gpt/)
+## 报告目录
+
+### 概览
+
+- [00　产品坐标与技术栈](https://dreamer-35.github.io/dream-gpt/#overview)
+
+### 深度专题 · 重点
+
+- [16　Skydive 的操作速度](https://dreamer-35.github.io/dream-gpt/#fast)
+- [17　Skydive 与全双工模型](https://dreamer-35.github.io/dream-gpt/#duplex)
+- [18　模型栈与任务分工](https://dreamer-35.github.io/dream-gpt/#models)
+- [19　推理过程与思维链（CoT）](https://dreamer-35.github.io/dream-gpt/#reasoning)
+- [20　系统 API、隐私与安全](https://dreamer-35.github.io/dream-gpt/#privacy)
+- [21　对 AI 与产业的影响](https://dreamer-35.github.io/dream-gpt/#impact)
+- [22　运行时协议画像](https://dreamer-35.github.io/dream-gpt/#dynamic)
+
+### 模型与推理 · 深度
+
+- [23　多模态 Token 化流水线](https://dreamer-35.github.io/dream-gpt/#tokenize)
+- [24　Transformer 结构与 Terra 分支推测](https://dreamer-35.github.io/dream-gpt/#transformer)
+- [25　KV Cache 管理与推理优化](https://dreamer-35.github.io/dream-gpt/#kvcache)
+- [26　全双工协议与打断处理](https://dreamer-35.github.io/dream-gpt/#duplex-proto)
+- [27　模型训练管道推断](https://dreamer-35.github.io/dream-gpt/#training)
+- [28　训练数据采集、清洗与存储](https://dreamer-35.github.io/dream-gpt/#data-pipe)
+
+### VLM、VLA 与具身智能
+
+- [29　Streaming VLM 与持续视觉感知](https://dreamer-35.github.io/dream-gpt/#stream-vlm)
+- [30　从桌面操作到机器人控制](https://dreamer-35.github.io/dream-gpt/#gui-robot)
+- [31　VLA、动作分块与实时控制](https://dreamer-35.github.io/dream-gpt/#vla-rtc)
+- [32　世界模型与物理时序推理](https://dreamer-35.github.io/dream-gpt/#world-dynamics)
+- [33　多模态交互轨迹与数据基础设施](https://dreamer-35.github.io/dream-gpt/#trajectory-data)
+- [34　机器人实验、失败案例与技术争议](https://dreamer-35.github.io/dream-gpt/#robot-trials)
+
+### 架构层
+
+- [01　三进程架构](https://dreamer-35.github.io/dream-gpt/#arch)
+- [02　WebRTC 实时链路](https://dreamer-35.github.io/dream-gpt/#rtc)
+- [03　AVASTiming 十二段流水线](https://dreamer-35.github.io/dream-gpt/#timing)
+
+### 协议层
+
+- [04　Action DSL 协议](https://dreamer-35.github.io/dream-gpt/#dsl)
+- [05　辅助功能树（AX）与坐标回退](https://dreamer-35.github.io/dream-gpt/#ax)
+- [06　多显示器与帧围栏](https://dreamer-35.github.io/dream-gpt/#display)
+- [07　合成焦点与低侵入输入](https://dreamer-35.github.io/dream-gpt/#focus)
+
+### 安全与记忆
+
+- [08　Guardian 四级安全架构](https://dreamer-35.github.io/dream-gpt/#guardian)
+- [09　Skysight 滚动记忆](https://dreamer-35.github.io/dream-gpt/#memory)
+- [10　应用特化 DSL 库](https://dreamer-35.github.io/dream-gpt/#app-dsl)
+
+### 数据与加固
+
+- [11　持久化与虚拟文件系统（VFS）](https://dreamer-35.github.io/dream-gpt/#storage)
+- [12　加固与混淆](https://dreamer-35.github.io/dream-gpt/#hardening)
+
+### 业务与演进
+
+- [13　性能与评测](https://dreamer-35.github.io/dream-gpt/#bench)
+- [14　版本演进时间轴](https://dreamer-35.github.io/dream-gpt/#timeline)
+- [15　借鉴清单](https://dreamer-35.github.io/dream-gpt/#takeaway)
+
+### 附录
+
+- [G　术语词典](https://dreamer-35.github.io/dream-gpt/#glossary)
+- [E　Mac 客户端二进制证据索引](https://dreamer-35.github.io/dream-gpt/#evidence)
+- [F　VLM、VLA 与具身智能资料及数据文件](https://dreamer-35.github.io/dream-gpt/#robotics-files)
+
+## 第 23.1 节 · 四路输入的时空对齐
+
+[![屏幕、音频、AX 控件变化和历史动作按时间戳拼接为混合 Token 序列的示意图](./token-flow.png)](https://dreamer-35.github.io/dream-gpt/#tokenize)
