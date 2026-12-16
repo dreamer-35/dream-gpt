@@ -442,6 +442,89 @@
   .svg-amber{fill:var(--accent-3)}
   .svg-rose{fill:var(--accent-4)}
   .svg-violet{fill:var(--accent-5)}
+  /* Phone layout, including landscape. */
+  @media screen and (max-width:900px){
+    html{scroll-padding-top:72px;-webkit-text-size-adjust:100%}
+    .app{display:block}
+    aside{
+      position:sticky;top:0;z-index:180;overflow:visible;padding:0;border:0;
+      background:rgba(246,250,255,.96);border-bottom:1px solid var(--glass-border-soft)
+    }
+    .brand{height:60px;margin:0;border:0;padding:0 14px;gap:9px}
+    .brand .logo{height:31px;width:31px;font-size:14px;flex:none}
+    .brand .sub{font-size:9px;line-height:1.25}
+    .brand .title{font-size:14px}
+    .pager-toggle{right:12px;top:10px;height:40px;padding:0 10px;font-size:12px}
+    .mobile-menu,.chart-tools button,.chart-zoom,.fig .flow-replay{
+      font-family:inherit;font-size:13px;font-weight:600;
+      background:#edf5ff;color:#095da9;border:1px solid #caddf5;
+      padding:0 11px;border-radius:10px;min-height:39px;white-space:nowrap;cursor:pointer
+    }
+    .mobile-menu{margin-left:auto;margin-right:98px}
+    aside .nav{display:none;position:absolute;inset:100% 0 auto;
+      background:#f8fbff;max-height:calc(100vh - 70px);max-height:calc(100dvh - 70px);
+      padding:8px 14px 20px;overflow:auto;overscroll-behavior:contain;box-shadow:0 15px 28px #132e5830}
+    aside.open .nav{display:block}
+    .nav .nav-sect{margin:0;padding:12px 8px;font-size:13px;color:var(--fg-2)}
+    .nav .nav-sect::after{content:'−';float:right}
+    .nav .nav-sect.folded::after{content:'＋'}
+    .nav li a{min-height:44px;font-size:14px}
+    main{padding:0 18px 32px;overflow-wrap:anywhere}
+    .pager-breadcrumb{position:static;margin:0 -18px 20px;padding:10px 16px;font-size:12px;letter-spacing:0}
+    .pager-breadcrumb .pager-nav{float:none;margin-top:6px}
+    .pager-nav button{flex:1;min-height:38px}
+    .pager-breadcrumb .pager-nav button{font-size:13px}
+    h2{font-size:22px;margin:30px 0 12px;line-height:1.4}
+    h2::before{left:-11px;top:4px;width:4px;height:23px}
+    h3{font-size:17px}
+    .hero{padding:18px;margin:16px 0}
+    .hero h1{font-size:25px}
+    .principle{grid-template-columns:minmax(0,1fr);gap:4px;padding:13px}
+    .principle .k{font-size:13px}
+    main [style*="grid-template-columns:repeat(4"]{grid-template-columns:repeat(2,minmax(0,1fr))!important;gap:8px!important}
+    main [style*="grid-template-columns:repeat(4"]>div{padding:12px 4px!important}
+    main [style*="grid-template-columns:repeat(4"]>div>div:first-child{font-size:20px!important}
+    .tab-btn{white-space:normal;min-height:40px;padding:8px}
+    #term-tooltip{max-width:calc(100vw - 24px);overflow-wrap:anywhere}
+    pre,.table-scroll,.chart-scroll{overflow:auto;max-width:100%;overscroll-behavior-x:contain}
+    .table-scroll{margin:16px 0;border-radius:12px;box-shadow:var(--glass-shadow-sm)}
+    .table-scroll.wide::before{
+      content:'左右滑动查看表格  ↔';display:block;position:sticky;left:0;
+      text-align:right;background:#eff6ff;padding:6px 12px;font-size:11px;color:#42668e
+    }
+    #fast .table-scroll :is(th,td):first-child{min-width:38px;width:38px;padding-inline:9px}
+    .table-scroll table{margin:0!important;min-width:var(--table-size);overflow-wrap:normal;box-shadow:none}
+    .table-scroll :is(th,td){min-width:96px}
+    .fig,.fig:has(.flow-scroll){padding:13px;margin:16px 0;max-width:100%}
+    .fig-title{display:block;margin-bottom:8px;letter-spacing:.35px;font-size:12px}
+    .chart-actions,.chart-tools{display:flex;gap:8px;align-items:center;justify-content:flex-end}
+    .chart-actions{margin-top:10px}
+    .fig .flow-replay{margin:0;letter-spacing:0}
+    .flow-scroll svg{min-width:0}
+    .flow-source summary{padding:8px 0}
+    .chart-view{padding:0;border:0;border-radius:16px;color:var(--fg);background:#fafcff;
+      width:96vw;max-width:96vw;max-height:94vh;max-height:94dvh;box-shadow:var(--glass-shadow)}
+    .chart-view::backdrop{background:rgba(15,23,41,.55)}
+    .chart-tools{padding:9px 10px;border-bottom:1px solid var(--glass-border-soft)}
+    .chart-tools button{min-width:40px}
+    .chart-tools button:disabled{opacity:.4}
+    .chart-scroll{max-height:calc(94vh - 62px);max-height:calc(94dvh - 62px);overscroll-behavior:contain}
+    .chart-scroll svg{display:block;height:auto;max-width:none}
+    body:has(.chart-view[open]){overflow:hidden}
+    footer{padding:16px}
+  }
+  @media screen and (max-width:380px){
+    .brand .sub{font-size:8px}
+    .brand{padding:0 9px;gap:6px}
+    .brand .title{font-size:12px}
+    .mobile-menu{margin-right:95px;padding:0 7px}
+    .pager-toggle{right:8px}
+  }
+  @media screen and (min-width:520px) and (max-width:900px){
+    .pager-breadcrumb .pager-nav{display:inline-flex;margin:0 0 0 14px;vertical-align:middle}
+    .pager-nav button{flex:auto}
+    .principle{grid-template-columns:125px minmax(0,1fr);gap:10px}
+  }
 </style>
 </head>
 <body>
@@ -3744,6 +3827,138 @@ log[1862f0c2dd0c9eaf6543] [0]=%{bool}d</code></pre>
   } else if(pagerSaved === '1'){
     setPagerMode(true);
   }
+  // Mount phone controls only while the narrow layout is active.
+  (() => {
+    const phone = matchMedia('screen and (max-width:900px)');
+    let cleanup;
+    function mount() {
+      const events = new AbortController();
+      const on = (el, type, fn) => el.addEventListener(type, fn, {signal:events.signal});
+      const make = (tag, cls, label) => {
+        const el = document.createElement(tag);
+        el.className = cls;
+        if (label) el.textContent = label;
+        if (tag === 'button') el.type = 'button';
+        return el;
+      };
+      const aside = document.querySelector('aside');
+      const menu = make('button','mobile-menu','☰ 目录');
+      aside.querySelector('.brand').append(menu);
+      function toggle(open){
+        aside.classList.toggle('open',open);
+        menu.setAttribute('aria-expanded', String(open));
+        menu.textContent = open ? '× 收起' : '☰ 目录';
+      }
+      toggle(false);
+      on(menu,'click',()=>toggle(!aside.classList.contains('open')));
+      on(document,'click',e=>{
+        if (aside.classList.contains('open') && (!aside.contains(e.target) || e.target.closest('a'))) toggle(false);
+      });
+      on(document,'keydown',e=>{
+        if (e.key === 'Escape' && aside.classList.contains('open')) {
+          toggle(false);
+          menu.focus();
+        }
+      });
+      const wrap = (el,cls) => {
+        const container = make('div',cls);
+        el.before(container);
+        container.append(el);
+        return container;
+      };
+      const measure = new ResizeObserver(entries=>{
+        for (const {target} of entries){
+          const box = target.parentElement;
+          box.classList.toggle('wide',target.offsetWidth > box.clientWidth);
+        }
+      });
+      const tables = [...document.querySelectorAll('main table')].map(table=>{
+        const scroller = wrap(table,'table-scroll');
+        scroller.style.setProperty('--table-size',Math.max(380,table.rows[0].cells.length*148)+'px');
+        scroller.tabIndex = 0;
+        measure.observe(table);
+        return scroller;
+      });
+
+      // Display the original SVG so that IDs, gradients and animations remain intact.
+      const viewer = make('dialog','chart-view');
+      const tools = make('div','chart-tools');
+      const pane = make('div','chart-scroll');
+      const fit = make('button','','适应屏幕');
+      const minus = make('button','','−');
+      const plus = make('button','','＋');
+      const close = make('button','','关闭');
+      plus.setAttribute('aria-label','放大');
+      minus.setAttribute('aria-label','缩小');
+      tools.append(fit,minus,plus,close);
+      viewer.append(tools,pane);
+      document.body.append(viewer);
+      let active;
+      function resize(width) {
+        const min = pane.clientWidth;
+        const w = Math.max(min,Math.min(width,1800));
+        pane.firstChild.style.width = w+'px';
+        minus.disabled = w === min;
+        plus.disabled = w === 1800;
+      }
+      function restore() {
+        if (!active) return;
+        const {svg,holder,style} = active;
+        if (style === null) svg.removeAttribute('style');
+        else svg.setAttribute('style',style);
+        holder.replaceWith(svg);
+        active = null;
+      }
+      on(viewer,'close',restore);
+      on(close,'click',()=>viewer.close());
+      on(fit,'click',()=>resize(0));
+      on(minus,'click',()=>resize(pane.firstChild.clientWidth / 1.4));
+      on(plus,'click',()=>resize(pane.firstChild.clientWidth * 1.4));
+      const charts = [...document.querySelectorAll('.fig svg')].map(svg=>{
+        const fig = svg.closest('.fig');
+        const title = fig.querySelector('.fig-title');
+        const replay = title.querySelector('.flow-replay');
+        const controls = make('div','chart-actions');
+        const zoom = make('button','chart-zoom','放大查看');
+        if (replay) controls.append(replay);
+        controls.append(zoom);
+        (svg.closest('.flow-scroll') || svg).after(controls);
+        function open(){
+          const holder = make('div','chart-space');
+          holder.style.height = svg.getBoundingClientRect().height+'px';
+          active = {svg,holder,style:svg.getAttribute('style')};
+          svg.replaceWith(holder);
+          pane.append(svg);
+          viewer.setAttribute('aria-label',title.textContent);
+          viewer.showModal();
+          resize(900);
+          pane.scrollTo(0,0);
+        }
+        on(zoom,'click',open);
+        on(svg,'click',()=>{if (!viewer.open) open()});
+        return ()=>{
+          if (replay) title.append(replay);
+          controls.remove();
+        };
+      });
+      return ()=>{
+        restore();
+        events.abort();
+        viewer.remove();
+        charts.forEach(remove=>remove());
+        measure.disconnect();
+        tables.forEach(el=>el.replaceWith(el.firstChild));
+        toggle(false);
+        menu.remove();
+      };
+    }
+    function update(){
+      if (phone.matches) cleanup = mount();
+      else if (cleanup) { cleanup(); cleanup = null; }
+    }
+    phone.addEventListener('change',update);
+    update();
+  })();
 </script>
 
 </body>
