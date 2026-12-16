@@ -8,11 +8,15 @@
 
 ## 报告目录
 
-### 概览
+<details>
+<summary><strong>概览</strong>　00</summary>
 
 - [00　产品坐标与技术栈](https://dreamer-35.github.io/dream-gpt/#overview)
 
-### 深度专题 · 重点
+</details>
+
+<details>
+<summary><strong>深度专题 · 重点</strong>　16–22</summary>
 
 - [16　Skydive 的操作速度](https://dreamer-35.github.io/dream-gpt/#fast)
 - [17　Skydive 与全双工模型](https://dreamer-35.github.io/dream-gpt/#duplex)
@@ -22,7 +26,10 @@
 - [21　对 AI 与产业的影响](https://dreamer-35.github.io/dream-gpt/#impact)
 - [22　运行时协议画像](https://dreamer-35.github.io/dream-gpt/#dynamic)
 
-### 模型与推理 · 深度
+</details>
+
+<details>
+<summary><strong>模型与推理 · 深度</strong>　23–28</summary>
 
 - [23　多模态 Token 化流水线](https://dreamer-35.github.io/dream-gpt/#tokenize)
 - [24　Transformer 结构与 Terra 分支推测](https://dreamer-35.github.io/dream-gpt/#transformer)
@@ -31,7 +38,10 @@
 - [27　模型训练管道推断](https://dreamer-35.github.io/dream-gpt/#training)
 - [28　训练数据采集、清洗与存储](https://dreamer-35.github.io/dream-gpt/#data-pipe)
 
-### VLM、VLA 与具身智能
+</details>
+
+<details>
+<summary><strong>VLM、VLA 与具身智能</strong>　29–34</summary>
 
 - [29　Streaming VLM 与持续视觉感知](https://dreamer-35.github.io/dream-gpt/#stream-vlm)
 - [30　从桌面操作到机器人控制](https://dreamer-35.github.io/dream-gpt/#gui-robot)
@@ -40,41 +50,61 @@
 - [33　多模态交互轨迹与数据基础设施](https://dreamer-35.github.io/dream-gpt/#trajectory-data)
 - [34　机器人实验、失败案例与技术争议](https://dreamer-35.github.io/dream-gpt/#robot-trials)
 
-### 架构层
+</details>
+
+<details>
+<summary><strong>架构层</strong>　01–03</summary>
 
 - [01　三进程架构](https://dreamer-35.github.io/dream-gpt/#arch)
 - [02　WebRTC 实时链路](https://dreamer-35.github.io/dream-gpt/#rtc)
 - [03　AVASTiming 十二段流水线](https://dreamer-35.github.io/dream-gpt/#timing)
 
-### 协议层
+</details>
+
+<details>
+<summary><strong>协议层</strong>　04–07</summary>
 
 - [04　Action DSL 协议](https://dreamer-35.github.io/dream-gpt/#dsl)
 - [05　辅助功能树（AX）与坐标回退](https://dreamer-35.github.io/dream-gpt/#ax)
 - [06　多显示器与帧围栏](https://dreamer-35.github.io/dream-gpt/#display)
 - [07　合成焦点与低侵入输入](https://dreamer-35.github.io/dream-gpt/#focus)
 
-### 安全与记忆
+</details>
+
+<details>
+<summary><strong>安全与记忆</strong>　08–10</summary>
 
 - [08　Guardian 四级安全架构](https://dreamer-35.github.io/dream-gpt/#guardian)
 - [09　Skysight 滚动记忆](https://dreamer-35.github.io/dream-gpt/#memory)
 - [10　应用特化 DSL 库](https://dreamer-35.github.io/dream-gpt/#app-dsl)
 
-### 数据与加固
+</details>
+
+<details>
+<summary><strong>数据与加固</strong>　11–12</summary>
 
 - [11　持久化与虚拟文件系统（VFS）](https://dreamer-35.github.io/dream-gpt/#storage)
 - [12　加固与混淆](https://dreamer-35.github.io/dream-gpt/#hardening)
 
-### 业务与演进
+</details>
+
+<details>
+<summary><strong>业务与演进</strong>　13–15</summary>
 
 - [13　性能与评测](https://dreamer-35.github.io/dream-gpt/#bench)
 - [14　版本演进时间轴](https://dreamer-35.github.io/dream-gpt/#timeline)
 - [15　借鉴清单](https://dreamer-35.github.io/dream-gpt/#takeaway)
 
-### 附录
+</details>
+
+<details>
+<summary><strong>附录</strong>　G、E、F</summary>
 
 - [G　术语词典](https://dreamer-35.github.io/dream-gpt/#glossary)
 - [E　Mac 客户端二进制证据索引](https://dreamer-35.github.io/dream-gpt/#evidence)
 - [F　VLM、VLA 与具身智能资料及数据文件](https://dreamer-35.github.io/dream-gpt/#robotics-files)
+
+</details>
 
 ## 第 23.1 节 · 四路输入的时空对齐
 
