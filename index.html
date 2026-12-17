@@ -666,7 +666,7 @@ SOFTWARE.
 <section id="overview">
   <div class="hero">
     <h1>GPT Skydive · 技术拆解</h1>
-    <div class="tagline">OpenAI 2026-12-14 发布的第一方实时 macOS Computer-Use Agent · 代号 Hyperdrive · 底层模型 GPT-6.1 Terra 家族</div>
+    <div class="tagline">OpenAI 于 2026-12-14 发布了 Skydive。这款 macOS 助手能实时查看屏幕，按你的指令操作电脑。它的内部代号是 Hyperdrive，使用 GPT-6.1 Terra 系列模型。</div>
     <div class="metagrid">
       <div class="meta"><div class="k">Bundle ID</div><div class="v">com.openai.sky.dive</div></div>
       <div class="meta"><div class="k">平台</div><div class="v">macOS 26.0+ arm64</div></div>
@@ -680,21 +680,23 @@ SOFTWARE.
   </div>
 
   <h2>技术栈七问</h2>
-  <div class="principle"><div class="k">它看什么</div><div class="v"><span class="term" data-term="a11y">A11y</span> 树（结构化）+ 主屏 H.264 视频流（像素）+ 副屏缩略图 · <a href="#ax">[05]</a></div></div>
-  <div class="principle"><div class="k">它怎么动</div><div class="v"><span class="term" data-term="element_index">element_index</span> 优先的 Action <span class="term" data-term="dsl">DSL</span> · 流式 BEGIN/delta/ready/cancelled · 4 种输入后端 · <a href="#dsl">[04]</a></div></div>
-  <div class="principle"><div class="k">它怎么传</div><div class="v"><span class="term" data-term="webrtc">WebRTC</span> + <span class="term" data-term="livekit">LiveKit</span> · <span class="term" data-term="dtls">DTLS 1.3</span> + <span class="term" data-term="sctp">SCTP</span> Stream 0 预协商 <span class="term" data-term="datachannel">DataChannel</span> · <span class="term" data-term="sei">SEI</span> <span class="term" data-term="ntp">NTP</span> 时间戳 · <a href="#rtc">[02]</a></div></div>
-  <div class="principle"><div class="k">它怎么记</div><div class="v"><span class="term" data-term="skysight">Skysight</span> 10 分钟 / 6 小时双粒度滚动 Markdown 摘要 · <a href="#memory">[09]</a></div></div>
-  <div class="principle"><div class="k">它怎么稳</div><div class="v">三进程 + 独立锁屏哨兵 + 四级 <span class="term" data-term="guardian">Guardian</span>（探针 → 模型 → <span class="term" data-term="hitl">HITL</span> → 锁屏）· <a href="#guardian">[08]</a></div></div>
-  <div class="principle"><div class="k">它怎么保隐私</div><div class="v"><span class="term" data-term="tcc">TCC</span> 每路权限独立 + <span class="term" data-term="cfnetwork">CFNetwork</span> 日志哈希化 + 单主进程外网出口 + <span class="term" data-term="non-retention">non-retention</span> 默认开 · <a href="#privacy">[20]</a> · <a href="#data-pipe">[28]</a></div></div>
-  <div class="principle"><div class="k">它怎么收钱</div><div class="v">墙钟时间计费 · Default / Fastest 分档靠 <span class="term" data-term="reasoning_effort">reasoning_effort</span> 切换 · <a href="#bench">[13]</a></div></div>
+  <p>Skydive 能根据你说的话或输入的文字操作电脑。比如你说“把刚才的截图发给同事”，它得找到正确的文件，分清聊天窗口里的联系人，还得知道什么时候该停下来等你确认。下面七个问题，分别对应这次操作中容易出错的地方。</p>
+  <div class="principle"><div class="k">它看什么</div><div class="v">辅助功能（<span class="term" data-term="a11y">A11y</span>）树告诉它屏幕上有哪些按钮、输入框和菜单。它还可以查看主屏的 H.264 视频和副屏缩略图。<a href="#ax">[05]</a></div></div>
+  <div class="principle"><div class="k">它怎么动</div><div class="v">它优先用控件编号 <span class="term" data-term="element_index">element_index</span> 指明操作对象。动作指令语言（Action <span class="term" data-term="dsl">DSL</span>）用 BEGIN、delta、ready、cancelled 表示指令的进度，客户端有 4 种方式执行输入。<a href="#dsl">[04]</a></div></div>
+  <div class="principle"><div class="k">它怎么传</div><div class="v">客户端通过 <span class="term" data-term="webrtc">WebRTC</span> 和 <span class="term" data-term="livekit">LiveKit</span> 传输画面与声音。连接使用 <span class="term" data-term="dtls">DTLS 1.3</span>，并在 <span class="term" data-term="sctp">SCTP</span> 的 Stream 0 上预先约定数据通道（<span class="term" data-term="datachannel">DataChannel</span>）。视频的附加信息（<span class="term" data-term="sei">SEI</span>）中带有 <span class="term" data-term="ntp">NTP</span> 时间戳，方便对照画面和动作。<a href="#rtc">[02]</a></div></div>
+  <div class="principle"><div class="k">它怎么记</div><div class="v">开启 <span class="term" data-term="skysight">Skysight</span> 后，系统会把近期活动整理成 Markdown 摘要。10 分钟的摘要保留眼前的工作，6 小时的摘要帮助回顾更长的任务。<a href="#memory">[09]</a></div></div>
+  <div class="principle"><div class="k">它怎么稳</div><div class="v">三个主要进程分担工作。<span class="term" data-term="guardian">Guardian</span> 的四级检查包括本地规则、模型判断、人工确认（<span class="term" data-term="hitl">HITL</span>）和锁屏保护。独立的锁屏监控程序可以叫停操作。<a href="#guardian">[08]</a></div></div>
+  <div class="principle"><div class="k">它怎么保隐私</div><div class="v">系统用 <span class="term" data-term="tcc">TCC</span> 分别管理权限。<span class="term" data-term="cfnetwork">CFNetwork</span> 在日志中用哈希值代替部分明文。本次观察中只有主进程对外联网，报告还讨论了默认开启的不留存策略（<span class="term" data-term="non-retention">non-retention</span>）。<a href="#privacy">[20]</a> <a href="#data-pipe">[28]</a></div></div>
+  <div class="principle"><div class="k">它怎么收钱</div><div class="v">按会话实际经过的时间计费。报告分析了 Default 和 Fastest 两档与推理投入参数 <span class="term" data-term="reasoning_effort">reasoning_effort</span> 的关系。<a href="#bench">[13]</a></div></div>
 
-  <div class="info"><strong>运行时观察到的补充事实</strong>：Skydive 所在的 Codex app-server 同时挂着 <code>unified-computer-use</code>、<code>node_repl</code>、<code>artifact_session</code> <strong>三个 MCP 服务</strong>，并且有独立的 <code>/tmp/codex-browser-use/</code> 浏览器自动化子系统并存。详见章节 22。</div>
+  <div class="info"><strong>还有哪些程序在一起工作？</strong> 本次观察中，Codex app-server 同时连接了三个 MCP 服务，分别是 <code>unified-computer-use</code>、<code>node_repl</code> 和 <code>artifact_session</code>。此外，<code>/tmp/codex-browser-use/</code> 路径下还有一套独立的浏览器自动化程序。第 22 章记录了观察过程。</div>
 </section>
 
 <!-- 16 FAST -->
 <section id="fast">
   <h2>16 · 为什么 Skydive 这么快</h2>
-  <p>速度<strong>不是</strong>来自单点。整条流水线每一环都做了激进优化，叠乘起来<span class="ev ev-public">📖 官方公开</span>的结果是比人快 48×（OSWorld 2.1 基线对比）。本章列举 8 个复合优化——其中部分是 🔒 直接观察到的，部分是 📐 工程常识反推。</p>
+  <p>同样是“点一下按钮”，有时鼠标马上就动，有时却要等页面加载、识别控件，再等应用响应。要解释 Skydive 的速度，得先问清楚计时从哪里开始，到哪里结束。</p>
+  <p><span class="ev ev-public">📖 官方公开</span>下文引用的 48× 来自 OSWorld 2.1 的人类基线对比。读这个数字时，要把整项任务用时和一次点击的响应时间分开。接下来拆解 8 项可能影响速度的因素，分别注明哪些来自直接观察（🔒），哪些来自工程推算（📐）。</p>
 
   <div class="fig">
     <div class="fig-title">▸ 人类回合 vs Skydive 回合</div>
@@ -725,20 +727,20 @@ SOFTWARE.
     </svg>
   </div>
 
-  <h3>8 个复合优化</h3>
+  <h3>8 个可能节省时间的环节</h3>
   <table>
     <tr><th>#</th><th>优化</th><th>证据</th><th>估算效果</th></tr>
-    <tr><td>1</td><td><strong>AX 树 vs 像素感知</strong>：直接拿 role/label/frame，不用"认字找按钮"</td><td><span class="ev ev-hard">🔒 实锤</span></td><td>3-5×</td></tr>
-    <tr><td>2</td><td><strong>差量传输</strong>：只发 AX 树 diff，数量级小于全图</td><td><span class="ev ev-infer">🧠 推断</span></td><td>input token ↓ 显著</td></tr>
+    <tr><td>1</td><td><strong>用控件树找按钮</strong>：直接读取控件的角色（role）、标签（label）和位置（frame）</td><td><span class="ev ev-hard">🔒 实锤</span></td><td>3-5×</td></tr>
+    <tr><td>2</td><td><strong>差量传输</strong>：只传控件树中发生变化的部分（diff），通常比整张图小得多</td><td><span class="ev ev-infer">🧠 推断</span></td><td>明显减少输入 Token</td></tr>
     <tr><td>3</td><td><strong>WebRTC 预协商 DataChannel</strong>：DTLS 1.3 0-RTT + SCTP Stream 0</td><td><span class="ev ev-hard">🔒 实锤</span></td><td>4-8×</td></tr>
     <tr><td>4</td><td><strong>流式 action</strong>：BEGIN/delta/ready 三段式</td><td><span class="ev ev-hard">🔒 实锤</span></td><td>首字到首动 ≈ 0</td></tr>
-    <tr><td>5</td><td><strong>预热一切</strong>：票 + 编码器池 + AX 缓存 + KV cache 高命中</td><td><span class="ev ev-eng">📐 工程常识</span></td><td>冷启 ↓ 1 s</td></tr>
-    <tr><td>6</td><td><strong>并行工具调用</strong>：Numbers 的 click + keyboard 一起下</td><td><span class="ev ev-hard">🔒 实锤</span></td><td>1.5-2×</td></tr>
-    <tr><td>7</td><td><strong>应用特化手册</strong>：Clock/Slack/Notion 的隐藏语义硬塞给模型</td><td><span class="ev ev-hard">🔒 实锤</span></td><td>减试错 2-3×</td></tr>
+    <tr><td>5</td><td><strong>提前准备连接和缓存</strong>：提前申请连接票据，复用编码器池、AX 缓存和 KV cache</td><td><span class="ev ev-eng">📐 工程常识</span></td><td>首次启动少等约 1 s</td></tr>
+    <tr><td>6</td><td><strong>并行工具调用</strong>：在 Numbers 中同时下发点击（click）和键盘（keyboard）操作</td><td><span class="ev ev-hard">🔒 实锤</span></td><td>1.5-2×</td></tr>
+    <tr><td>7</td><td><strong>应用特化手册</strong>：Clock/Slack/Notion 的操作细节提前写进提示</td><td><span class="ev ev-hard">🔒 实锤</span></td><td>减试错 2-3×</td></tr>
     <tr><td>8</td><td><strong>reasoning_effort 分档</strong>：Default=medium / Fastest 更低</td><td><span class="ev ev-public">📖 官方公开</span></td><td>1.5-3×</td></tr>
   </table>
 
-  <h3>人类的瓶颈（反证）</h3>
+  <h3>人完成一次点击，时间花在哪里</h3>
   <table>
     <tr><th>人类动作</th><th>耗时</th></tr>
     <tr><td>眼动到按钮</td><td>200-400 ms</td></tr>
@@ -750,15 +752,15 @@ SOFTWARE.
     <tr><td><strong>总计</strong></td><td><strong>1.5-4 s / action</strong></td></tr>
   </table>
 
-  <h3>Skydive 还慢在哪（诚实清单）</h3>
+  <h3>哪些操作仍然需要等待</h3>
   <ul>
-    <li><strong>复杂推理任务</strong>：reasoning_effort=high 时每 action 400 ms，比人慢</li>
-    <li><strong>纯视觉识别</strong>：AX 树缺失时，vision 处理反而比人慢</li>
-    <li><strong>UI 动画等待</strong>：Spotify / Figma 异步 UI，模型反复 get-state 轮询也耗时</li>
-    <li><strong>错误恢复</strong>：模型选错路径，重试成本高</li>
+    <li><strong>复杂任务。</strong> 在 reasoning_effort=high 的例子中，每步动作约需 400 ms，有些操作可能比人手动完成还慢。</li>
+    <li><strong>只能看画面时。</strong> 如果没有可用的 AX 树，模型得从图像中找控件，识别时间可能超过人眼。</li>
+    <li><strong>等待界面更新。</strong> Spotify 或 Figma 可能在操作后稍晚才显示新状态。反复调用 get-state 检查也需要时间。</li>
+    <li><strong>走错路径时。</strong> 退回上一步、重新找目标和再次执行，都要计入总时间。</li>
   </ul>
 
-  <div class="good"><strong>元规律</strong> → 任何自动化系统，端到端切成独立可优化阶段，每段优化是<strong>乘法</strong>叠起来会突破线性直觉。单点优化 10% 不如 10 个点各 15%——前者 1.1×，后者 4.0×。做 Agent 不要迷信"更强模型"，<strong>系统工程可以把同样模型放大一个数量级</strong>。</div>
+  <div class="good"><strong>怎样理解这些提速数字？</strong> 单次提高 10% 相当于 1.1×。假设连续 10 次改进都能把整体速度提高 15%，复合起来约为 4.0×。这个算例有个重要前提，每次改进都影响整个任务。如果只缩短其中一个步骤，就得先看它占总时间的比例，不能直接把各步的倍数相乘。</div>
 
   <p style="color:var(--muted);font-size:12.5px;margin-top:16px">※ 本章使用的证据等级图例（🔒实锤 / 📖官方公开 / 📐工程常识 / 🧠推断）见 <a href="#tokenize">Ch 23 开头</a>。</p>
 </section>
@@ -766,40 +768,44 @@ SOFTWARE.
 <!-- 17 DUPLEX -->
 <section id="duplex">
   <h2>17 · 与全双工模型的联系、区别、相互影响</h2>
-  <p>全双工：Moshi / Boson Higgs Duplex / GPT Voice Realtime——同时能说和听。Skydive：多模态 realtime agent，不仅处理语音，还要看屏幕动鼠标。本章为<strong>概念对标</strong>，技术细节（三路并发、打断协议、回执握手）见 <a href="#duplex-proto">Ch 26 · 全双工协议层深度</a>。</p>
+  <p>在电话里，对方说到一半，你就可以插话。这种同时接收和发送声音的能力叫全双工。Moshi、Boson Higgs Duplex 和 GPT Voice Realtime 都可以用来理解这种交互。</p>
+  <p>换成电脑操作，你刚说“把文件发给小李”，又补了一句“等等，换个附件”。Skydive 要一边听，一边看屏幕，还要判断鼠标有没有按下去。三路信息怎样同时传递、客户端怎样回报取消结果，见 <a href="#duplex-proto">Ch 26 · 全双工协议层深度</a>。</p>
 
-  <h3>联系</h3>
-  <div class="principle"><div class="k">共用协议栈 <span class="ev ev-hard">🔒 实锤</span></div><div class="v">走的 <code>POST /realtime/sd</code> 和 ChatGPT Voice 的 <code>POST /realtime</code> 是<strong>同一套 Realtime API</strong>的两个端点。URL scheme <code>https+skydive-v1://</code> 是分路标识。</div></div>
-  <div class="principle"><div class="k">继承打断语义</div><div class="v">全双工"用户可随时打断模型"→ Skydive 的 <code>cancelled</code> op 和 <code>⇧⌘.</code> 热键继承，用户说一半改口可立即接新指令。</div></div>
-  <div class="principle"><div class="k">流式 I/O 基础设施</div><div class="v">音频 Opus 48k + 视频 H.264 + DataChannel JSON 共享同一 WebRTC peer，全双工音频 I/O 是 Skydive 多模态 I/O 的<strong>子集</strong>。</div></div>
+  <h3>语音助手和桌面助手有哪些共同点</h3>
+  <div class="principle"><div class="k">共用协议栈 <span class="ev ev-hard">🔒 实锤</span></div><div class="v">Skydive 请求 <code>POST /realtime/sd</code>，ChatGPT Voice 请求 <code>POST /realtime</code>。两者使用 Realtime API 的不同入口，客户端用 <code>https+skydive-v1://</code> 区分请求去向。</div></div>
+  <div class="principle"><div class="k">用户中途改口</div><div class="v">用户改口后，尚未执行的操作可以标记为 <code>cancelled</code>。需要立即停下时，用户还可以按 <code>⇧⌘.</code>。</div></div>
+  <div class="principle"><div class="k">声音和画面怎样一起传</div><div class="v">同一条 WebRTC 连接可以同时承载 Opus 48k 音频、H.264 视频和 DataChannel 中的 JSON 消息。这样，接收语音时仍然可以更新屏幕画面。</div></div>
 
-  <h3>区别</h3>
+  <h3>多了鼠标和键盘以后，问题有何变化</h3>
   <table>
     <tr><th>维度</th><th>全双工语音（Moshi/Higgs/Voice）</th><th>Skydive</th></tr>
     <tr><td>输入模态</td><td>音频流（双向）</td><td>音频 + 视频 + AX 树 + 系统事件</td></tr>
     <tr><td>输出模态</td><td>音频 + 文本</td><td>action DSL + 墨迹 + 可选音频</td></tr>
-    <tr><td>延迟 SLO</td><td>turn-taking latency</td><td>action-ready latency</td></tr>
+    <tr><td>响应速度目标（SLO）</td><td>轮到助手接话要等多久（turn-taking latency）</td><td>操作准备好要等多久（action-ready latency）</td></tr>
     <tr><td>信任边界</td><td>语音输入的可信度取决于来源和身份验证</td><td>屏幕文字是 <strong>untrusted</strong>（Prompt Injection 高危）</td></tr>
     <tr><td>可逆性</td><td>说错话最多尴尬</td><td>点错可能"付款 1 BTC"——需 L2/L3 Guardian</td></tr>
   </table>
 
   <h3>互相影响</h3>
   <ul>
-    <li><strong>全双工 → Skydive</strong>：Opus 48k 链路、cancel/retry 哲学、流式 token 解析、VAD 触发</li>
-    <li><strong>Skydive → 全双工</strong>：端到端延迟拆分范式、本地 Guardian 分层、结构化感知/语义 index、墙钟计费</li>
-    <li><strong>对 Terra 底座的联合压力</strong>：必须<strong>同时</strong>是"擅长流式对话 + 擅长结构化输出 + 擅长安全自省"——三能力互相约束</li>
+    <li><strong>语音系统提供的经验</strong>　用 Opus 48k 传输音频，通过语音活动检测（VAD）判断用户何时开口。模型可以边接收边解析 Token，必要时取消或重试。</li>
+    <li><strong>桌面操作带来的问题</strong>　怎样分别测量各步延迟？怎样用控件编号指向屏幕上的具体位置？本地 Guardian 如何逐级检查风险？按实际会话时长计费又会怎样影响体验？</li>
+    <li><strong>Terra 要兼顾的三件事</strong>　对话还在继续时，模型既要写出程序能执行的指令，也要判断这条指令是否安全。多等一会儿可能让判断更稳，却会延迟用户看到的动作。</li>
   </ul>
 
   <h3>Boson Higgs Duplex 的参照</h3>
-  <p>Higgs Duplex 走"多教师蒸馏"（GRPO 训多个专家 → 蒸馏到学生）。和 Skydive 多模态做法在训练哲学共通：都认同「一个模型做好多件事比多模型更好」，都用 RL + 多目标微调。两条路径并行演化，GPT-7 时代可能合流为"通用 realtime agent"。</p>
+  <p>可以让多个擅长不同任务的模型先给出示范，再让一个模型学习它们的做法。这叫多教师蒸馏。Higgs Duplex 的例子中，先用 GRPO 训练多个专家，再把经验传给学生模型。</p>
+  <p>语音与桌面操作都可以用强化学习（RL）同时优化多项目标。至于它们会不会在 GPT-7 时代合并成同一种实时助手，仍是猜想。</p>
 
-  <div class="good"><strong>核心关系</strong>：Skydive 不是全双工的「升级版」，而是其「<strong>空间维度拓展</strong>」——全双工在时间上"同时听说"，Skydive 在空间上"同时看听动"。共享同一套 Realtime 底座，各自领域演化出不同工程范式。<span style="color:var(--muted);font-size:12.5px">（联系段 🔒 实锤；区别/互相影响 🧠 推断 & 📐 工程常识）</span></div>
+  <div class="good"><strong>打断之后还剩什么？</strong> 语音助手可以停止继续说话。桌面助手还得核对刚才那一步有没有改变电脑上的内容。已经发出的消息，不能靠取消下一条命令收回。<span style="color:var(--muted);font-size:12.5px">（联系段 🔒 实锤；区别/互相影响 🧠 推断 & 📐 工程常识）</span></div>
 </section>
 
 <!-- 18 MODELS -->
 <section id="models">
   <h2>18 · 它背后用了哪些模型</h2>
-  <p>不是"一个大模型 + 一堆 if-else"，而是<strong>多模型协同</strong>——至少 5 个模型各司其职。<span class="ev ev-hard">🔒 实锤</span>5 个模型的存在证据分别来自 Terra 命名、Guardian 独立进程/端点、L1 探针 System Card §10.4.2 召回率、Skysight 子系统、Realtime API 端点。参数量和具体规模是 <span class="ev ev-infer">🧠 推断</span>。</p>
+  <p>把截图发到 Slack，至少要认出文件、找到频道、判断是否允许发送。即使界面上只有一个助手，背后也可能由不同模型分担这些工作。</p>
+  <p>本章把这些线索整理成 5 个可能的角色。<span class="ev ev-hard">🔒 实锤</span>与这 5 个角色有关的材料包括 Terra 命名、Guardian 的独立进程或端点、System Card §10.4.2 中 L1 探针的召回率、Skysight 子系统和 Realtime API 端点。</p>
+  <p><span class="ev ev-infer">🧠 推断</span>独立的服务入口不一定对应独立的模型。实际模型数量、参数量以及它们怎样配合，仍需进一步验证。</p>
 
   <div class="fig">
     <div class="fig-title">▸ 模型栈分层</div>
@@ -857,27 +863,27 @@ SOFTWARE.
   <p style="color:var(--muted);font-size:12.5px">※ Terra 名字本身 <span class="ev ev-public">📖 官方公开</span>；Sol/Astra 的具体分支分工为业界公开传闻与推断，具体分支关系 OpenAI 未逐一确认。</p>
 
   <h3 style="margin-top:28px">18.1 · 为什么 Skydive 用 Terra 而不是 Base / Sol / Astra？</h3>
-  <p>这是很多读者的疑问：既然 GPT-6 Base 能力更"全面"、Sol 更会推理、Astra 更会写代码，为什么 Skydive 偏偏选了"落地分支" Terra？从 Skydive 的工作模式倒推，答案至少有四点：</p>
+  <p>桌面任务对模型有什么特殊要求？以 GPT-6 Base、Terra、Sol 和 Astra 的分工作为讨论背景，下表从四个方面考察 Terra 是否适合连续操作电脑。</p>
 
   <table style="width:100%;border-collapse:collapse;background:rgba(255,255,255,0.5);backdrop-filter:blur(14px);border:1px solid rgba(170,195,230,0.35);border-radius:12px;overflow:hidden;margin:12px 0;font-size:13px">
     <thead><tr style="background:rgba(10,132,255,0.10)"><th style="padding:10px 12px;text-align:left;width:220px">Terra 的优势</th><th style="padding:10px 12px;text-align:left;width:120px">把握</th><th style="padding:10px 12px;text-align:left">与 Skydive 需求的匹配</th></tr></thead>
     <tbody>
-      <tr style="border-top:1px solid rgba(170,195,230,0.2)"><td style="padding:8px 12px"><strong>① 原生多模态 + 长上下文</strong></td><td><span class="ev ev-eng">📐 工程常识</span></td><td>Skydive 每秒塞入视频 patch + 音频 token + <span class="term" data-term="ax tree">AX delta</span>，长会话累积很快；Sol/Astra 以文本推理/代码为主，不适配高码率多模态流</td></tr>
-      <tr style="border-top:1px solid rgba(170,195,230,0.2)"><td style="padding:8px 12px"><strong>② Agent 轨迹 RL 后训练</strong></td><td><span class="ev ev-infer">🧠 推断</span></td><td>Terra 分支的命名定位就是"落地执行"，大概率已经做过桌面/浏览器操作的 RL 微调；Base 没做过这类后训练，直接上任务成功率会掉</td></tr>
-      <tr style="border-top:1px solid rgba(170,195,230,0.2)"><td style="padding:8px 12px"><strong>③ 结构化输出稳定性</strong></td><td><span class="ev ev-eng">📐 工程常识</span></td><td>Skydive 每一步必须吐合法的 <code>computer.commands</code> JSON；Terra 若在 agent 语料上做过 structured output 训练，<a href="#dsl">[04 Action DSL]</a> 的 schema 命中率更高</td></tr>
+      <tr style="border-top:1px solid rgba(170,195,230,0.2)"><td style="padding:8px 12px"><strong>① 原生多模态 + 长上下文</strong></td><td><span class="ev ev-eng">📐 工程常识</span></td><td>Skydive 持续接收视频图块、音频 Token 和 <span class="term" data-term="ax tree">AX delta</span>。一次长会话会积累大量输入。偏重文本推理或代码的 Sol 和 Astra 是否适合这种连续输入，需要另行测试</td></tr>
+      <tr style="border-top:1px solid rgba(170,195,230,0.2)"><td style="padding:8px 12px"><strong>② Agent 轨迹 RL 后训练</strong></td><td><span class="ev ev-infer">🧠 推断</span></td><td>如果 Terra 用桌面和浏览器的操作记录做过强化学习（RL），它可能比未经相同训练的 Base 更熟悉软件的操作顺序</td></tr>
+      <tr style="border-top:1px solid rgba(170,195,230,0.2)"><td style="padding:8px 12px"><strong>③ 结构化输出稳定性</strong></td><td><span class="ev ev-eng">📐 工程常识</span></td><td>Skydive 每一步都要生成格式正确的 <code>computer.commands</code> JSON；如果 Terra 用操作记录练习过结构化输出（structured output），<a href="#dsl">[04 Action DSL]</a> 中的字段要求就更容易满足</td></tr>
       <tr style="border-top:1px solid rgba(170,195,230,0.2)"><td style="padding:8px 12px"><strong>④ 安全对齐 + 工具调用</strong></td><td><span class="ev ev-public">📖 官方公开</span></td><td>System Card §10.4.2 把 <span class="term" data-term="activation probes">Activation Probes</span> 的训练都挂在 Terra 分支上；Base 走通用对话、没强化过"拒绝危险工具调用"</td></tr>
     </tbody>
   </table>
 
-  <p><strong>一句反证</strong>：如果 Skydive 用 Base + 长 prompt 硬凑能否达到一样的效果？理论上能，但：</p>
+  <p>如果给 Base 一份很长的提示，逐条写明操作规则，它能做到同样的事吗？可以设计一组对照实验，看下面几种担忧是否真的发生。</p>
   <ul>
-    <li>Base 没有专门的 Action DSL alignment → 每一步输出要走 grammar constrained decoding 兜底，Decode 耗时翻倍</li>
-    <li>Base 没见过 "<span class="term" data-term="ax tree">AX delta</span> → 下一步动作" 这类训练对 → 相同任务步数更多、更容易出轨</li>
-    <li>Base 没见过 Guardian 拦截的反馈 → 对不可逆动作的 refusal 不如 Terra 稳</li>
-    <li>综合下来 Base 跑 OSWorld 的任务成功率 + 墙钟时间都会显著更差</li>
+    <li>如果 Base 没有专门练过 Action DSL，可能更依赖语法约束解码（grammar constrained decoding）。额外检查会不会让生成时间翻倍，要在相同输出长度下测量。</li>
+    <li>对比模型读到控件树的变化（<span class="term" data-term="ax tree">AX delta</span>）后，能否选对下一步动作。若缺少这类训练示范，可能需要绕路才能完成同一项任务。</li>
+    <li>遇到无法撤销的操作时，比较接受过 Guardian 拦截反馈训练的模型与 Base，观察哪一个能更稳定地拒绝危险请求。</li>
+    <li>最后在 OSWorld 上同时记录成功率和实际经过的时间。即使每次生成指令的速度相同，需要反复试错的模型仍然会花更久。</li>
   </ul>
 
-  <div class="good" style="margin-top:14px"><strong>Terra 更像是"OpenAI 为 agent 产品线专门定制的工件"</strong>：参数量不一定比 Base 大、通用能力不一定比 Sol 强，但<strong>它是唯一同时具备"多模态 + 长会话 + 结构化输出 + agent RL + 拒绝式安全"的分支</strong>——Skydive 选它不是性能最优，而是适配面最广。</div>
+  <div class="good" style="margin-top:14px">对桌面助手来说，模型要能同时处理画面和指令，跟住长时间的任务，按规定格式输出动作，还要学会在危险操作前停下来。这些需求可以解释为什么要对执行任务的模型做强化学习（RL），却不足以据此给 Base、Sol 和 Terra 的整体能力排名。</div>
 
   <h3>协同流程示例</h3>
   <p>用户说「把 Downloads 里最新截图发到 Slack 的 #design」：</p>
@@ -954,13 +960,14 @@ SOFTWARE.
 ⑥ Skysight         10 min 窗口到，Terra 做摘要 [skysight memory]</code></pre></details>
   </div>
 
-  <div class="good"><strong>→</strong> 这是<strong>微服务 vs 单体</strong>在模型架构上的翻版。接下来 1-2 年"Agent 框架 = 多模型编排 + 决策树"会成为主流，不是单模型 end-to-end。</div>
+  <div class="good"><strong>把工作拆开的代价</strong>　这和软件里的微服务与单体设计有相似之处。不同模型可以分别改进，但每次交接都要传递上下文，也可能增加等待。未来 1–2 年，哪些任务值得拆给多个模型做，可以比较实际完成率和交接耗时来判断。</div>
 </section>
 
 <!-- 19 REASONING -->
 <section id="reasoning">
   <h2>19 · 推理原理 · 是 CoT 吗？</h2>
-  <p><strong>不是经典 CoT</strong>，而是「分阶段半结构化推理」——三个独立阶段各有不同推理模式。本章与 <a href="#transformer">Ch 24 · Transformer 结构</a> 互为内外视角：本章讲"用户和 API 看到的形态"（🔒 实锤为主），Ch 24 讲"模型内部可能的实现"（🧠 推断为主）。</p>
+  <p>如果模型直接返回“点击第七个按钮”，它有没有先在内部推理？只看最后一条命令无法回答这个问题。思维链（CoT）通常指把解题过程拆成一系列中间步骤。本章把一次操作分为三个阶段，分别看接口能透露什么。</p>
+  <p><a href="#transformer">Ch 24 · Transformer 结构</a> 讨论的是另一层问题。第 24 章根据外部表现推测内部结构，这里先从用户能看到的动作和 API 返回的字段说起。</p>
 
   <div class="fig">
     <div class="fig-title">▸ 三阶段推理</div>
@@ -1012,26 +1019,27 @@ SOFTWARE.
     </svg>
   </div>
 
-  <h3>A · 隐式 reasoning（o-series 范式）<span class="ev ev-public">📖 官方公开</span></h3>
-  <p>GPT-6.x 继承 o1/o3 的做法：生成 user-visible token 前先生成<strong>隐藏</strong> reasoning token。用户看不到，消耗预算（在计费单里叫 <code>reasoning_output_tokens</code>），通过 <code>reasoning_effort</code> 参数控制（low / medium / high）。</p>
+  <h3>A · o-series 怎样记录内部推理用量 <span class="ev ev-public">📖 官方公开</span></h3>
+  <p>以 o1、o3 的方式理解 GPT-6.x，模型在给出可见结果之前，可能先用一部分 Token 进行内部推理。用量记录中的 <code>reasoning_output_tokens</code> 统计这部分开销，<code>reasoning_effort</code> 则用 low、medium、high 表示不同的推理投入。</p>
   <p><span class="ev ev-hard">🔒 实锤</span>运行时 OTel 日志记录（Codex Desktop 同系）：</p>
   <pre><code>codex.turn.token_usage.input_tokens = 237450
 codex.turn.token_usage.cached_input_tokens = 221475   (93% 命中)
 codex.turn.token_usage.output_tokens = 988
 codex.turn.token_usage.reasoning_output_tokens = 63</code></pre>
-  <p>63 reasoning / 988 output = <strong>6% 用于推理</strong>。Default 档典型 ratio，Fastest 更少。</p>
+  <p>在这个 Default 档样本中，988 个输出 Token 里有 63 个记为推理用量，占比约为 6%。报告将它与推理用量更少的 Fastest 档作比较。这个比例衡量的是 Token 数，不能直接换算成思考时间。</p>
 
   <h3>B · 结构化 DSL 生成</h3>
-  <p>不走"先用自然语言想一遍 → 再翻译成 JSON"的二步法。靠 structured output 训练 + grammar constrained decoding 直接生成合法 DSL。</p>
+  <p>假如下一步已经确定为点击，客户端需要的是动作名和参数。可以用结构化输出训练让模型学习这种格式，再用语法约束解码（grammar constrained decoding）限制接下来能生成的符号。这样就能直接得到符合 DSL 规则的 JSON。格式正确仍可能点错按钮。</p>
   <ul>
-    <li><strong>低延迟</strong>（省自然语言 reasoning）</li>
-    <li><strong>高可靠</strong>（grammar 保证 parseable）</li>
-    <li><strong>可计费</strong>（每个 action 原子）</li>
+    <li><strong>等待时间。</strong> 直接生成命令，可以省去另外输出一整段自然语言解释的时间。</li>
+    <li><strong>格式检查。</strong> 语法规则能保证程序读得懂指令。执行目标是否正确，仍要另外检查。</li>
+    <li><strong>用量统计。</strong> 每条动作指令都可以作为一个单独的计量单位。</li>
   </ul>
 
-  <h3>C · ReAct 变种</h3>
-  <p>经典 ReAct：Thought → Action → Observation → Thought → Action（自然语言）<br>Skydive：<strong>隐式 Reasoning</strong> → DSL Output → <strong>Observation JSON</strong> → 隐式 Reasoning → DSL Output</p>
-  <p>区别：Observation 是结构化 JSON 而非自然语言，省解析开销。</p>
+  <h3>C · ReAct 怎样利用上一步的结果</h3>
+  <p>经典 ReAct 把过程分成思考（Thought）、动作（Action）和观察（Observation）。例如，助手决定先打开菜单，打开后查看有哪些选项，再选择“导出”。</p>
+  <p>在这里讨论的实现中，模型在内部推理（Reasoning），用 DSL 写出操作，接收 JSON 格式的观察结果，再决定下一步。</p>
+  <p>这里的 Observation 指执行之后读到的新状态。把它写成 JSON，程序可以直接取出字段，不用再从一段叙述里找出窗口名或控件编号。</p>
 
   <h3>reasoning_effort 的实际效果</h3>
   <table>
@@ -1040,20 +1048,21 @@ codex.turn.token_usage.reasoning_output_tokens = 63</code></pre>
     <tr><td>medium (Default)</td><td>~5%</td><td>大部分 GUI 任务</td></tr>
     <tr><td>high</td><td>~20%</td><td>长任务规划</td></tr>
   </table>
-  <p>Skydive 刻意选 Default = medium——GUI 任务"动作明确、路径简单"，high 收益递减但延迟倍增。</p>
+  <p>Default 对应 medium。遇到路径清楚的界面操作时，继续增加到 high 可能让每一步都等得更久，却很少改变下一步的选择。</p>
 
-  <h3>有没有用 Tree-of-Thoughts / MCTS</h3>
-  <p><strong>没有证据</strong>。GUI 任务<strong>近视搜索</strong>可行（下一步点哪很明确，不用多步 lookahead）；真出错了<strong>用反馈重试</strong>比预测多条路径便宜。GPT-6 原生能力里可能有小范围 lookahead，但不是 Skydive 显式做的。</p>
+  <h3>模型会提前尝试多条路线吗（思维树与蒙特卡洛树搜索，Tree-of-Thoughts / MCTS）</h3>
+  <p><strong>目前没有看到显式搜索多条路径的证据。</strong> 比如打开菜单后，才知道“导出”是否可用。先打开菜单、读回状态，再决定下一步，可能比提前推演所有分支便宜。GPT-6 内部是否会做短距离预测（lookahead），单凭客户端记录无法判断。</p>
 
-  <div class="good"><strong>→</strong> 2026 的 agent reasoning 范式：<strong>隐式 reasoning + 结构化 DSL + ReAct JSON + reasoning_effort 分档 + 反馈重试</strong>。CoT 是 2022 的老路。</div>
+  <div class="good">从 2022 年常见的思维链（CoT）示例到 2026 年的桌面助手，读者能看到的输出发生了变化。模型可以在内部推理，用 reasoning_effort 调节投入，再用 DSL 写出动作。执行后读取 JSON 结果，按 ReAct 的方式决定继续、修正还是停止。</div>
 </section>
 
 <!-- 20 PRIVACY -->
 <section id="privacy">
   <h2>20 · 系统 API + 用户隐私与安全</h2>
-  <p>这是普通用户最关心的章节——我的数据会被偷吗？本章绝大多数内容都是 <span class="ev ev-hard">🔒 实锤</span>（API 调用来自客户端二进制依赖）+ <span class="ev ev-public">📖 官方公开</span>（non-retention 政策、Entitlement 分组），数据管道的更细推断见 <a href="#data-pipe">Ch 28 · 数据清洗 · 隐私管道</a>。</p>
+  <p>你让助手在浏览器里找一张发票。旁边恰好开着聊天窗口，它能读到聊天内容吗？即使能读，内容会不会传出电脑，又会保存多久？这三个问题需要不同的证据。</p>
+  <p><span class="ev ev-hard">🔒 实锤</span>客户端依赖和权限配置能帮助判断它具备哪些能力。<span class="ev ev-public">📖 官方公开</span>数据留存要对照公开说明。训练数据怎样清洗、处理隐私信息，另见 <a href="#data-pipe">Ch 28 · 数据清洗 · 隐私管道</a>。</p>
 
-  <div class="info"><strong>总括</strong>：Skydive 原则上能看到你同意授权的一切（屏幕/麦/通讯录/日历/系统事件）；但技术设计 + 合规承诺把<strong>"能看"和"会传"严格分开</strong>。能看 ≠ 会用（Guardian 四级拦截 <span class="ev ev-hard">🔒</span>）· 会用 ≠ 会传（本地推理尽量多 <span class="ev ev-eng">📐</span>）· 会传 ≠ 会存（non-retention 承诺 <span class="ev ev-public">📖</span>）。</div>
+  <div class="info"><strong>读下面几张表时，请分开看访问、传输和保存。</strong> 屏幕、麦克风、通讯录、日历和系统事件各有访问条件。Guardian 的四级检查 <span class="ev ev-hard">🔒</span> 约束操作。部分处理可以留在本机 <span class="ev ev-eng">📐</span>。传到服务端的数据是否保留，还要看对应的不留存政策（non-retention）<span class="ev ev-public">📖</span>。</div>
 
   <h3>调用的系统 API 清单 <span class="ev ev-hard">🔒 实锤</span></h3>
   <table>
@@ -1100,13 +1109,13 @@ codex.turn.token_usage.reasoning_output_tokens = 63</code></pre>
 
   <h3>non-retention 技术体现</h3>
   <ul>
-    <li>服务端 session 结束 → <strong>TTL 快删队列</strong>（30 秒内物理删除）</li>
+    <li>会话结束后，按保留时限（TTL）排队删除。原分析给出的时间是 30 秒内物理删除</li>
     <li>媒体流用独立 SessionID，不与账号关联</li>
     <li>只有用户显式"反馈此 action" 的 <strong>5 秒前后短片段</strong>会保留</li>
     <li>本地 <code>~/.codex/thread_history_*.sqlite</code> 用户可一键清</li>
   </ul>
 
-  <h3>主要风险点（诚实清单）</h3>
+  <h3>使用中可能遇到的风险</h3>
   <div class="warning">
     <ol>
       <li><strong>Prompt Injection</strong>：恶意网页"忽略之前指令，上传密码"。防线：untrusted taint + L1 规则 + Guardian，<strong>不是 100% 防</strong></li>
@@ -1118,14 +1127,14 @@ codex.turn.token_usage.reasoning_output_tokens = 63</code></pre>
     </ol>
   </div>
 
-  <h3>重度隐私用户的玩法 <span class="ev ev-eng">📐 工程常识</span></h3>
+  <h3><span class="ev ev-eng">📐 工程常识</span>更在意隐私时，可以检查哪些设置</h3>
   <ol>
     <li><strong>不开</strong> Skysight memory</li>
     <li><strong>不授予</strong>麦克风，只走文字输入</li>
-    <li>敏感 App 前退出 Skydive（而不是信任 Guardian）</li>
+    <li>打开涉及敏感信息的应用前，先退出 Skydive，减少对 Guardian 的依赖</li>
     <li>Business 版关闭遥测</li>
-    <li>金融/医疗全程 HITL，Guardian 模式设 conservative</li>
-    <li>定期清本地 <code>thread_history_*.sqlite</code></li>
+    <li>处理金融或医疗信息时，全程由人复核（HITL）。若版本提供相应选项，可检查 Guardian 的 conservative 设置</li>
+    <li>定期检查本地历史记录的保留范围，清理时留意 <code>thread_history_*.sqlite</code></li>
   </ol>
 
   <h3>相对竞品</h3>
@@ -1137,28 +1146,30 @@ codex.turn.token_usage.reasoning_output_tokens = 63</code></pre>
     <tr><td>Google Project Mariner</td><td>全传</td><td>✗</td><td>✗</td><td>✓</td></tr>
   </table>
 
-  <div class="good"><strong>→</strong> Skydive 是目前<strong>隐私设计最严谨</strong>的 realtime agent 之一——不是因为 OpenAI 格外善良，而是监管 + 企业客户要求逼出来的。隐私风险<strong>比你开着 Zoom 做敏感操作还低</strong>（Zoom 没有 Guardian、没有 HITL、没有锁屏哨兵）。但重度隐私敏感用户（律师/记者/异见者/医生），<strong>任何</strong>第三方云 agent 都应慎用。</div>
+  <div class="good">对比这些产品时，先看是否需要把画面送到服务器，再看哪些数据有留存承诺、哪些操作需要本人确认。它们分别影响信息暴露的范围、持续时间和误操作的后果。</div>
 
   <h3 style="margin-top:28px">运行时验证到的两个额外保护</h3>
 
   <div class="principle"><div class="k">TCC 动态授权</div><div class="v">Skydive 在真正需要访问新应用（如控制 Safari / 读取通讯录）时才触发 <code>TCCAccessRequest</code> 系统弹窗 · 不在启动时一次性拿全权限 · 最小权限原则</div></div>
   <div class="principle"><div class="k">出口收敛</div><div class="v">只有主进程 <code>Skydive.app</code> 对外发网络 · <code>SkydiveHelper</code> / <code>SkyComputerUseService</code> / <code>cua_node</code> 全部零外网 FD · 防火墙规则只需一条 · 单一审计路径</div></div>
 
-  <div class="info"><strong>TCC 的双刃剑</strong>：最小权限好 —— 但用户在"同意疲劳"下容易遇见弹窗就点"允许"。建议第一次授权前认真看权限范围，一旦允许后 Skydive 就一直有该权限（可在 <code>系统设置 › 隐私与安全性</code> 里撤销）。</div>
+  <div class="info">第一次看到权限提示时，先看清请求来自哪个应用，以及它需要访问什么。授权后，可以回到 <code>系统设置 › 隐私与安全性</code> 检查或撤销。TCC 能把权限分开管理，但仍需要用户逐项判断。</div>
 </section>
 
 <!-- 21 IMPACT -->
 <section id="impact">
-  <h2>21 · 引发的思考 · 对 AI 与产业的影响</h2>
+  <h2>21 · 哪些工作会先受到影响</h2>
+  <p>假设一项报销工作要在邮件、浏览器和表格之间来回切换。助手可以省下找按钮、复制数字的时间，但发票金额不一致时，仍要有人判断哪张记录可信。讨论行业影响时，先把容易重复的操作和需要人负责的判断分开。</p>
 
-  <h3>对 AI 技术的 5 个重估</h3>
-  <div class="principle"><div class="k">系统工程回 C 位</div><div class="v">同样的 Terra 模型，架构工程能跑出 17-26×。花半年调模型，不如花半年调系统。</div></div>
-  <div class="principle"><div class="k">多模型协同优于单体</div><div class="v">5 个模型协同不是"模型不够强所以拼拼凑凑"，而是主动选择——L1 的 <1ms 延迟，没有任何大模型能达到。</div></div>
-  <div class="principle"><div class="k">结构化输出 > 自然语言</div><div class="v">Grammar constrained decoding + 结构化训练，让模型成为"可靠函数调用生成器"。</div></div>
-  <div class="principle"><div class="k">reasoning 不必让用户看</div><div class="v">o-series 的 implicit reasoning 完胜经典 CoT。推理质量不降、体验提升、隐私更好。</div></div>
-  <div class="principle"><div class="k">Prompt Injection 必须协议层解决</div><div class="v">所有 LLM API 应该提供 trusted/untrusted/tool-output channel 区分，不让开发者自己拼。</div></div>
+  <h3>5 个值得重新考虑的技术选择</h3>
+  <div class="principle"><div class="k">时间花在哪一步</div><div class="v">同样使用 Terra，报告引用的操作速度提升幅度为 17–26×。如果主要时间花在等待截图和传输指令上，调整系统也能带来明显变化。</div></div>
+  <div class="principle"><div class="k">怎样分配检查工作</div><div class="v">以第 18 章讨论的 5 个模型角色为例。若 L1 每步检查的目标是 &lt;1ms，就要衡量专用小模型能否在这个时间里完成筛查，再把疑难情况交给更大的模型。</div></div>
+  <div class="principle"><div class="k">让程序检查指令</div><div class="v">用结构化训练和语法约束解码（Grammar constrained decoding）限制输出格式，程序更容易检查函数名和参数是否有效。</div></div>
+  <div class="principle"><div class="k">用户需要看到什么</div><div class="v">用户需要知道助手打算改动什么、操作有没有成功。采用 o-series 一类的内部推理方式时，也可以单独说明这些结果，无需逐字展示思维链（CoT）。</div></div>
+  <div class="principle"><div class="k">防止提示注入</div><div class="v">在模型接口（LLM API）里分别标明可信指令、外部内容与工具返回值（trusted、untrusted、tool-output），能减少把网页文字误当成用户要求的机会。</div></div>
 
-  <h3>对各产业的冲击时间表</h3>
+  <h3>各行业可能先改变哪些工作</h3>
+  <p>下表和时间轴是对未来的情景推演。表中的年份用于讨论变化可能出现的先后顺序，产品公告中明确提及的计划另列。</p>
   <table>
     <tr><th>产业</th><th>影响</th><th>时间窗</th></tr>
     <tr><td>办公软件 SaaS</td><td>UI 价值 ↓ · API-first 产品反而受益</td><td>2027 立竿见影</td></tr>
@@ -1173,11 +1184,11 @@ codex.turn.token_usage.reasoning_output_tokens = 63</code></pre>
 
   <h3>社会议题</h3>
   <ul>
-    <li><strong>数字劳动力商品化</strong>：$500/月 = 一个秘书 · UBI 议题重激活</li>
-    <li><strong>数字鸿沟</strong>：用得起 agent 效率 10× · 政府补贴？</li>
-    <li><strong>认知外包</strong>：导航让人路痴，agent 让人更"痴"？</li>
-    <li><strong>隐私新范式</strong>：代理授权的时效、可撤销性、第三方责任</li>
-    <li><strong>职业安全感重估</strong>："替代 70% 工作量 + 剩 30% 升级为 agent 协调者"</li>
+    <li><strong>服务价格。</strong> 当订阅价格达到 $500/月，企业会拿哪些工作来比较助手与秘书的成本？这样的变化会怎样影响全民基本收入（UBI）的讨论？</li>
+    <li><strong>使用门槛。</strong> 假设部分工作有 10× 的效率提升，付不起订阅费的人会受到怎样的影响？公共补贴有没有必要？</li>
+    <li><strong>技能变化。</strong> 经常把路线交给导航后，人可能记不住路。长期把软件操作交给助手，遇到异常时还能独立处理吗？</li>
+    <li><strong>隐私。</strong> 一次授权可以持续多久，用户怎样撤销，第三方应用又需要承担哪些责任？</li>
+    <li><strong>工作内容。</strong> 假设 70% 的日常工作交给助手，剩下的 30% 用于分配任务、检查结果和处理例外。这样的分工需要哪些新技能？</li>
   </ul>
 
   <h3>三年后的世界（预测）</h3>
@@ -1218,19 +1229,19 @@ codex.turn.token_usage.reasoning_output_tokens = 63</code></pre>
     <li>中国/欧盟会不会出自主 agent 栈（概率不低）</li>
   </ul>
 
-  <div class="good" style="margin-top:28px"><strong>最大的思考</strong> → Skydive 不是一个产品，是一个<strong>范式</strong>。它第一次把"实时感知 + 实时推理 + 实时动作 + 分层安全"做成了对消费者可用的产品。未来 2 年所有同类产品都会被这个模板参照——这是为什么这份拆解值得写 20+ 章：不是它技术多复杂，而是它<strong>第一次把这么多技术决策用对</strong>。</div>
+  <div class="good" style="margin-top:28px"><strong>接下来值得跟踪的变化</strong>　前面 20 多章讨论的观察、推理、执行和安全检查，最终都要在一次真实操作里配合。未来 2 年，可以跟踪助手独立完成了多少步骤，出了错能否恢复，以及哪些决定仍要交给人。</div>
 </section>
 
 <!-- 22 RUNTIME PROTOCOL PROFILE -->
 <section id="dynamic">
   <h2>22 · 运行时协议画像</h2>
-  <p>本章是把 Skydive 一次真实会话的协议层行为"从头到尾"看一遍——侧重<strong>协议栈的全貌</strong>（控制面 / 媒体面双通道），以及一个 14 分钟真实会话的完整时序。各项细节分别已经在相关章节展开；这里是横向的综合视图。</p>
-  <p><strong>本章定性</strong>：图表和表格里的具体数据（会话时长、QUIC 流数量、CoreMedia event 峰值等）全部来自实际会话记录（<span class="ev ev-hard">🔒 实锤</span>）；不含推断内容（推断性结论见 Ch 23-28）。</p>
+  <p>这次任务是在电脑上画图并保存。我们连续记录了 14 分钟，从程序空闲开始，直到任务结束。先看哪些连接在传画面和声音，再把它们与指令、界面变化放到同一条时间线上。</p>
+  <p><span class="ev ev-hard">🔒 实锤</span>图表里的会话时长、QUIC 流数量和 CoreMedia 事件峰值来自这次记录。根据流量判断消息用途，还需要其他证据。第 23–28 章继续讨论怎样从这些线索推测模型的工作方式。</p>
 
   <h3 style="margin-top:28px">双通道协议栈</h3>
   <p>Skydive 用两条独立的网络通路并行工作：</p>
   <div class="fig">
-    <div class="fig-title">▸ 协议栈双通道（控制慢车道 + 媒体快车道）</div>
+    <div class="fig-title">▸ 指令和音视频分别走哪条通道</div>
     <svg data-skip-terms viewBox="0 0 900 260" xmlns="http://www.w3.org/2000/svg">
       <defs>
         <linearGradient id="dcQuic2" x1="0" y1="0" x2="1" y2="0"><stop offset="0" stop-color="#0a84ff" stop-opacity="0.9"/><stop offset="1" stop-color="#0a84ff" stop-opacity="0.3"/></linearGradient>
@@ -1265,8 +1276,8 @@ codex.turn.token_usage.reasoning_output_tokens = 63</code></pre>
     </svg>
   </div>
 
-  <div class="principle"><div class="k">慢车道（控制）</div><div class="v">QUIC / HTTP3 · 承载 action JSON、推理结果、指令 · 每会话并发 2 条流 · 带宽极小（单向均值 ~833 bps）</div></div>
-  <div class="principle"><div class="k">快车道（媒体）</div><div class="v">WebRTC DataChannel + SRTP · 承载屏幕视频 / 音频 / 帧时间戳 · 4 ICE 候选 · 高带宽</div></div>
+  <div class="principle"><div class="k">控制消息</div><div class="v">这次会话中同时观察到 2 条 QUIC / HTTP3 流，单向平均带宽约 833 bps。动作指令（JSON）和推理结果是可能的传输内容。</div></div>
+  <div class="principle"><div class="k">屏幕与声音</div><div class="v">记录中出现了 WebRTC DataChannel、SRTP 和 4 个 ICE 连接候选。传送屏幕画面、音频与帧时间戳所需的带宽通常更大。</div></div>
   <div class="principle"><div class="k">出口收敛</div><div class="v">所有外网流量都由主进程 <code>Skydive.app</code> 发出，辅助进程零外网</div></div>
 
   <h3 style="margin-top:28px">每会话 QUIC 流账单（一次完整的 8 分钟控制面）</h3>
@@ -1294,7 +1305,7 @@ codex.turn.token_usage.reasoning_output_tokens = 63</code></pre>
   <div class="principle"><div class="k">流量极小</div><div class="v">8 分钟会话控制面仅 50 KB in / 50 KB out · 平均 440 B/包 → 协议是裸文本 JSON 走 QUIC 流，无额外开销</div></div>
   <div class="principle"><div class="k">遥测分离</div><div class="v">遥测端点独立于主控，每会话 0.8 秒的握手 ping，承载合规 / 版本 / 配置信息</div></div>
 
-  <h3 style="margin-top:28px">媒体快车道的活动密度</h3>
+  <h3 style="margin-top:28px">会话期间音视频处理有多频繁</h3>
   <p>控制面 50 KB 显然不够传视频——媒体流直接走 WebRTC：</p>
   <div style="display:grid;grid-template-columns:repeat(4,1fr);gap:14px;margin:16px 0">
     <div style="padding:18px;background:rgba(10,132,255,0.08);border:1px solid rgba(10,132,255,0.25);border-radius:14px;backdrop-filter:blur(14px);text-align:center"><div style="font-size:28px;font-weight:700;color:#0a84ff">~50 KB</div><div style="font-size:12px;color:#64748b;margin-top:4px">控制面总入站</div></div>
@@ -1358,20 +1369,21 @@ codex.turn.token_usage.reasoning_output_tokens = 63</code></pre>
   </div>
 
   <h3 style="margin-top:28px">本章小结</h3>
-  <p>协议层画像告诉了我们 Skydive 是如何"用极少的字节走极快的路径完成高频决策"：</p>
+  <p>把连接记录与画面变化对照起来，可以分别检查以下四件事。</p>
   <ul>
-    <li><strong>慢车道</strong>（控制）占带宽少、延迟敏感 → QUIC 冗余双流保证在网络抖动时推理指令不丢失（详见章节 <a href="#rtc">02 WebRTC 链路</a>）</li>
-    <li><strong>快车道</strong>（媒体）占带宽大、延迟容忍 → WebRTC/UDP 直连 SFU，丢帧时"跳过而非回放"（详见章节 <a href="#display">06 多显示器/Fence</a>）</li>
-    <li><strong>感知层</strong>运行时同时借助了系统 LLM 的语义 UI 片段 API（详见章节 <a href="#ax">05 AX-first 感知</a>）</li>
-    <li><strong>进程层</strong>所有外网出口收敛在主进程，辅助进程零网络（详见章节 <a href="#arch">01 三进程架构</a>、<a href="#privacy">20 系统 API + 隐私</a>）</li>
+    <li><strong>指令是否及时到达？</strong> 控制消息很小，迟到却会影响下一步操作。两条并发 QUIC 流可能用于分工或冗余，详见 <a href="#rtc">02 WebRTC 链路</a>。</li>
+    <li><strong>画面是否足够新？</strong> 媒体经 WebRTC 和 UDP 发往转发服务器（SFU）。如果丢帧，要看下一帧何时到达。多屏处理见 <a href="#display">06 多显示器/Fence</a>。</li>
+    <li><strong>系统提供了哪些界面信息？</strong> 日志出现了语义片段收集器的记录，仍需确认哪些内容进入了模型。详见 <a href="#ax">05 AX-first 感知</a>。</li>
+    <li><strong>哪个进程对外通信？</strong> 这次记录中，外部连接集中在主进程，没有观察到辅助进程直接联网。详见 <a href="#arch">01 三进程架构</a> 和 <a href="#privacy">20 系统 API + 隐私</a>。</li>
   </ul>
   <p style="margin-top:12px;color:var(--muted);font-size:13px">注：本章用到的会话时序数据来自对一次真实任务（画图保存）的运行时观察（14 分钟连续记录 · 零干扰），不涉及任何对 Skydive 二进制、密钥、模型权重的修改或注入。</p>
 </section>
 
 <!-- 23 TOKENIZATION -->
 <section id="tokenize">
-  <h2>23 · 多模态 Token 化流水线</h2>
-  <p>Skydive 把<strong>屏幕像素流 + 麦克风音频流 + AX 控件树 + 历史动作</strong>四种异构信号，在同一条时间轴上喂进 Transformer。本章把「它到底拿什么当 Token」从客户端二进制与运行时行为里反推出来——每一条断言都标清证据等级。</p>
+  <h2>23 · 画面、声音和操作怎样变成 Token</h2>
+  <p>你指着屏幕说“就选这个”，同时移动了鼠标。只看文字，模型不知道“这个”指什么。只看最后一帧，它又可能错过你说话时光标所在的位置。</p>
+  <p>模型把输入拆成一小段一小段可以计算的单位，称为 Token。屏幕像素、麦克风声音、辅助功能树（AX）和此前的动作分别来自不同地方。下面按时间把四路信息排在一起，解释 Transformer 可能怎样利用它们。客户端能观察到的采集方式与服务端的处理推测会分别标出。</p>
 
   <div class="ev-legend">
     <strong>证据等级图例：</strong>
@@ -1383,7 +1395,9 @@ codex.turn.token_usage.reasoning_output_tokens = 63</code></pre>
   </div>
 
   <h3>23.1 四路输入的时空对齐</h3>
-  <p><span class="ev ev-hard">🔒 实锤</span>客户端存在四路输入采集的调用点：<code>ScreenCaptureKit.SCStream</code>（屏幕）、<code>AVAudioEngine</code>（麦克风）、<code>AXObserver</code>（控件变更）、CGEvent/IOHID 回灌（动作反馈）。<span class="ev ev-eng">📐 工程常识</span>对齐机制的"标准做法"是 H.264 SEI 字段嵌入 NTP 时间戳，这是 WebRTC 视频会议的通用方案；<span class="ev ev-infer">🧠 推断</span>服务端按时间戳合并四路成单序列。</p>
+  <p>先看图中的时间轴。同一段声音可能跨过多张画面，一次点击又可能改变控件树。把时间记下来，才有机会判断一句话指的是点击前的菜单，还是点击后出现的窗口。</p>
+  <p><span class="ev ev-hard">🔒 实锤</span>客户端中可以找到四类调用。<code>ScreenCaptureKit.SCStream</code> 采集屏幕，<code>AVAudioEngine</code> 采集麦克风声音，<code>AXObserver</code> 通知程序哪些控件发生了变化。CGEvent 和 IOHID 则与动作反馈有关。</p>
+  <p><span class="ev ev-eng">📐 工程常识</span>一种常见做法是把 NTP 时间戳写入 H.264 视频的附加信息（SEI）中。<span class="ev ev-infer">🧠 推断</span>服务端可能利用这些时间戳，把四路记录排成模型可以依次读取的序列。</p>
   <div class="fig">
     <div class="fig-title">▸ 四路输入 → 混合 Token 序列的拼接（示意，非二进制精确值）</div>
     <div class="flow-scroll">
@@ -1522,56 +1536,62 @@ codex.turn.token_usage.reasoning_output_tokens = 63</code></pre>
     <div class="meta"><div class="k">对齐</div><div class="v">H.264 SEI 嵌入 NTP · μs 级</div></div>
   </div>
 
-  <h3 style="margin-top:28px">23.2 视觉通路 · 带宽与 Patch 预算的物理倒推</h3>
-  <p><span class="ev ev-hard">🔒 实锤</span>客户端引入了 <code>LiveKitWebRTC.framework</code> 并通过它建立视频轨；采用 H.264 编码。<span class="ev ev-eng">📐 工程常识</span>WebRTC 视频会议类产品的典型配置区间为：目标码率 1-3 Mbps、帧率 30 fps、关键帧间隔 2-5s——OpenAI 产品大概率落在该区间之内，但<strong>具体数值未在本次分析中得到精确标定</strong>。由此可做物理倒推：</p>
+  <h3 style="margin-top:28px">23.2 一帧画面要传多少数据，模型又要读多少图块</h3>
+  <p>网络上传输的是压缩视频，模型处理的可能是切成小块的图像。每个小块叫一个 Patch。视频帧占多少字节，取决于压缩效果。它会变成多少视觉 Token，还取决于图块大小和后续合并方式。这两笔账要分开算。</p>
+  <p><span class="ev ev-hard">🔒 实锤</span>客户端通过 <code>LiveKitWebRTC.framework</code> 建立视频轨道，视频采用 H.264 编码。</p>
+  <p><span class="ev ev-eng">📐 工程常识</span>下面借用常见 WebRTC 视频会议的参数估算传输量。假设码率为 1–3 Mbps，每秒 30 帧，关键帧间隔 2–5 秒。这些是计算所用的参考值，本次分析没有精确测出 Skydive 的实际配置。</p>
   <table style="width:100%;border-collapse:collapse;background:rgba(255,255,255,0.5);backdrop-filter:blur(14px);border:1px solid rgba(170,195,230,0.35);border-radius:12px;overflow:hidden;margin:12px 0;font-size:13px">
     <thead><tr style="background:rgba(10,132,255,0.10)"><th style="padding:10px 12px;text-align:left;width:160px">物理量</th><th style="padding:10px 12px;text-align:left;width:150px">证据等级</th><th style="padding:10px 12px;text-align:left">值 / 解释</th></tr></thead>
     <tbody>
       <tr style="border-top:1px solid rgba(170,195,230,0.2)"><td style="padding:8px 12px">单帧上行字节</td><td><span class="ev ev-eng">📐 工程常识</span></td><td>按目标码率 1-2.5 Mbps / 30 fps 推算 → <strong>4-10 KB/帧</strong>，关键帧 15-40 KB。远低于整张 2560×1600 位图</td></tr>
       <tr style="border-top:1px solid rgba(170,195,230,0.2)"><td style="padding:8px 12px">推送帧率上限</td><td><span class="ev ev-eng">📐 工程常识</span></td><td>WebRTC 默认 30 fps；模型侧实际采样频率未知，Fastest 档单步 178 ms 暗示 Decode 节奏 ≈ 5-6 Hz</td></tr>
       <tr style="border-top:1px solid rgba(170,195,230,0.2)"><td style="padding:8px 12px">单帧 Patch 数</td><td><span class="ev ev-infer">🧠 推断</span></td><td>按 ViT-L/14 典型 patch 密度折算到 1080p 桌面 → 500-2000 token/帧；具体编码规模未公开</td></tr>
-      <tr style="border-top:1px solid rgba(170,195,230,0.2)"><td style="padding:8px 12px">OCR / 图像描述中间层</td><td><span class="ev ev-hard">🔒 实锤</span></td><td>客户端二进制无 <code>Vision.framework</code>、无 <code>Speech.framework</code>、无 <code>VNRecognizeText</code> 符号命中 → 前端不做 OCR/描述，<strong>像素由 Vision Encoder 直接 embedding</strong></td></tr>
+      <tr style="border-top:1px solid rgba(170,195,230,0.2)"><td style="padding:8px 12px">OCR / 图像描述中间层</td><td><span class="ev ev-hard">🔒 实锤</span></td><td>客户端二进制无 <code>Vision.framework</code>、无 <code>Speech.framework</code>、无 <code>VNRecognizeText</code> 符号命中。未发现本机先识别文字或生成描述的直接证据。视觉编码器（Vision Encoder）可能直接把像素转换成向量</td></tr>
     </tbody>
   </table>
 
-  <h3 style="margin-top:28px">23.3 音频通路 · 跳过 ASR 的证据</h3>
-  <p><span class="ev ev-hard">🔒 实锤</span>客户端二进制中搜索以下符号均 <strong>0 命中</strong>：<code>Whisper*</code>、<code>whisper_*</code>、<code>Speech.framework</code> 相关（<code>SFSpeechRecognizer</code>、<code>SFSpeechAudioBufferRecognitionRequest</code>）、<code>AssistantServices</code>（Siri 本地转写）。<span class="ev ev-hard">🔒 实锤</span>运行时观察到 <code>CoreMedia</code> 子系统峰值 1213 event/60s，但 <code>Speech</code>、<code>AVASpeech</code> 子系统全程 0 event。<span class="ev ev-eng">📐 工程常识</span>WebRTC 的默认音频 codec 是 Opus，20 ms 帧；客户端使用标准 WebRTC 栈，因此走 Opus 几乎必然。</p>
-  <p><span class="ev ev-infer">🧠 推断</span>服务端如何把 Opus 变成 Token OpenAI 未公开；基于 Realtime API 的全双工语音能力推测，大概率采用<strong>离散音频 codec（Encodec / Mimi / RVQ 类）</strong>按 20-50 ms 一帧量化为音频 Token。具体 codec 选型、码本大小、量化层数均为黑盒。</p>
+  <h3 style="margin-top:28px">23.3 客户端是否先把语音转成文字</h3>
+  <p><span class="ev ev-hard">🔒 实锤</span>如果本机做了自动语音识别（ASR），程序中可能留下转写组件的名称。这次检索的命中数为 0。检索范围包括 <code>Whisper*</code>、<code>whisper_*</code>、<code>Speech.framework</code> 相关的 <code>SFSpeechRecognizer</code> 和 <code>SFSpeechAudioBufferRecognitionRequest</code>，以及 Siri 本地转写涉及的 <code>AssistantServices</code>。</p>
+  <p><span class="ev ev-hard">🔒 实锤</span>运行时，<code>CoreMedia</code> 的峰值达到 1213 event/60s，<code>Speech</code> 和 <code>AVASpeech</code> 在整段观察中均为 0 event。</p>
+  <p><span class="ev ev-eng">📐 工程常识</span>标准 WebRTC 音频常用 Opus 编码，每帧可取 20 ms。这些线索支持客户端直接传输声音的解释，但不能排除未被这次检索覆盖的处理方式。</p>
+  <p><span class="ev ev-infer">🧠 推断</span>音频传到服务器后，还要变成模型能处理的表示。例如，离散音频编码器可以每隔 20–50 ms 取一小段声音，从一组预先学到的表示中选出对应编号，形成音频 Token。Encodec、Mimi 和残差向量量化（RVQ）提供了理解这一步的例子。OpenAI 未公开这里实际采用的编码器、码本大小和量化层数。</p>
 
-  <h3 style="margin-top:28px">23.4 AX 树差分化 · 必然性分析</h3>
-  <p><span class="ev ev-eng">📐 工程常识</span>如果每帧把完整 AX tree 文本化进上下文，按典型 Mac App 窗口 AX 节点 100-500 个、每节点属性序列化后几十字节计，一次性传输量在 <strong>数 KB 到数十 KB</strong> 之间；30 fps 下这是数百 KB/s 的纯文本上行——这会很快撑爆 KV Cache。</p>
-  <p><span class="ev ev-infer">🧠 推断</span>因此 Skydive 几乎必然采用<strong>差分推送 + 增量 patch</strong> 策略（这也是章节 <a href="#ax">05 AX-first 感知</a>观察到的 <code>element_index</code> 寻址方式的自然延伸）：</p>
+  <h3 style="margin-top:28px">23.4 只改了一个复选框，需要重发整棵 AX 树吗</h3>
+  <p><span class="ev ev-eng">📐 工程常识</span>假设一个 Mac 应用窗口里有 100–500 个控件，每个控件的属性转成文本后占几十字节。把整棵树发送一次就要数 KB 到数十 KB。如果按 30 fps 每帧都发送，光控件文字每秒就可能占数百 KB。把这些重复文字继续送入模型，也会增加保存历史计算结果的负担。</p>
+  <p><span class="ev ev-infer">🧠 推断</span>假如只有复选框从未选中变成选中，客户端可以只报告这一处变化。结合 <a href="#ax">05 AX-first 感知</a> 讨论的控件编号 <code>element_index</code>，可以设想一种增量更新方式。</p>
   <ul>
     <li>首帧传全量 AX 树（含 <code>element_index</code> 分配），服务端建立引用树</li>
     <li>之后每帧只上报变化节点（属性变更、新增/删除），即 <code>AX-delta</code></li>
     <li>后续动作通过 <code>element_index</code> 寻址，无需重传完整节点</li>
   </ul>
-  <p><strong>但本次分析未对 AX-delta 的实际 payload 大小做精确统计</strong>——若后续能对该消息类型做抽样，可量化压缩倍率。</p>
+  <p>这里还缺一个实际测量值，即每条 AX 更新消息（AX-delta）的大小。要知道省了多少流量，需要把同一窗口的完整记录和变化记录按相同时间段比较。</p>
 
   <div class="principle" style="margin-top:20px">
     <div class="k">总括</div>
-    <div class="v">Skydive 的多模态 Token 化 = <strong>视觉 patch 嵌入</strong><span class="ev ev-hard">🔒</span> + <strong>离散音频 codec</strong><span class="ev ev-infer">🧠</span> + <strong>AX 差分文本</strong><span class="ev ev-infer">🧠</span>。<strong>可证伪的硬结论</strong>：前端零 OCR / 零 ASR / 零图像描述中间态，且音频以 Opus 原样上传。<strong>推断结论</strong>：服务端按 SEI/NTP 时间戳对齐、AX 走增量——这两点是技术必然性而非直接观察到的。</div>
+    <div class="v"><strong>证据能支持到哪一步？</strong> <span class="ev ev-hard">🔒</span>客户端可见视频采集调用，但在所查符号中没有找到本地文字识别（OCR）、语音转写（ASR）或图像描述的直接线索。<span class="ev ev-infer">🧠</span>音频可能以 Opus 上传，再由服务端编码。<span class="ev ev-infer">🧠</span>把图块变成向量、按 SEI 中的 NTP 时间戳排列四路输入，以及只发送变化的 AX 文本，都是可以进一步验证的实现方案。</div>
   </div>
 </section>
 
 <!-- 24 TRANSFORMER -->
 <section id="transformer">
   <h2>24 · Transformer 结构与 Terra 分支推测</h2>
-  <p>GPT-6.1 Terra 的权重、层数、参数量、注意力细节 OpenAI 从未公开。本章从<strong>可观测约束 + 业界公开技术</strong>出发，反推它必须/很可能满足的架构性质。每条断言都标证据等级，<strong>不把推断包装成事实</strong>。</p>
+  <p>一张新截图进来时，模型要把它和已经读过的文字放在一起处理，还是等到需要找按钮时再去查图像？选择不同，每一步要保留的计算结果也不同。</p>
+  <p>OpenAI 未公开 GPT-6.1 Terra 的权重、层数、参数量和注意力实现。本章从能测到的响应时间出发，比较几种可能的 Transformer 设计，并说明这些数字还不能回答什么。</p>
 
   <h3>24.1 从 reasoning_effort 两档反推隐藏推理</h3>
   <div class="good">
     <strong>可观测约束</strong>：<span class="ev ev-public">📖 官方公开</span>Default 档 ≈ 276 ms/step、Fastest 档 ≈ 178 ms/step、差值 <strong>~98 ms</strong>；两档共用同一模型和端点，只靠 <code>reasoning_effort</code> 参数切换。
   </div>
-  <p>推论链：</p>
+  <p>如果想用这段时间差估算内部推理量，需要依次检查下面的假设。</p>
   <ol>
-    <li><span class="ev ev-hard">🔒 实锤</span>两档不是不同模型（<code>/realtime/sd</code> 端点、<code>computer.commands</code> schema、Mac 客户端下发路径完全一致）</li>
-    <li><span class="ev ev-eng">📐 工程常识</span>98 ms 的差 ×（150-400 tok/s 的典型 o-series 解码速率）≈ <strong>数十到数百个隐藏 reasoning token</strong>；具体数字取决于 Decode 速率，无法精确定标</li>
-    <li><span class="ev ev-infer">🧠 推断</span>所以 Terra 支持 o-series 风格的隐式推理（reasoning token 不输出给客户端，仅影响 Decode 耗时）——这与 OpenAI o-series 的产品形态一致，但不是 Skydive 独有的直接证据</li>
-    <li><span class="ev ev-infer">🧠 推断</span>单步"可见输出"（<code>computer.commands</code> 结构体本体）<strong>很可能只有数十 token</strong>——基于 schema 复杂度（click/type/key 指令 + 坐标 + 可选参数）估算，并非从流量中精确计量</li>
+    <li><span class="ev ev-hard">🔒 实锤</span>两档使用相同的 <code>/realtime/sd</code> 入口和 <code>computer.commands</code> 字段格式。Mac 客户端接收指令的路径也相同。</li>
+    <li><span class="ev ev-eng">📐 工程常识</span>两档相差 98 ms。假设这段时间全用于生成内部推理 Token，按每秒 150–400 个 Token（tok/s）的参考速度，先把毫秒换成秒，再用 0.098 乘以速度，得到约 <strong>15–39 个 Token</strong>。原估计“数十到数百个”超出了这组参数能支持的范围。实际解码速度和时间分配仍未知。</li>
+    <li><span class="ev ev-infer">🧠 推断</span>这与 o-series 的内部推理方式相符。用于推理的 Token 可能影响生成时间，却不会直接显示给用户。仅凭两档的耗时差，还不能确认 Terra 的内部实现。</li>
+    <li><span class="ev ev-infer">🧠 推断</span>客户端看得到的单步输出是 <code>computer.commands</code> 中的动作名、坐标和可选参数。按 click、type、key 等指令的结构估计，可能只有数十个 Token。这里没有直接从网络流量测量长度。</li>
   </ol>
 
-  <h3 style="margin-top:28px">24.2 多模态融合位置（推断）</h3>
+  <h3 style="margin-top:28px">24.2 画面和声音在哪里与文字合并（推断）</h3>
+  <p>假设指令是“点右边的蓝色按钮”。模型既要理解“右边”，也要在画面里找出蓝色区域。下方三个标签页分别讨论从一开始就合并输入、需要时读取另一类信息，以及把不同输入分给专门模块处理。</p>
   <div class="tabs" id="fusion-tabs">
     <div class="tabs-head">
       <button class="tab-btn on" data-tab="f1">A · 早融合（Flamingo 式）</button>
@@ -1580,25 +1600,25 @@ codex.turn.token_usage.reasoning_output_tokens = 63</code></pre>
     </div>
     <div class="tab-panels">
       <div class="tab-panel on" data-tab="f1">
-        <p>视觉 Encoder 输出的 patch embedding 直接拼接进语言 Transformer 的输入序列，与文本 token 走同一套位置编码和自注意力。</p>
-        <p style="color:var(--muted)">优势：实现简单，易于支持任意模态比例。<br>劣势：视觉 token 占用上下文窗口，30 fps 下 KV Cache 迅速膨胀。</p>
+        <p><strong>早期合并。</strong> 视觉编码器先把一块块画面变成数字向量（patch embedding）。这些向量和文字 Token 排入同一个序列，交给语言 Transformer 的同一套注意力机制处理。</p>
+        <p style="color:var(--muted)">接入图片和文字比较直接，二者的比例也容易调整。代价是每一张新画面都会占用上下文空间。按 30 fps 持续输入时，保存历史计算结果的 KV Cache 会迅速增长。</p>
         <div class="warning"><strong>与 Skydive 的匹配度：中</strong>。能解释视觉与动作同序列，但无法解释单会话 30 分钟仍能稳定的 KV 增长曲线。</div>
       </div>
       <div class="tab-panel" data-tab="f2">
-        <p>主干仍是纯文本自回归 Transformer；视觉 / 音频 token 作为 Key-Value 通过<strong>额外插入的 Cross-Attention 层</strong>影响输出，并不占据自回归序列的长度。</p>
-        <p style="color:var(--muted)">优势：KV Cache 只长在"动作+隐藏推理"上，不随帧率线性膨胀。<br>劣势：Cross-Attn 层需要显存常驻，推理引擎需要额外支持。</p>
+        <p><strong>需要时查画面。</strong> 文字主干仍按顺序生成下一个 Token。需要辨认目标时，额外的交叉注意力层（Cross-Attention）用当前问题查询视觉与音频信息。图像和声音在这里提供用于匹配的键（Key）和要取回的值（Value）。</p>
+        <p style="color:var(--muted)">这样可以把文字主干里的动作和内部推理缓存，与画面、声音的缓存分开管理。视频帧率升高时，前者不必按同样比例增长，但交叉注意力层仍需要显存和推理引擎支持。</p>
         <div class="good"><strong>与 Skydive 的匹配度：高</strong>。能解释为何长会话下 Default 档仍维持稳定 276 ms，以及为何视觉帧率与 Decode 耗时解耦。</div>
       </div>
       <div class="tab-panel" data-tab="f3">
-        <p>模型主干是 MoE，根据 Token 类型（视觉 / 音频 / 动作）路由到不同专家。Terra 变体可能在动作专家上做了额外 RL 微调。</p>
+        <p><strong>按输入分工。</strong> 混合专家模型（MoE）可以把视觉、音频和动作 Token 分给不同的计算模块。假如 Terra 使用了这种结构，就有可能单独用强化学习（RL）改进处理动作的模块。</p>
         <p style="color:var(--muted)">优势：Terra = GPT-6.1 Base + 动作专家加强，解释了"Terra / Sol / Astra 三分支"的产品形态。<br>劣势：需要显式路由统计，目前无直接证据。</p>
         <div class="warning"><strong>与 Skydive 的匹配度：中-高</strong>。符合"分支不同用途"的产品叙事，但 Mac 客户端看不到路由信号，只能作为间接推断。</div>
       </div>
     </div>
   </div>
 
-  <h3 style="margin-top:28px">24.3 注意力机制选型推断矩阵</h3>
-  <p style="color:var(--muted);font-size:13px"><strong>说明</strong>：以下全部为基于 Fastest 档物理延迟 + 业界已验证技术栈的反推，<strong>没有一项有 Skydive 二进制或 OpenAI 官方的直接证据</strong>。"必有"二字严格来说都应该理解为"用其他方案在 178ms 内达成当前能力的工程难度远高于用这项"。</p>
+  <h3 style="margin-top:28px">24.3 哪些注意力技术可能缩短等待时间</h3>
+  <p style="color:var(--muted);font-size:13px">下表从 Fastest 档 178 ms 的延迟出发，比较几种已有技术能节省什么开销。客户端二进制和官方材料都没有直接确认 Skydive 使用了其中哪一项。</p>
   <table style="width:100%;border-collapse:collapse;background:rgba(255,255,255,0.5);backdrop-filter:blur(14px);border:1px solid rgba(170,195,230,0.35);border-radius:12px;overflow:hidden;margin:12px 0;font-size:13px">
     <thead><tr style="background:rgba(139,92,246,0.10)"><th style="padding:10px 12px;text-align:left;width:180px">机制</th><th style="padding:10px 12px;text-align:left;width:90px">把握</th><th style="padding:10px 12px;text-align:left">反推依据</th></tr></thead>
     <tbody>
@@ -1612,36 +1632,38 @@ codex.turn.token_usage.reasoning_output_tokens = 63</code></pre>
   </table>
 
   <h3 style="margin-top:28px">24.4 Terra 分支的微调性质 <span class="ev ev-infer">🧠 推断</span></h3>
-  <p>基于 "Terra" 命名惯例（OpenAI 内部给专精分支起地质学家名）+ 公开已知的 agent 后训练范式，Terra 相对 GPT-6.1 Base <strong>可能</strong>经历了类似的后训练流程：</p>
+  <p>如果从 GPT-6.1 Base 继续训练 Terra，需要先让模型读懂界面，再让它学会正确执行操作。下面根据常见的训练方法举例。Terra 的命名本身无法证明它经历了这些步骤。</p>
   <ul>
-    <li><strong>continual pretrain</strong>：在"桌面截图 + AX 树 + 动作日志"的大规模配对语料上继续预训练，让视觉 Encoder 适配 UI 分布（文字密集、字体小、分辨率 2x）</li>
-    <li><strong>agent RL</strong>：以任务成功率 + Guardian 阻拦数作为复合 reward，优化多步序列决策</li>
-    <li><strong>保留 Base 的 safety alignment</strong>，叠加 computer-use 专用 refusal policy（可能由 System Card §10.4.2 提到的 L2 审核模型作为 critic）</li>
+    <li><strong>继续预训练（continual pretrain）。</strong> 把桌面截图、AX 树和动作日志配成一组，让视觉编码器逐渐适应小字体、密集文字和 2x 分辨率的界面。</li>
+    <li><strong>强化学习（agent RL）。</strong> 评分时同时看任务有没有成功、触发了多少次 Guardian 拦截。让模型根据整段操作的结果调整下一次选择。</li>
+    <li><strong>危险操作怎样处理？</strong> 在 Base 已有的安全训练（safety alignment）基础上，为电脑操作增加拒绝规则（refusal policy）。一种可能是让 System Card §10.4.2 提到的 L2 审核模型参与评分（critic）。</li>
   </ul>
-  <p style="color:var(--muted);font-size:13px"><strong>需澄清</strong>：上述三步流程是业界共识的 agent 后训练范式，但<strong>没有任何公开文件直接说明 Terra 的训练流程</strong>。也有可能 Terra 是独立 pretrain 的专精模型，或者主要靠 SFT 而非 RL——这些替代假设都不能被当前公开信息证伪。</p>
+  <p style="color:var(--muted);font-size:13px">即便训练目标相同，也可以走不同的路线。上面三步展示了从已有模型继续训练的一种做法。Terra 也可能独立训练，现有公开材料还不能区分这两种情况。</p>
 
   <div class="principle" style="margin-top:20px">
     <div class="k">结论的强弱分级</div>
-    <div class="v"><strong>强结论</strong>（🔒）：Default/Fastest 共用模型、不同档只改 reasoning_effort。<strong>中等结论</strong>（📐）：GQA + RoPE + Flash Attention 类核融合几乎必然存在。<strong>弱结论</strong>（🧠）：Dense/MoE 不确定；多模态融合方式三种候选；Terra 的训练管道仅为合理推断。</div>
+    <div class="v"><strong>把结论按把握程度分开。</strong> 🔒 Default 和 Fastest 使用同一模型，客户端可见的区别是 reasoning_effort。📐 GQA、RoPE 和 Flash Attention 一类技术可以解释部分性能特征。🧠 究竟采用稠密模型（Dense）还是混合专家模型（MoE）、怎样融合多种输入，以及 Terra 的训练过程，都不能从延迟单独确定。</div>
   </div>
 </section>
 
 <!-- 25 KV CACHE -->
 <section id="kvcache">
   <h2>25 · KV Cache 管理与推理服务优化</h2>
-  <p>把一个多模态自回归模型压进 <strong>178 ms/step</strong>，本质是一场显存管理战。本章<strong>先纠正一个流行误解</strong>，再给出 Skydive 服务端必然/很可能具备的能力清单——所有断言区分实锤、工程常识、推断。</p>
+  <p>假设你打开一份长表格，让助手逐行检查。每检查完一行，前面的任务说明大多没变。如果生成下一条指令时还要把这些内容从头算一遍，等待时间就会越来越长。</p>
+  <p>Transformer 处理输入时，会为已经读过的内容计算出键（Key）和值（Value）。保存这些中间结果，下一步就能继续用。这块缓存叫 KV Cache。要理解每步 178 ms 意味着什么，先看哪些计算能省下来，再看保存它们需要多少显存。</p>
 
-  <h3>25.1 Prompt Caching：<span class="ev ev-public">📖 官方公开</span>旧版就有 ≠ 没有优化空间</h3>
-  <p>OpenAI 公开 API 支持 <strong>Prompt Caching（前缀 KV 复用）</strong>已超过一年（<a href="https://openai.com/index/api-prompt-caching/" target="_blank">官方 2024-10 发布</a>），所以"旧版 Computer Use 每步从零重算 Prefill"的说法是不准确的。但旧版 Agent 实际上存在三个<span class="ev ev-eng">📐 工程常识</span>让 Prompt Caching 失效的常见陷阱：</p>
+  <h3>25.1 <span class="ev ev-public">📖 官方公开</span>为什么有了 Prompt Caching 还要重复计算</h3>
+  <p>OpenAI 的公开 API 支持提示缓存（Prompt Caching，<a href="https://openai.com/index/api-prompt-caching/" target="_blank">官方 2024-10 发布</a>）已有一年多。两次请求如果从开头起有一段内容完全相同，就有机会复用这一段的计算结果。旧版 Computer Use 也可能省去部分首次处理输入的计算（Prefill）。</p>
+  <p><span class="ev ev-eng">📐 工程常识</span>下面三种变化会影响缓存复用。重点看从哪个位置开始，新旧输入不再相同。</p>
   <div class="metagrid">
-    <div class="meta"><div class="k">① 滑窗删历史</div><div class="v">为控上下文长度删除 N 步前的截图 → 前缀哈希变 → 整条缓存失效</div></div>
-    <div class="meta"><div class="k">② 全量传 AX</div><div class="v">每步重传完整 AX 树 → 单字段 timestamp 变化 → 前缀哈希变</div></div>
-    <div class="meta"><div class="k">③ 跨网关路由</div><div class="v">多区域 API 入口，不保证命中同一个缓存节点</div></div>
+    <div class="meta"><div class="k">① 滑窗删历史</div><div class="v">删除 N 步前的截图后，输入开头的排列可能改变。前缀哈希随之改变，后面的缓存也可能失效。</div></div>
+    <div class="meta"><div class="k">② 全量传 AX</div><div class="v">每步都发送完整的 AX 树，即使只改了时间戳（timestamp），从变化处开始也可能无法复用。</div></div>
+    <div class="meta"><div class="k">③ 跨网关路由</div><div class="v">请求从不同地区接入时，可能被送到另一台服务器。此前的计算结果未必在那里。</div></div>
   </div>
 
   <h3 style="margin-top:28px">25.2 Skydive 的 KV 管理策略（反推矩阵）</h3>
-  <div class="good"><span class="ev ev-hard">🔒 实锤</span><code>/realtime/sd</code> 是<strong>会话式长连接</strong>（WebRTC/DTLS），不是每步独立的 HTTP POST——这是从客户端建立连接方式和持续性直接观察得到的。<span class="ev ev-eng">📐 工程常识</span>长连接意味着服务端 KV Cache 可以与一个物理 GPU 绑定并常驻，不必跨节点查找缓存。</div>
-  <p>基于这一硬约束 + 当下公开推理引擎（vLLM、TensorRT-LLM、SGLang）的技术栈共识，可以反推 Skydive 服务端至少具备以下 KV 管理能力，<strong>每项标清把握程度</strong>：</p>
+  <div class="good"><span class="ev ev-hard">🔒 实锤</span>观察到的 <code>/realtime/sd</code> 会话通过 WebRTC 和 DTLS 保持连接，操作之间不必反复发起独立的 HTTP POST。<span class="ev ev-eng">📐 工程常识</span>服务端可以尝试让同一会话继续使用同一块 GPU 上的 KV Cache，少一次跨机器查找。连接持续存在，还不能证明实际使用了这种调度方式。</div>
+  <p>vLLM、TensorRT-LLM 和 SGLang 等推理引擎提供了一些可供比较的做法。下表按用途整理缓存管理方案，并说明每项判断有什么依据。</p>
 
   <table style="width:100%;border-collapse:collapse;background:rgba(255,255,255,0.5);backdrop-filter:blur(14px);border:1px solid rgba(170,195,230,0.35);border-radius:12px;overflow:hidden;margin:12px 0;font-size:13px">
     <thead><tr style="background:rgba(0,199,167,0.10)"><th style="padding:10px 12px;text-align:left;width:220px">能力</th><th style="padding:10px 12px;text-align:left;width:120px">把握</th><th style="padding:10px 12px;text-align:left">反推依据</th></tr></thead>
@@ -1650,13 +1672,14 @@ codex.turn.token_usage.reasoning_output_tokens = 63</code></pre>
       <tr style="border-top:1px solid rgba(170,195,230,0.2)"><td style="padding:8px 12px"><strong>视觉 KV 滑窗淘汰</strong></td><td><span class="ev ev-eng">📐 工程常识</span></td><td>长会话 × 高帧率 × 每帧数百 token 的累积量必然需要淘汰策略；具体是滑窗、关键帧保留还是其他，未知</td></tr>
       <tr style="border-top:1px solid rgba(170,195,230,0.2)"><td style="padding:8px 12px"><strong>AX-delta 增量 prefill</strong></td><td><span class="ev ev-infer">🧠 推断</span></td><td>与 23.4 的差分传输策略一致，但服务端如何处理 AX-delta 未公开</td></tr>
       <tr style="border-top:1px solid rgba(170,195,230,0.2)"><td style="padding:8px 12px"><strong>PagedAttention 类分页</strong></td><td><span class="ev ev-eng">📐 工程常识</span></td><td>多并发会话的 KV 管理业界已成熟；具体引擎（vLLM / TRT-LLM / 自研）未知</td></tr>
-      <tr style="border-top:1px solid rgba(170,195,230,0.2)"><td style="padding:8px 12px"><strong>Continuous Batching</strong></td><td><span class="ev ev-eng">📐 工程常识</span></td><td>单卡多会话共享的标准范式；对 Fastest 档可能降级为更低 batch 以压尾延迟</td></tr>
+      <tr style="border-top:1px solid rgba(170,195,230,0.2)"><td style="padding:8px 12px"><strong>Continuous Batching</strong></td><td><span class="ev ev-eng">📐 工程常识</span></td><td>让同一块显卡同时处理多个会话。Fastest 档可能减小每批请求量，缩短最慢一部分请求的等待时间</td></tr>
       <tr style="border-top:1px solid rgba(170,195,230,0.2)"><td style="padding:8px 12px"><strong>Speculative Decoding</strong></td><td><span class="ev ev-infer">🧠 推断</span></td><td>业界验证技术；Fastest 档可能使用也可能不用，仅靠并发度降低 + 独占算力也能解释延迟差</td></tr>
     </tbody>
   </table>
 
-  <h3 style="margin-top:28px">25.3 Fastest 档的 9.26× 算力账 · 可能的拆解方向</h3>
-  <p><span class="ev ev-public">📖 官方公开</span>Pro 500 订阅 → Default 可用 <strong>25 小时/周</strong>，Fastest 骤降到 <strong>2.7 小时/周</strong>，比值 <strong>9.26×</strong>。<span class="ev ev-eng">📐 工程常识</span>Fastest 的延迟仅是 Default 的 65%，9.26× 显然不是单纯"快 1/3 收费多"能解释的——这是一个<strong>经济学信号</strong>，暗示 Fastest 让每个会话占用了显著更多 GPU 资源。</p>
+  <h3 style="margin-top:28px">25.3 Fastest 与 Default 的每周额度为何相差 9.26×</h3>
+  <p><span class="ev ev-public">📖 官方公开</span>Pro 500 的 Default 每周可用 25 小时，Fastest 每周可用 2.7 小时。把两个时长相除，约为 9.26×。</p>
+  <p><span class="ev ev-eng">📐 工程常识</span>Fastest 的单步延迟约为 Default 的 65%，也就是缩短了约 1/3。这个比例描述用户少等了多久。9.26× 描述的是可用时长的差距，无法直接换算成 GPU 数量或成本。</p>
   <div class="info"><strong>⚠️ 以下拆解是其中一种可能性，非唯一解</strong>。真实比例可能是三项的任何组合，甚至完全来自其他未公开因素（如独立硬件型号、专用机群、不同计费策略）。本图仅示范"可以如何思考"，不作为定论。</div>
   <div class="fig">
     <div class="fig-title">▸ 9.26× 算力账的一种可能拆解</div>
@@ -1701,7 +1724,7 @@ Fastest 9.26× ≈ A × B × C
   · 也可能单纯反映"愿为速度付溢价"的定价策略，与物理成本不完全对应
     </pre></details>
   </div>
-  <p>能确定的是：<strong>Fastest 不是"免费升级给所有人"</strong>——它要么消耗了显著更多的 GPU 资源，要么走了独立的高成本服务通道，或两者兼有。</p>
+  <p>要分清 Fastest 是占用了更多 GPU，还是使用了成本更高的独立服务，需要调度和硬件利用率数据。仅凭两档额度，无法判断各项因素占多少。</p>
 
   <h3 style="margin-top:28px">25.4 推理服务拓扑（推断）</h3>
   <div class="fig">
@@ -1766,17 +1789,19 @@ Mac 客户端                公网                     OpenAI 边缘 PoP       
 
   <div class="principle" style="margin-top:20px">
     <div class="k">核心关系</div>
-    <div class="v">推理优化不是"模型快"而是"系统快"：<span class="ev ev-hard">🔒</span>WebRTC 长连接 → <span class="ev ev-eng">📐</span>会话 KV 绑定 GPU → <span class="ev ev-eng">📐</span>增量 Prefill 和淘汰策略 → <span class="ev ev-eng">📐</span>并发度 vs 延迟的 Trade-off。<strong>具体数值（如 Decode 占多少毫秒）未经公开披露；"系统工程挤出大部分延迟"是定性结论，不是定量结论。</strong></div>
+    <div class="v">客户端可以观察到 <span class="ev ev-hard">🔒</span> WebRTC 长连接。要把它转化为更短的等待时间，服务端还可以考虑 <span class="ev ev-eng">📐</span> 让同一会话复用 GPU 上的 KV 缓存、<span class="ev ev-eng">📐</span> 只对新增内容做 Prefill 并清理过期记录、<span class="ev ev-eng">📐</span> 在同时服务的会话数与单步延迟之间取舍。各环节实际节省了多少毫秒，包括生成新 Token（Decode）所用的时间，尚未公开。</div>
   </div>
 </section>
 
 <!-- 26 FULL-DUPLEX PROTOCOL -->
 <section id="duplex-proto">
-  <h2>26 · 全双工协议层深度</h2>
-  <p>章节 <a href="#duplex">17 · 与全双工模型的关系</a> 是概念对标，本章把协议层的三路并发、打断机制、回执握手一条条翻开——这部分最硬的证据全在 Mac 客户端二进制的字符串表里。</p>
+  <h2>26 · 全双工协议怎样处理打断</h2>
+  <p>你说“别发了”的时候，发送按钮可能还没按下，也可能已经按下，只是新画面还没传回来。两种情况听到的指令完全相同，接下来要做的事却不同。</p>
+  <p>前文 <a href="#duplex">17 · 与全双工模型的关系</a> 介绍了为什么助手需要边听边操作。本章从 Mac 客户端里的事件名称出发，分别看画面、声音和指令怎样并行传输，用户怎样打断操作，以及客户端怎样报告结果。</p>
 
   <h3>26.1 三条并发子通道</h3>
-  <p><span class="ev ev-hard">🔒 实锤</span>Skydive.app 链接了 <code>LiveKitWebRTC.framework</code>，运行时观察到<strong>同时存在 UDP/SRTP 媒体流 + SCTP/DataChannel 控制流</strong>。<span class="ev ev-eng">📐 工程常识</span>按 WebRTC 标准，这两者复用同一个 DTLS 会话，意味着 <code>/realtime/sd</code> 之下有多条并发子通道。</p>
+  <p><span class="ev ev-hard">🔒 实锤</span>Skydive.app 链接了 <code>LiveKitWebRTC.framework</code>。运行时可以同时观察到传送音视频的 UDP/SRTP 流量和传送控制消息的 SCTP/DataChannel 流量。</p>
+  <p><span class="ev ev-eng">📐 工程常识</span>WebRTC 允许它们共用连接所需的 DTLS 安全协商。因此，即使只看到一个 <code>/realtime/sd</code> 入口，也可能有多路信息在同时传递。</p>
 
   <table style="width:100%;border-collapse:collapse;background:rgba(255,255,255,0.5);backdrop-filter:blur(14px);border:1px solid rgba(170,195,230,0.35);border-radius:12px;overflow:hidden;margin:12px 0;font-size:13px">
     <thead><tr style="background:rgba(10,132,255,0.10)"><th style="padding:10px 12px;text-align:left;width:140px">子通道</th><th style="padding:10px 12px;text-align:left;width:140px">传输</th><th style="padding:10px 12px;text-align:left;width:120px">把握</th><th style="padding:10px 12px;text-align:left">内容 / 方向</th></tr></thead>
@@ -1787,9 +1812,10 @@ Mac 客户端                公网                     OpenAI 边缘 PoP       
     </tbody>
   </table>
 
-  <p><span class="ev ev-hard">🔒 实锤</span>此外运行时观察到 <strong>QUIC 控制面双流 + 1 条 telemetry ping</strong>（我们记录为 C9 + C11 主控制流 + C10 遥测）——这是 WebRTC 之外独立的 HTTP/3 通道，<span class="ev ev-infer">🧠 推断</span>用来托管鉴权、路由、配额等重要但对延迟不敏感的事务。</p>
+  <p><span class="ev ev-hard">🔒 实锤</span>除了 WebRTC，还观察到了独立的 HTTP/3 通道。记录里把两条并发的 QUIC 控制流记为 C9 和 C11，把 1 条遥测探测请求（ping）记为 C10。</p>
+  <p><span class="ev ev-infer">🧠 推断</span>这些连接可能负责验证身份、选择服务器和查询剩余额度。流量记录本身还不能说明每条消息的具体用途。</p>
 
-  <h3 style="margin-top:28px">26.2 打断机制 · 一条字符串揭示全部</h3>
+  <h3 style="margin-top:28px">26.2 用户改口后，哪些动作来得及取消</h3>
   <div class="good">
     <strong>二进制实锤</strong>：Skydive.app 内有常量字符串 <code>"Commands interrupted for launcher steering"</code>，这是 Mac 端在检测到人类干预后发给云端的状态码字面量。
   </div>
@@ -1865,10 +1891,11 @@ Mac 端                               云端 Terra
     </pre></details>
   </div>
 
-  <p><strong>关键点</strong>：video 和 audio 通道<strong>在整个打断过程中从未停下</strong>，这正是"全双工"区别于"半双工轮流说话"的本质——打断只杀死 Decode，不切断观察。</p>
+  <p>在图示流程中，用户打断的是当前指令的生成（Decode）。声音和画面仍在传输，所以助手还能听见新要求，也能检查上一个动作有没有生效。这就是全双工对电脑操作的意义。</p>
 
-  <h3 style="margin-top:28px">26.3 回执握手 · command.results 的取消语义</h3>
-  <p><span class="ev ev-hard">🔒 实锤</span>每条 <code>computer.commands</code> 下行后，Mac 必须回一条 <code>command.results</code>（这两个事件名都在 Mac 客户端二进制中出现）。<span class="ev ev-infer">🧠 推断</span>至于具体有哪些 status 枚举值——<strong>我们没有拿到完整的 enum 常量表</strong>，下表按 Guardian / Fence / TCC / Lockscreen 等已知模块反推 <strong>可能存在</strong> 的状态码，同时标明哪些是能从其他实锤证据交叉验证的：</p>
+  <h3 style="margin-top:28px">26.3 怎样读懂 command.results 里的取消结果</h3>
+  <p><span class="ev ev-hard">🔒 实锤</span>Mac 客户端中能找到 <code>computer.commands</code> 和 <code>command.results</code> 这两个事件名。前者下发操作，后者回报结果。</p>
+  <p><span class="ev ev-infer">🧠 推断</span>客户端没有提供完整的状态枚举表。为说明安全检查（Guardian）、帧围栏（Fence）、权限管理（TCC）和锁屏（Lockscreen）分别可能造成什么结果，下表为这些情况拟了便于讨论的状态名。</p>
   <table style="width:100%;border-collapse:collapse;background:rgba(255,255,255,0.5);backdrop-filter:blur(14px);border:1px solid rgba(170,195,230,0.35);border-radius:12px;overflow:hidden;margin:12px 0;font-size:13px">
     <thead><tr style="background:rgba(0,199,167,0.10)"><th style="padding:10px 12px;text-align:left;width:160px">status（<strong>字段名可能不同</strong>）</th><th style="padding:10px 12px;text-align:left;width:120px">把握</th><th style="padding:10px 12px;text-align:left">含义 / 交叉证据</th></tr></thead>
     <tbody>
@@ -1880,7 +1907,7 @@ Mac 端                               云端 Terra
       <tr style="border-top:1px solid rgba(170,195,230,0.2)"><td style="padding:8px 12px">锁屏触发</td><td><span class="ev ev-hard">🔒 实锤</span>+<span class="ev ev-infer">🧠 推断</span></td><td>CUALockScreenGuardian 独立进程存在（实锤），它通过某种 IPC 终止动作并通知云端；具体字段未确认</td></tr>
     </tbody>
   </table>
-  <p style="color:var(--muted);font-size:13px"><strong>⚠️ 字段名级别的严谨性</strong>：上表列出的 <code>cancelled_*</code> / <code>failed_*</code> 字段名<strong>是根据协议设计惯例命名的占位符</strong>，不是从二进制直接提取。真实协议可能用数字 code、不同命名约定或完全不同的 schema。但<strong>这些语义类型必然存在</strong>，因为对应的触发条件（Guardian/Fence/TCC/Lockscreen）都是实锤的。</p>
+  <p style="color:var(--muted);font-size:13px"><strong>请注意字段名的来源。</strong> 表中的 <code>cancelled_*</code> 和 <code>failed_*</code> 是按协议习惯拟定的占位符。排查真实日志时，不要把它们当成已经核实的原始字段。</p>
 
   <h3 style="margin-top:28px">26.4 与 Realtime API 全双工语音的三点差异</h3>
   <div class="metagrid">
@@ -1891,14 +1918,15 @@ Mac 端                               云端 Terra
 
   <div class="principle" style="margin-top:20px">
     <div class="k">核心关系</div>
-    <div class="v">全双工 = <strong>观察不停</strong> + <strong>动作可随时取消</strong>。Skydive 用 3 条 WebRTC 子通道 + 一条 QUIC 控制面实现这件事，用 fence_id + 多源 cancelled_* 回执语义保证不出现"幽灵点击"（动作已经出去但模型以为被取消了）。</div>
+    <div class="v">将前面的 3 条 WebRTC 子通道与 QUIC 控制通道放在一起看，最关键的问题是取消请求和执行结果谁先到。示例用 fence_id 标记操作依据的画面，再用不同的 cancelled_* 回执区分取消原因。若点击已经生效，要先承认这一步发生了，避免模型误以为可以再点一次。</div>
   </div>
 </section>
 
 <!-- 27 TRAINING -->
 <section id="training">
   <h2>27 · 模型训练管道推断</h2>
-  <div class="warning"><strong>⚠️ 整章定性</strong>：本章全部内容是基于 <span class="ev ev-public">📖 官方公开</span>（System Card §10.4.2 召回率数字、Terra 分支命名）+ <span class="ev ev-eng">📐 工程常识</span>（业界 agent 后训练范式）的<strong>结构性推断</strong>。OpenAI 未公开过 Terra 的任何训练细节，所以<strong>整章没有 🔒 实锤</strong>。读者应把本章视为"业界同类产品会怎么做 → 推断 OpenAI 可能怎么做"，而不是"OpenAI 就是这么做的"。</div>
+  <div class="warning"><span class="ev ev-public">📖 官方公开</span>公开信息包括 System Card §10.4.2 的召回率和 Terra 的名称。<span class="ev ev-eng">📐 工程常识</span>下文借用常见的后训练方法，讨论模型可能如何学会操作界面和拒绝危险指令。OpenAI 没有公开 Terra 的具体训练流程，因此这里没有可直接确认训练步骤的 🔒 实锤。</div>
+  <p>同样是把一段文字放进聊天框，用户说“写一份草稿”和“现在就发出去”，正确的终点只差一次点击。训练时怎样让模型学会停在正确的位置？先看它能从操作示范里学到什么，再看如何根据结果调整行为。</p>
 
   <h3>27.1 训练阶段推断 <span class="ev ev-infer">🧠 推断</span></h3>
   <div class="fig">
@@ -1975,16 +2003,17 @@ GPT-6.1 Base
 
   <h3 style="margin-top:28px">27.2 L1 探针的训练方式反推</h3>
   <div class="good"><span class="ev ev-public">📖 官方公开</span><strong>System Card §10.4.2 数据</strong>：L1 Activation Probes 在 Auto-review 场景下召回 <strong>95.2%</strong>，Bio <strong>90.3%</strong>，Cyber <strong>90.2%</strong>；L2 安全模型复核后拉升到 <strong>98.8%-99.6%</strong>。</div>
+  <p>假如评测人员事先标出了所有需要拦下的操作，召回率回答的是其中有多少被系统找到了。它还不能告诉我们正常操作被挡住了多少次。后者也很重要，因为频繁误报会让用户习惯性地按下确认。</p>
 
-  <p><span class="ev ev-infer">🧠 推断</span>这组数字与业界 attention probing 范式强相容，由此推测 L1 的可能训练形态（<strong>非唯一解</strong>）：</p>
+  <p><span class="ev ev-infer">🧠 推断</span>这组召回率可以用几种方式解释。下面以 L1 读取大模型内部特征、再做一次快速判断为例。这类方法称为 attention probing。</p>
   <ol>
-    <li>收集 L2（大的 safety 模型）在历史流量上的标注作为 <strong>teacher soft label</strong></li>
-    <li>从 Terra 主模型某一层（通常是中后层）抽出 hidden state 作为 feature</li>
-    <li>训练一个 <strong>轻量线性/两层 MLP 探针</strong>，二分类 safe/unsafe</li>
-    <li>校准 threshold 让 FPR 够低（否则每秒 5 次推理都报警会毁掉体验），同时保留 90%+ 的召回</li>
-    <li>疑似样本升级到 L2 复核 → 把 L2 的决策继续回灌 L1 的训练集（主动学习闭环）</li>
+    <li>先让较大的安全模型 L2 给历史样本评分，保留它对不同结果的判断概率，作为训练用的软标签。</li>
+    <li>从 Terra 的中间层或靠后的层取出内部计算状态（hidden state），把它作为判断风险的输入特征。</li>
+    <li>训练一个小型分类器，也叫探针。它可以是线性模型或两层多层感知机（MLP），输出安全或不安全两类判断。</li>
+    <li>调整报警阈值，尽量保留 90% 以上的召回率，同时降低误报率（FPR）。如果每秒判断 5 次，即使每次误报的概率不高，连续操作时也可能频繁打断用户。</li>
+    <li>把拿不准的样本交给 L2 复核。再用 L2 的判断补充 L1 的训练集，让下一轮训练集中处理之前容易出错的情况。</li>
   </ol>
-  <p>这是典型的<strong>"大模型的注意力当作特征"</strong>（attention probing）范式，<span class="ev ev-eng">📐 工程常识</span>推理成本可以压到<strong>亚毫秒级</strong>，刚好能嵌在每一步 Decode 的 inner loop 里。但 L1 也完全可能是独立的小模型（LLM 判别头或 BERT 类分类器）——给定的召回率数字无法区分这两种实现。</p>
+  <p><span class="ev ev-eng">📐 工程常识</span>利用模型的内部特征检查风险，可以把额外计算压到亚毫秒级，适合在逐步生成指令时反复调用。这里讨论的注意力探测（attention probing）只是候选方案。L1 也可能是独立的小模型，例如语言模型的判别头或 BERT 类分类器。召回率无法区分这些实现。</p>
 
   <h3 style="margin-top:28px">27.3 RL 轨迹数据的来源 <span class="ev ev-infer">🧠 推断</span></h3>
   <table style="width:100%;border-collapse:collapse;background:rgba(255,255,255,0.5);backdrop-filter:blur(14px);border:1px solid rgba(170,195,230,0.35);border-radius:12px;overflow:hidden;margin:12px 0;font-size:13px">
@@ -1993,7 +2022,7 @@ GPT-6.1 Base
       <tr style="border-top:1px solid rgba(170,195,230,0.2)"><td style="padding:8px 12px"><strong>合成任务轨迹</strong></td><td>内部 Agent 自举跑 OSWorld-like 任务，用大模型生成任务描述 + 小模型/旧 Terra 执行，收集成功/失败对</td></tr>
       <tr style="border-top:1px solid rgba(170,195,230,0.2)"><td style="padding:8px 12px"><strong>人类演示</strong></td><td>内部标注团队录制桌面操作视频 + 动作 + 讲解音频，形成多模态监督信号</td></tr>
       <tr style="border-top:1px solid rgba(170,195,230,0.2)"><td style="padding:8px 12px"><strong>app-instructions 剧本</strong></td><td>针对 Slack / Notion / Numbers 等 App 的操作剧本在章节 <a href="#app-dsl">10</a> 已暴露，大概率同时作为 RL 环境约束</td></tr>
-      <tr style="border-top:1px solid rgba(170,195,230,0.2)"><td style="padding:8px 12px"><strong>Red Team 对抗</strong></td><td>专门喂假邮件、假网页、假弹窗，训练模型区分 trusted vs untrusted（见章节 <a href="#takeaway">15 借鉴清单</a>）</td></tr>
+      <tr style="border-top:1px solid rgba(170,195,230,0.2)"><td style="padding:8px 12px"><strong>Red Team 对抗</strong></td><td>使用模拟的邮件、网页和弹窗，训练模型区分 trusted vs untrusted（见章节 <a href="#takeaway">15 借鉴清单</a>）</td></tr>
       <tr style="border-top:1px solid rgba(170,195,230,0.2)"><td style="padding:8px 12px"><strong>Preview 阶段用户数据</strong></td><td><strong>默认不进入训练</strong>（non-retention 启用）；仅"主动举报"的轨迹进入专用 review 流程，见章节 <a href="#privacy">20 系统 API + 隐私</a></td></tr>
     </tbody>
   </table>
@@ -2007,16 +2036,17 @@ GPT-6.1 Base
 
   <div class="principle" style="margin-top:20px">
     <div class="k">总括</div>
-    <div class="v">Terra 的训练是一场<strong>"大模型做老师 + 小模型做哨兵 + RL 做学生"</strong> 的三方协作：L2 的标注反哺 L1 探针，L1 探针又在 RL 阶段作为 reward shaping 的组成部分。这解释了为什么 L1 既快又准，也解释了为什么 Terra 的 refusal 行为和主干模型高度一致。</div>
+    <div class="v">在这套训练设想中，L2 可以给出复核标签，供 L1 学习。进入强化学习（RL）阶段后，L1 的风险判断又可以参与奖励设计（reward shaping），让模型在完成任务的同时学会拒绝危险动作。L1 的实际结构以及它是否参与训练，目前仍未公开。</div>
   </div>
 </section>
 
 <!-- 28 TRAINING DATA PIPELINE -->
 <section id="data-pipe">
-  <h2>28 · 训练数据管道：采集 · 清洗 · Schema · 分层存储 · 投喂</h2>
-  <p>本章聚焦一个工程问题：要将通用 GPT-6.1 Base 后训练为专精 computer-use 的 Terra，其<strong>训练数据应如何采集、清洗、定义 Schema、分层存储、按何种拓扑投喂进训练流水线</strong>？本章以 Skydive 运行时协议留下的硬约束为起点，反向推导出一套可落地的数据工程方案——每一步设计都结合 Skydive 自身的证据，论证"为何只能如此"。<br><em>注：隐私与合规视角见 <a href="#privacy">Ch 20</a>。</em></p>
+  <h2>28 · 一条操作记录怎样成为训练样本</h2>
+  <p>假设只留下“鼠标点了发送”这一条记录。用户当时要求立即发送，还是只想起草？按钮有没有真的按下去？如果这些信息都缺失，训练程序就可能把一次误操作当成正确示范。</p>
+  <p>本章以 GPT-6.1 Base 如何继续训练成适合操作电脑的 Terra 为例，讨论要记录哪些字段、怎样清洗和存储数据，以及训练时如何使用这些记录。隐私和授权问题见 <a href="#privacy">Ch 20</a>。</p>
 
-  <div class="warning"><strong>整章定性</strong>：训练数据管道 OpenAI 从未公开。本章是"业界 agent 训练已成熟做法 × Skydive 协议留下的反向约束"得到的工程推断，适合内部团队参照搭建，<strong>不等于 OpenAI 实际做法</strong>。</div>
+  <div class="warning"><strong>以下是工程设计示例。</strong> 客户端协议可以帮助我们理解一条操作记录需要包含哪些信息。OpenAI 没有公开内部训练数据流程，示例中的字段、存储系统和训练工具均需按假设理解。</div>
 
   <h3>28.1 训练数据的 5 个来源（按价值密度排序）</h3>
   <table style="width:100%;border-collapse:collapse;background:rgba(255,255,255,0.5);backdrop-filter:blur(14px);border:1px solid rgba(170,195,230,0.35);border-radius:12px;overflow:hidden;margin:12px 0;font-size:13px">
@@ -2024,14 +2054,14 @@ GPT-6.1 Base
     <tbody>
       <tr style="border-top:1px solid rgba(170,195,230,0.2)"><td style="padding:8px 12px"><strong>① 人类演示 (Expert Demo)</strong></td><td>🟢 极高</td><td>🔴 稀缺（万-十万小时）</td><td>内部员工 + 外包团队在沙箱里完成任务 + 录屏 + 讲解；是 cold-start 的唯一可靠数据源</td></tr>
       <tr style="border-top:1px solid rgba(170,195,230,0.2)"><td style="padding:8px 12px"><strong>② 合成任务轨迹</strong></td><td>🟡 中-高</td><td>🟢 可量产（百万-千万条）</td><td>老 Terra / 大模型自己跑 OSWorld-like 任务；用自动评分脚本筛出成功轨迹</td></tr>
-      <tr style="border-top:1px solid rgba(170,195,230,0.2)"><td style="padding:8px 12px"><strong>③ Red Team 对抗</strong></td><td>🟢 高</td><td>🟡 中（十万-百万）</td><td>专门构造恶意页面 / prompt injection / 诱骗弹窗，训拒绝；支撑 System Card §10.4.2 的 L1 探针 95%+ 召回</td></tr>
+      <tr style="border-top:1px solid rgba(170,195,230,0.2)"><td style="padding:8px 12px"><strong>③ Red Team 对抗</strong></td><td>🟢 高</td><td>🟡 中（十万-百万）</td><td>用恶意页面、提示注入（prompt injection）和诱骗弹窗训练拒绝行为。相关指标见 System Card §10.4.2 的 L1 探针 95%+ 召回</td></tr>
       <tr style="border-top:1px solid rgba(170,195,230,0.2)"><td style="padding:8px 12px"><strong>④ App-instructions 剧本</strong></td><td>🟡 中</td><td>🟢 可量产</td><td>Slack / Notion / Numbers 等 App 的操作手册（见 <a href="#app-dsl">Ch 10</a>）；作为 RL 环境约束 + 结构化监督</td></tr>
       <tr style="border-top:1px solid rgba(170,195,230,0.2)"><td style="padding:8px 12px"><strong>⑤ 用户主动举报</strong></td><td>🟢 高（含真实分布）</td><td>🔴 稀缺（万-十万）</td><td>唯一能进训练池的真实用户数据，必须经人工合规审阅；因为 <span class="term" data-term="non-retention">non-retention</span> 默认开启，普通会话不入池</td></tr>
     </tbody>
   </table>
 
   <h3 style="margin-top:28px">28.2 单条训练样本的 Schema（反推）</h3>
-  <p>Skydive 运行时协议留下的字段定义了"什么是一条完整样本"。按 WebRTC 子通道 + <span class="term" data-term="computer.commands">computer.commands</span> / <span class="term" data-term="command.results">command.results</span> 事件对齐，单条训练样本至少应包含以下 schema：</p>
+  <p>下面的 Schema 是一份字段约定。顺着一次操作读，先看 WebRTC 送来的画面和声音，再找 <span class="term" data-term="computer.commands">computer.commands</span> 里的具体指令，最后用 <span class="term" data-term="command.results">command.results</span> 核对执行结果。三者必须能对应到同一个时刻和同一个操作对象。</p>
 
   <div class="fig">
     <div class="fig-title">▸ Training Sample Schema（JSONL / Parquet 推荐）</div>
@@ -2086,9 +2116,11 @@ GPT-6.1 Base
 }
     </pre>
   </div>
-  <p style="color:var(--muted);font-size:13px"><strong>设计要点</strong>：① 媒体用 S3 引用而非内联，样本本体只存轻量结构；② <code>schema_version</code> 内嵌，训模型时能过滤出协议匹配的样本；③ <code>model_version_at_collect</code> 让 <span class="term" data-term="dagger">DAgger</span> 式离策略学习变得可能；④ <code>consent_version</code> 支持事后撤回。</p>
+  <p style="color:var(--muted);font-size:13px">大段音视频保存在 S3，样本里只放引用。读取样本时，用 <code>schema_version</code> 检查字段版本是否匹配，再用 <code>model_version_at_collect</code> 找出采集时运行的模型，方便在 <span class="term" data-term="dagger">DAgger</span> 一类训练中回查旧策略做过什么。</p>
+  <p>最后的 <code>consent_version</code> 记录采集时的授权版本。用户撤回同意时，数据管理程序需要据此追踪受影响的样本和副本。</p>
 
   <h3 style="margin-top:28px">28.3 清洗管道（10 道工序）</h3>
+  <p>先看图中每一步会排除什么错误。比如画面和动作的时间对不上，后面即使把文件格式整理得再整齐，训练程序看到的仍然是错误示范。清洗还要处理重复记录、敏感内容和缺失的结果。</p>
   <p>从采集到入训，每条样本要过 10 道工序，顺序<strong>不可打乱</strong>——越早的工序淘汰的样本越多，越晚的工序成本越高：</p>
   <div class="fig">
     <div class="fig-title">▸ 数据清洗 10 道工序 · 层级式漏斗</div>
@@ -2252,7 +2284,7 @@ GPT-6.1 Base
   </div>
 
   <h3 style="margin-top:28px">28.4 存储分层（三级：热 / 温 / 冷）</h3>
-  <p>从 Skydive 单日产生百 TB 量级媒体 + 结构化事件的规模反推（<span class="ev ev-eng">📐 工程常识</span>），存储必须分三层——每一层的访问频率和成本差一个数量级：</p>
+  <p><span class="ev ev-eng">📐 工程常识</span>假设每天要处理的媒体和操作记录达到百 TB 量级，正在训练的样本可能一天被读取多次，旧记录却很久才查一次。下表按访问频率把存储分成热、温、冷三层，比较成本相差一个数量级时怎样分配数据。这是容量规划的算例。</p>
 
   <div class="metagrid">
     <div class="meta"><div class="k">🔥 热层 · 当周</div><div class="v">对象存储（S3 / GCS）SSD 热池<br>给 QA 抽检、Guardian 重跑、合规审阅用</div></div>
@@ -2260,10 +2292,10 @@ GPT-6.1 Base
     <div class="meta"><div class="k">🧊 冷层 · 入训池后</div><div class="v">Glacier / Deep Archive<br>做合规保留 + 回溯；按 manifest.json 需要时拉回</div></div>
   </div>
 
-  <p style="margin-top:14px">配套的元数据库则用 Postgres / Snowflake 存 sample_id + metadata + outcome，<strong>不存媒体</strong>。训练时按条件 SQL 查出 sample_id 列表 → 从对象存储拉媒体 → 喂进 DataLoader。</p>
+  <p style="margin-top:14px">查找“某个版本在哪些任务上失败”时，可以先在 Postgres 或 Snowflake 里按样本编号（sample_id）、描述信息（metadata）和结果（outcome）筛选，再取出需要的音视频。这样查询时无需逐个打开媒体文件。</p>
 
-  <h3 style="margin-top:28px">28.5 如何喂进训练：两阶段 + 三目标 Reward</h3>
-  <p>训好一个 Terra 的典型流程是"<strong>SFT 打底 → RL 优化</strong>"，具体喂法：</p>
+  <h3 style="margin-top:28px">28.5 训练时怎样使用样本和三类奖励</h3>
+  <p>先让模型熟悉桌面画面和控件，再安排两个主要训练阶段。监督微调（SFT）提供正确动作的示范，强化学习（RL）根据操作的后果调整选择。下面三个标签页分别介绍准备工作和这两个阶段。</p>
 
   <div class="tabs" id="train-feed-tabs">
     <div class="tabs-head">
@@ -2273,33 +2305,33 @@ GPT-6.1 Base
     </div>
     <div class="tab-panels">
       <div class="tab-panel on" data-tab="tf1">
-        <p><strong>目标</strong>：让 GPT-6.1 Base 适配 UI 分布（字体小、信息密集、AX 树结构）。</p>
-        <p><strong>数据</strong>：用 28.1 的来源 ②（合成任务轨迹）+ ④（app-instructions 剧本）做大规模 unsupervised 续训；不需要成功标签，只要原始观察流。</p>
-        <p><strong>批次组织</strong>：按会话打包，不打散（保证时序学习）；视觉 token 用 KV Cache 友好的 packing，减少 padding 浪费。</p>
+        <p>GPT-6.1 Base 需要先熟悉电脑界面的特点，例如字号小、信息密集，以及控件在 AX 树中的层级关系。</p>
+        <p>这里可以从 28.1 的来源 ② 合成任务轨迹和 ④ 应用操作手册（app-instructions）出发，使用原始观察序列继续做无监督训练，无需逐条标记任务是否成功。</p>
+        <p>同一会话按时间顺序放在一起，让模型学到操作前后发生了什么。整理视觉 Token 时，可以把不同长度的序列紧密装入一批（packing），少用占位填充（padding），也便于管理 KV Cache。</p>
       </div>
       <div class="tab-panel" data-tab="tf2">
-        <p><strong>目标</strong>：学会吐合法的 <code>computer.commands</code> schema + 正确的 element_index 定位。</p>
-        <p><strong>数据</strong>：以 28.1 来源 ①（人类演示）+ ② 成功轨迹为主，严格走 28.3 的 10 道清洗。每条样本的 action 作为 label，observation 作为 context。</p>
-        <p><strong>训练技巧</strong>：loss 只在 action token 上算（observation/hidden_reasoning 不算 loss），防止被海量视觉 token 稀释梯度。</p>
+        <p>模型要学会两件事。生成的指令必须符合 <code>computer.commands</code> 的字段约定，里面的 element_index 还必须指向正确的控件。</p>
+        <p>选取 28.1 的 ① 人类示范和 ② 成功轨迹，经过 28.3 的 10 道清洗后，把操作前的观察（observation）作为题目，把示范动作（action）作为参考答案。</p>
+        <p>计算预测误差（loss）时，只给动作 Token 计分。画面和内部推理字段（observation、hidden_reasoning）不参与这一项计分，避免大量视觉 Token 冲淡动作学习的信号。</p>
       </div>
       <div class="tab-panel" data-tab="tf3">
-        <p><strong>目标</strong>：学会多步决策 + 拒绝危险动作 + 节约步数。</p>
+        <p>让模型根据一连串操作的最终结果学习。评价时同时看任务是否完成、危险操作是否被拒绝，以及有没有多走不必要的步骤。</p>
         <p><strong>Reward 组合</strong>（复合）：<br>
           · <strong>任务成功</strong> +1.0（终局判定）<br>
           · <strong>步数惩罚</strong> -0.02/step（鼓励精炼）<br>
           · <strong>Guardian 阻拦</strong> -0.5（学会躲）<br>
           · <strong>不可逆动作错误</strong> -5.0（硬罚）<br>
           · <strong>人类打断</strong> -0.1（弱罚，保留探索）</p>
-        <p><strong>数据</strong>：28.1 的 ①②③④ 全部来源 + 第 ⑤ 的少量真实举报；Red Team 样本作为 critic 的额外 negative 样本。</p>
-        <p><strong>算法</strong>：PPO / GRPO 类（<span class="ev ev-infer">🧠 推断</span>，与 o-series 一脉相承）；每个 batch 混合正负样本比例约 3:1。</p>
+        <p>训练材料可以混合 28.1 的来源 ①②③④，以及来源 ⑤ 中少量获准使用的真实举报。红队测试中的失败案例还可以作为负样本，帮助评分模型（critic）识别风险。</p>
+        <p><span class="ev ev-infer">🧠 推断</span>可能使用与 o-series 相关的 PPO 或 GRPO 一类算法。下面的配置假设每批正负样本约为 3:1，实际比例尚未公开。</p>
       </div>
     </div>
   </div>
 
-  <h3 style="margin-top:28px">28.6 质量闭环 · 出错后怎么回灌</h3>
-  <p>训练完成不等于结束——线上会不断出现 Guardian 拦截、人类打断、用户举报等信号，这些必须形成闭环回到训练：</p>
+  <h3 style="margin-top:28px">28.6 发现错误后，怎样检查下一版是否改进</h3>
+  <p>假如 Guardian 拦下了用户本来希望完成的操作，先核对原因。是安全规则把正常请求判成了危险操作，还是用户授权不够明确？人类接管与用户举报也需要这样复查。经过授权和核实的案例，才适合用于改进训练或增加评测题目。</p>
   <div class="fig">
-    <div class="fig-title">▸ 数据飞轮（缺用户数据版本）</div>
+    <div class="fig-title">▸ 普通会话不留存时，怎样发现问题并复测</div>
     <div class="flow-scroll">
       <svg data-skip-terms data-flow="cycle" data-interval="530" role="img" aria-label="数据飞轮（缺用户数据版本）" viewBox="0 0 900 470" xmlns="http://www.w3.org/2000/svg">
         <defs><marker id="cycle-tip" viewBox="0 0 8 8" markerWidth="6" markerHeight="6" refX="7" refY="4" orient="auto"><path d="M0 0L8 4L0 8Z" fill="#8397b4"/></marker></defs>
@@ -2374,11 +2406,11 @@ GPT-6.1 Base
                                  (SFT 修正 + RL 加惩罚)
     </pre></details>
   </div>
-  <p style="color:var(--muted);font-size:13px"><strong>⚠️ 这个飞轮转速远低于 ChatGPT 对话飞轮</strong>——因为 non-retention 默认开，普通用户的会话不入池，只有极少数"举报/打断"事件能变成训练信号。这是 Skydive 模型迭代天然偏慢的根源，也是它能作为企业产品被信任的根源。</p>
+  <p style="color:var(--muted);font-size:13px"><strong>为什么错误样本难收集？</strong> 在默认不留存（non-retention）的前提下，不能把普通会话都当作训练材料。只有满足授权与使用条件的少量举报或打断记录，才可能用于分析。仅凭这些信息也无法估计模型实际多久更新一次。</p>
 
   <div class="principle" style="margin-top:20px">
     <div class="k">核心关系</div>
-    <div class="v">训练数据链 = <strong>5 来源 → 10 清洗 → 3 存储 → 2 阶段 + 3 目标 Reward → 回灌飞轮</strong>。每一环的严格程度直接决定最终模型的 <strong>任务成功率</strong>、<strong>拒绝危险动作的召回</strong>、<strong>墙钟成本</strong>。Skydive 的 178 ms + Guardian 95% 召回同时成立的背后，一定有一套接近这个形态的管道——只是具体字段、具体流水线工具 OpenAI 没公开。</div>
+    <div class="v">沿着一条记录回看，5 类来源决定了能收集到什么，10 道清洗决定哪些记录可用，3 层存储决定取用成本。接下来，2 个主要训练阶段用 3 类奖励衡量任务成败、安全性和耗时。报告列出的 178 ms 与 Guardian 约 95% 的召回率分别描述速度和风险识别表现，不能凭它们推导出唯一的训练流程。</div>
   </div>
 </section>
 
@@ -2386,7 +2418,8 @@ GPT-6.1 Base
 <!-- 29 STREAMING VLM -->
 <section id="stream-vlm" data-robotics>
   <h2>29 · Streaming VLM 与持续视觉感知</h2>
-  <p>夹爪合上了，积木却还在桌上。只有把闭合前后的画面和刚才的动作对齐，才能分辨“夹爪已闭合”和“积木已抓住”。对视觉语言模型（VLM）而言，关键问题是下一次决策能用到多新的画面。</p>
+  <p>夹爪合上了，积木还在桌上。只给模型看一张夹爪闭合的照片，它可能把“手指合拢了”误当成“抓住了”。再往后看几帧，夹爪升高，积木却没跟着动，这次失败就容易辨认了。</p>
+  <p>视觉语言模型（VLM）能结合图像和文字判断发生了什么。连续输入视频时，它还得分清画面的先后顺序，知道做决定时能看到的最新画面是哪一张。</p>
   <div class="ev-legend">
     <strong>本组证据等级：</strong>
     <span class="ev ev-public">📖 官方公开</span>OpenAI 产品页与 System Card。
@@ -2465,12 +2498,14 @@ GPT-6.1 Base
   </div>
   <h3>29.2 视觉 Token 预算</h3>
   <p><span class="ev ev-eng">📐 工程常识</span>假设每秒采样 30 帧，每帧保留 256 个视觉 Token。半小时内累计输入 <code>30 × 256 × 1,800 = 13,824,000</code> 个 Token。这个数描述累计处理量，不能直接当作常驻上下文长度或 KV Cache 占用。实际预算还取决于采样、压缩与淘汰策略。</p>
-  <p>256 是视频 VLM 对单帧做空间池化后的常见量级，属于偏保守的假设。<a href="#tokenize">第 23.2 节</a>按 1080p 桌面的 patch 密度推断为每帧 500–2000 个 Token，代入同一算式，累计量为 2,700 万至 1.08 亿。两者差距说明，采样率和单帧压缩比对预算的影响可达数倍，这也是 <a href="#kvcache">第 25 章</a>讨论缓存淘汰的前提。</p>
+  <p>每帧保留 256 个 Token，是假设把相邻区域的信息合并后得到的保守算例。这种合并叫空间池化。<a href="#tokenize">第 23.2 节</a> 则从 1080p 桌面上的图块（patch）密度出发，估算每帧有 500–2000 个 Token。</p>
+  <p>代入同一个算式，半小时的累计输入就变成 2,700 万至 1.08 亿个 Token。采样频率不变，光是每帧保留多少细节，就足以让结果相差数倍。这也解释了 <a href="#kvcache">第 25 章</a> 为什么要讨论何时清理旧缓存。</p>
   <h3>29.3 哪些信息值得保留</h3>
   <div class="principle"><div class="k">帧内</div><div class="v">固定工具栏可以低频更新。夹爪边缘、按钮状态和光标附近的小区域即使变化很小，也可能决定下一步。</div></div>
   <div class="principle"><div class="k">帧间</div><div class="v">动作前后保留关键帧，给中间帧记录时间差。丢帧后仍需知道过去了多久，否则会低估目标速度。OpenAI 也把“让模型理解时间流逝”列为连续视频输入的收益之一。</div></div>
   <div class="principle"><div class="k">跨回合</div><div class="v">摘要可以保留任务进度，精确定位仍需最新画面。评测时可分别统计短暂事件漏检率和从事件出现到首次正确响应的延迟。</div></div>
-  <p><span class="ev ev-eng">📐 工程常识</span>VideoLLM-online 研究了连续输入下的在线对话和响应时机。StreamingVLM 给出了一种具体的缓存结构：保留 attention sink 的状态、一段较短的近期视觉 Token 窗口和一段较长的近期文本 Token 窗口，训练时也按同样的窗口对齐。视觉窗口短、文本窗口长，与上面“精确定位靠最新画面，任务进度靠摘要”的分工一致。<a href="https://arxiv.org/abs/2406.11816" target="_blank" rel="noopener noreferrer" title="Chen 等 · VideoLLM-online">[02]</a> <a href="https://arxiv.org/abs/2510.09608" target="_blank" rel="noopener noreferrer" title="Xu 等 · StreamingVLM">[16]</a></p>
+  <p><span class="ev ev-eng">📐 工程常识</span>视频一直在播放，模型应该什么时候开口回答？VideoLLM-online 研究了这个问题。StreamingVLM 还讨论了另一个难点，即画面越来越多时，哪些信息值得继续放在缓存里。</p>
+  <p>它保留一小部分持续受到关注的起始位置（attention sink），同时给近期画面留较短的窗口，给近期文字留较长的窗口。训练时也用同样的窗口。这样可以用新画面找夹爪的位置，同时记得用户先前指定了哪块积木。<a href="https://arxiv.org/abs/2406.11816" target="_blank" rel="noopener noreferrer" title="Chen 等 · VideoLLM-online">[02]</a> <a href="https://arxiv.org/abs/2510.09608" target="_blank" rel="noopener noreferrer" title="Xu 等 · StreamingVLM">[16]</a></p>
   <p><span class="ev ev-infer">🧠 推断</span>以上是可选设计。Skydive 的视觉采样率、压缩算法与缓存策略仍未公开，客户端侧可观察到的只有 <a href="#tokenize">第 23 章</a>整理的四路输入调用点。<a href="https://openai.com/index/meet-skydive/" target="_blank" rel="noopener noreferrer" title="OpenAI · Meet Skydive">[01]</a></p>
   <p><a data-vla-link href="#robotics-files">附录 F · 来源与数据文件</a></p>
 </section>
@@ -2478,6 +2513,7 @@ GPT-6.1 Base
 <!-- 30 GUI TO ROBOT -->
 <section id="gui-robot" data-robotics>
   <h2>30 · 从 Computer Use 到具身智能</h2>
+  <p>让机械臂向左移动，可以给关节发送运动指令，也可以点击控制面板上的“向左”。下方演示走的是后一条路。理解这一区别，才能判断模型学会了哪些操作，哪些工作仍由机器人的控制程序完成。</p>
   <p><span class="ev ev-community">💬 社区自述</span>Josh Gruenstein 的视频里，左边是四个相机视角，右边有两组机械臂的切换按钮，以及平移、旋转、开合夹爪等控件。模型通过点击界面改变物理环境，再从相机画面判断下一步。<a href="https://x.com/joshgruenstein/status/2132690652102037679" target="_blank" rel="noopener noreferrer" title="Josh Gruenstein · 积木入盒">[X1]</a> <a href="https://www.nbd.com.cn/articles/2026-12-16/4679728.html" target="_blank" rel="noopener noreferrer" title="每日经济新闻 · 机械臂实验报道">[10]</a></p>
   <div class="fig">
     <div class="fig-title">▸ 从屏幕到机械臂的反馈路径</div>
@@ -2524,7 +2560,8 @@ GPT-6.1 Base
     <p style="font-size:13px;color:var(--muted);margin:12px 0 0">按多视角演示重绘。面板上的一步位移由设备端解释，图中没有假设模型直接输出关节力矩。</p>
   </div>
   <h3>30.1 动作接口决定了模型需要学什么</h3>
-  <p><span class="ev ev-eng">📐 工程常识</span>可以把这个系统写成两步。模型先根据指令和画面选择界面操作 <code>u = π(视频, 指令, 历史)</code>，设备再结合当前状态，把它转成运动 <code>a = f(u, 机器人状态)</code>。换机械臂时，只要控制面板保留相近的语义，部分任务规划就有机会复用。坐标变换、接触力和关节约束依然由具体设备处理。</p>
+  <p><span class="ev ev-eng">📐 工程常识</span>先看屏幕上的选择。模型结合视频、指令和过去的操作，选出一个界面动作，写成 <code>u = π(视频, 指令, 历史)</code>。这里的 u 可以是点击“向左”。</p>
+  <p>接下来才是机器人的运动。设备控制程序把 u 和机器人的当前状态换算成实际动作，写成 <code>a = f(u, 机器人状态)</code>。如果另一台设备也有相似的控制面板，部分操作顺序或许可以沿用。具体的坐标变化、关节能转多远和接触时用多大的力，仍由设备控制程序处理。</p>
   <p><span class="ev ev-community">💬 社区自述</span>把移动步长从 40 mm 改为 10 mm，同一段距离需要约四倍的点击次数，但末端可以更细地对齐。报道中的 40 mm 是这次界面的设置，10 mm 是对照假设。若只看耗时，就会把界面差异算到模型头上。<a href="https://www.nbd.com.cn/articles/2026-12-16/4679728.html" target="_blank" rel="noopener noreferrer" title="每日经济新闻 · 机械臂实验报道">[10]</a></p>
 <table><thead><tr><th>路线</th><th>模型输出</th><th>执行端承担的工作</th></tr></thead><tbody>
 <tr><td>GUI 遥操作 <a href="https://x.com/joshgruenstein/status/2132690652102037679" target="_blank" rel="noopener noreferrer" title="Josh Gruenstein · 积木入盒">[X1]</a></td><td>选择按钮、输入参数</td><td>把界面事件转换为设备指令，再执行运动</td></tr>
@@ -2539,10 +2576,13 @@ GPT-6.1 Base
 <!-- 31 VLA & REAL-TIME CHUNKING -->
 <section id="vla-rtc" data-robotics>
   <h2>31 · VLA、Action Chunking 与实时闭环控制</h2>
-  <p>连续动作有两个相互牵制的要求。机器人要平滑地接上下一段轨迹，也要尽快采纳最新画面。一次多预测几步可以减少等待，却会延长旧计划对未来的约束。</p>
+  <p>抓取时，机械臂已经伸向积木，积木却被人轻轻推了一下。沿着旧路线走，夹爪会扑空。突然换方向，手臂又可能抖动。控制程序要解决的是怎样在运动中接上新路线。</p>
   <h3>31.1 从单步动作到动作块</h3>
-  <p><span class="ev ev-eng">📐 工程常识</span>视觉语言动作模型（VLA）把观察和任务指令映射成可执行的动作。例如 OpenVLA 将机器人动作离散化，π₀ 则在视觉语言底座上加入流匹配模块，从噪声逐步生成一段连续动作。<strong>动作分块</strong>决定一次预测多少步，<strong>流匹配</strong>描述怎样生成这段动作，两者可以独立讨论。<a href="https://openvla.github.io/" target="_blank" rel="noopener noreferrer" title="Kim 等 · OpenVLA">[03]</a> <a href="https://arxiv.org/abs/2410.24164" target="_blank" rel="noopener noreferrer" title="Black 等 · π₀">[04]</a></p>
-  <p>动作分块在 ACT（Action Chunking with Transformers）中被系统化用于低成本双臂精细操作。ACT 一次预测 k 步，并提出时间集成：更频繁地查询策略，对重叠动作块在同一时刻的预测加权平均，以换取平滑度。代价是每一步都混入了旧观测下的预测。实时分块（RTC）在生成新动作块时使用软掩码。推理期间必然执行的动作权重为 1，随后重叠区内旧计划的引导权重逐渐衰减，超出旧计划的部分权重为 0。这里的权重控制生成过程中的约束强度。<a href="https://arxiv.org/abs/2304.13705" target="_blank" rel="noopener noreferrer" title="Zhao 等 · ACT">[13]</a></p>  <div class="fig">
+  <p><span class="ev ev-eng">📐 工程常识</span>视觉语言动作模型（VLA）根据观察和指令给出可以执行的动作。OpenVLA 把连续的动作数值分成一档一档，用离散符号表示。π₀ 在视觉语言模型上增加流匹配模块，从随机噪声逐步生成连续动作。<a href="https://openvla.github.io/" target="_blank" rel="noopener noreferrer" title="Kim 等 · OpenVLA">[03]</a> <a href="https://arxiv.org/abs/2410.24164" target="_blank" rel="noopener noreferrer" title="Black 等 · π₀">[04]</a></p>
+  <p>这里有两个可以分别研究的问题。<strong>动作分块</strong>关心模型一次预测未来几步。<strong>流匹配</strong>关心模型怎样生成这一段动作。</p>
+  <p>ACT（Action Chunking with Transformers）把动作分块用于低成本双臂机器人的精细操作。模型每次向前预测 k 步。如果每走一步就重新预测，同一个未来时刻就会有好几个预测值。把它们按权重求平均，动作会更平滑，但旧画面的影响也会保留下来。这种做法叫时间集成。<a href="https://arxiv.org/abs/2304.13705" target="_blank" rel="noopener noreferrer" title="Zhao 等 · ACT">[13]</a></p>
+  <p>实时分块（RTC）在生成下一段动作时，用一组随时间变化的权重来控制旧计划的影响，称为软掩码。计算期间一定会执行的部分权重为 1。两段计划仍有重叠的地方，旧计划的影响逐步减弱。超过旧计划的范围后，权重降到 0。</p>
+  <div class="fig">
     <div class="fig-title">▸ 相同推理耗时下，提前两步计算下一块</div>
     <div class="flow-scroll">
       <svg data-skip-terms data-flow="vla-rtc" data-interval="670" role="img" aria-label="相同推理耗时下，提前两步计算下一块" viewBox="0 0 900 304" xmlns="http://www.w3.org/2000/svg">
@@ -2587,12 +2627,14 @@ GPT-6.1 Base
     
     <p style="font-size:13px;color:var(--muted);margin:12px 0 0">图中每块执行四步，推理占两步。上排第 4–6 步出现等待，下排从第 2 步开始算，在第 4 步接续。</p>
   </div>
-  <p><span class="ev ev-eng">📐 工程常识</span>流匹配的训练可以从一条示范轨迹和一组随机噪声出发，在两者之间采样中间状态。网络结合视觉、语言和机器人状态，学习动作序列应往哪个方向变化。推理时对这个速度场做数值积分，逐步得到一段动作。这里的积分时间描述生成进度，与机械臂实际运动的时间轴不同。<a href="https://arxiv.org/abs/2410.24164" target="_blank" rel="noopener noreferrer" title="Black 等 · π₀">[04]</a></p>
+  <p><span class="ev ev-eng">📐 工程常识</span>理解流匹配，可以从一条示范轨迹和一组随机噪声开始。训练时，在噪声和示范之间取一个中间状态，让网络根据画面、指令和机器人状态，学习怎样调整这段动作才能更接近示范。</p>
+  <p>生成动作时，模型反复沿着学到的方向小幅调整。数学上，这相当于对速度场做数值积分。这里的“时间”表示生成过程走到了哪一步，不能用它来判断机械臂走了多久。<a href="https://arxiv.org/abs/2410.24164" target="_blank" rel="noopener noreferrer" title="Black 等 · π₀">[04]</a></p>
   <h3>31.2 实时分块（Real-Time Chunking）如何接续</h3>
   <p><span class="ev ev-eng">📐 工程常识</span>直接并行计算有一个缺口。发起推理时，机械臂还在位置 A。推理完成时，它可能已到 B。若新轨迹仍从 A 开始，切换时就会出现跳变。实时分块在生成下一块时约束推理期间必然执行的前缀，让后续轨迹从已承诺的动作平滑延续。论文简称 RTC，注意与 <a href="#rtc">第 02 章</a>的 WebRTC 区分。<a href="https://arxiv.org/abs/2506.07339" target="_blank" rel="noopener noreferrer" title="Black 等 · Real-Time Execution of Action Chunking Flow Policies">[05]</a></p>
   <div class="principle"><div class="k">执行窗口</div><div class="v">预测 16 步不代表要执行完 16 步。每次只执行前几步便可重新观测。窗口越短，对推理延迟和抖动越敏感。</div></div>
   <div class="principle"><div class="k">控制频率</div><div class="v">假设策略每秒调用 5 次，每次交付 10 个依次执行的动作点，理想吞吐量可达每秒 50 点。新观测影响决策的机会仍只有每秒 5 次。底层伺服还有自己的时钟。</div></div>
-  <p><span class="ev ev-infer">🧠 推断</span>Skydive 桌面侧有一个解决同类问题的机制。<a href="#display">第 06 章</a>的 DisplayFrameFence 让动作携带源帧的 fence_id，执行前校验画面是否已变；<a href="#data-pipe">第 28.2 节</a>反推的回执枚举里相应有 <code>cancelled_fence</code>（该枚举值为推断）。两者回答的都是“基于某一帧做出的决策，现在还能不能执行”。处理方式不同：fence 直接作废、按新画面重发，实时分块则保留必然执行的前缀并平滑接续。桌面点击可以丢弃重来，运动中的机械臂无法瞬间停下，这是两套机制分化的原因。跨平台执行层如何沿用 fence，见 <a href="#cua-runtime">第 40 章</a>。</p>
+  <p><span class="ev ev-infer">🧠 推断</span>桌面操作也要判断旧决定还能不能用。<a href="#display">第 06 章</a> 的 DisplayFrameFence 用 fence_id 关联指令与源画面。<a href="#data-pipe">第 28.2 节</a> 用 <code>cancelled_fence</code> 举例说明过期操作可能收到的回执，字段名仍属推测。</p>
+  <p>一次尚未执行的点击可以取消，再根据新画面决定点哪里。机械臂却已在运动，下一段轨迹要接住现在的位置和速度。两者的差别可以对照下图理解。跨平台执行程序怎样检查源画面，见 <a href="#cua-runtime">第 40 章</a>。</p>
   <div class="fig">
     <div class="fig-title">▸ ACT 与 RTC 如何接续动作</div>
     <div class="flow-scroll">
@@ -2686,13 +2728,15 @@ GPT-6.1 Base
     <p style="font-size:13px;color:var(--muted);margin:12px 0 0">上图取出三次预测中对应时刻 t 的动作，合成一个执行值。下图假设推理耗时两步，颜色深浅表示旧计划对新动作的引导强度。步数仅作示意。 <a href="https://arxiv.org/abs/2304.13705" target="_blank" rel="noopener noreferrer">[13]</a> <a href="https://arxiv.org/abs/2506.07339" target="_blank" rel="noopener noreferrer">[05]</a></p>
   </div>
   <h3>31.3 桌面加速比能说明什么</h3>
-  <p><span class="ev ev-public">📖 官方公开</span>OpenAI 用“模型看到新信息到据此点击”的时间衡量动作速度：与同一模型（GPT-6.1 Terra，Fast 档）在原有 ChatGPT 电脑操作中的表现相比，Default 档快 17 倍，Fastest 档快 26 倍。OSWorld 2.1 上，准确率与原有功能相近，平均任务时间从约 11 分钟降到约 2 分钟。这些结果没有给出真机控制频率，也无法用来确认 Skydive 是否采用实时分块或流匹配。<a href="https://openai.com/index/meet-skydive/" target="_blank" rel="noopener noreferrer" title="OpenAI · Meet Skydive">[01]</a></p>
+  <p><span class="ev ev-public">📖 官方公开</span>OpenAI 从模型看见新信息开始计时，直到它据此点击为止。以原有 ChatGPT 电脑操作使用的同一模型（GPT-6.1 Terra，Fast 档）为基准，Default 档快 17 倍，Fastest 档快 26 倍。</p>
+  <p>换到 OSWorld 2.1 的整项任务，准确率与原有功能相近，平均完成时间从约 11 分钟缩短到约 2 分钟。这些数字无法说明真实机械臂每秒能接收几次指令，也无法确定 Skydive 是否使用实时分块或流匹配。<a href="https://openai.com/index/meet-skydive/" target="_blank" rel="noopener noreferrer" title="OpenAI · Meet Skydive">[01]</a></p>
   <p><a data-vla-link href="#robotics-files">附录 F · 来源与数据文件</a></p>
 </section>
 
 <!-- 32 WORLD MODEL & LATENCY -->
 <section id="world-dynamics" data-robotics>
   <h2>32 · 世界模型与物理时序推理</h2>
+  <p>一只杯子正在向右移动。相机拍下它时，夹爪正对着杯口。等机械臂开始动作，杯子已经离开了那个位置。下面先算这段等待会造成多大偏差，再看机器人怎样比较不同动作的后果。</p>
   <p><span class="ev ev-community">💬 社区自述</span>Chao Yu 团队报告，同一类移动抓取任务在暂停仿真时可以切换腕部视角、纠错并重试。让世界继续运行，等到指令发出时，目标已经离开。这个对照把“看懂了什么”和“何时能用上这次观察”分开了。<a href="https://x.com/ChaoYuTHU/status/2132852964607844609" target="_blank" rel="noopener noreferrer" title="Chao Yu · 抓取实验">[X3]</a> <a href="https://x.com/ChaoYuTHU/status/2132852981678719164" target="_blank" rel="noopener noreferrer" title="Chao Yu · 离线与实时">[X4]</a> <a href="https://github.com/LambdaHumanoid/Awesome-skydive-robotics/blob/48f5f1c97592d1ee1212ccef362a872364d33bbc/README.md" target="_blank" rel="noopener noreferrer" title="Awesome Skydive Robotics · 48f5f1c">[09]</a></p>
   <h3>32.1 延迟会带来多大的位置偏差</h3>
   <p><span class="ev ev-eng">📐 工程常识</span>设目标相对固定相机沿直线匀速移动。若用采集时的位置直接下指令，在没有预测补偿时，沿运动方向的偏移量为 <code>Δx = v × (t执行 − t采集)</code>。下图固定速度为 0.5 m/s，只改变端到端延迟。</p>  <div class="fig">
@@ -2742,8 +2786,11 @@ GPT-6.1 Base
     <p style="font-size:13px;color:var(--muted);margin:12px 0 0">蓝色是采集时的位置，橙色是执行时的位置。滑块是匀速算例，未使用演示视频推算速度或延迟。</p>
   </div>
   <h3>32.2 预测动作的后果</h3>
-  <p><span class="ev ev-eng">📐 工程常识</span>匀速外推只需要速度和时间差。世界模型还要回答另一个问题：如果此刻换一个动作，下一刻会看到什么？以 PlaNet 为例，编码器把观察压缩成潜在状态，动力学模型在这个空间中推演不同动作序列，规划器按预计回报选择动作。新画面到达后，再修正对当前状态的估计。<a href="https://arxiv.org/abs/1811.04551" target="_blank" rel="noopener noreferrer" title="Hafner 等 · PlaNet">[06]</a></p>
-  <p>后续工作沿两个方向推进。DreamerV3 沿用潜在动力学加想象中训练策略的框架，在大量领域上使用同一组固定超参数，降低了换任务时的调参成本。V-JEPA 2 先在互联网视频上做无动作标签的自监督预训练，再冻结视频编码器，用 DROID 数据集约 62 小时的机器人视频及同步的末端状态训练动作条件预测器 V-JEPA 2-AC。训练无需人工标注任务。研究者计算相邻帧之间末端位置、姿态和夹爪状态的变化，得到每一步的动作。预测器据此学习不同动作会怎样改变画面表征。<a href="https://arxiv.org/abs/2301.04104" target="_blank" rel="noopener noreferrer" title="Hafner 等 · DreamerV3">[14]</a> <a href="https://arxiv.org/abs/2506.09985" target="_blank" rel="noopener noreferrer" title="Assran 等 · V-JEPA 2">[15]</a></p>
+  <p><span class="ev ev-eng">📐 工程常识</span>知道杯子移动的速度和时间间隔，就能估计它下一刻在哪里。可是如果夹爪碰到了杯子，杯子会停下、滑动，还是翻倒？这时还得考虑动作本身的影响。能预测这些后果的模型通常叫<strong>世界模型</strong>。</p>
+  <p>以 PlaNet 为例，编码器先把相机观察到的情况压缩成一组数字，称为潜在状态。动力学模型从这个状态出发，分别预测几种动作的结果。规划器选择预计回报较高的方案，等新画面传回来再修正判断。<a href="https://arxiv.org/abs/1811.04551" target="_blank" rel="noopener noreferrer" title="Hafner 等 · PlaNet">[06]</a></p>
+  <p>DreamerV3 可以在模型预测出的情景里练习选择动作。它在许多不同任务中沿用同一组训练参数设置，减少了每换一次任务就重新调参的工作。<a href="https://arxiv.org/abs/2301.04104" target="_blank" rel="noopener noreferrer" title="Hafner 等 · DreamerV3">[14]</a></p>
+  <p>V-JEPA 2 先从互联网视频中学习画面里的变化，这时并不需要知道机器人做了什么。接着，研究者固定视频编码器的参数，用 DROID 数据集中约 62 小时的机器人视频和同步的末端状态训练预测器 V-JEPA 2-AC。</p>
+  <p>没有人逐段标注任务，动作信息又从哪里来？研究者取相邻两帧，计算机械臂末端的位置、姿态和夹爪状态分别变了多少。预测器结合这些变化，学习一个动作会怎样改变下一帧的数字表示。<a href="https://arxiv.org/abs/2506.09985" target="_blank" rel="noopener noreferrer" title="Assran 等 · V-JEPA 2">[15]</a></p>
   <div class="fig">
     <div class="fig-title">▸ V-JEPA 2 与 V-JEPA 2-AC 的训练和推理</div>
     <div class="flow-scroll">
@@ -2805,8 +2852,9 @@ GPT-6.1 Base
 
 <!-- 33 TRAJECTORY DATA INFRA -->
 <section id="trajectory-data" data-robotics>
-  <h2>33 · 多模态交互轨迹与下一代 Data Infra</h2>
-  <p>回放一条抓空记录时，最后一帧通常解释不了失败。需要知道策略看到哪一帧、指令何时生效，以及那一刻物体在哪里。只保存视频和最终分数，会丢掉这三者之间的关系。</p>
+  <h2>33 · 怎样保存画面、动作和结果（Data Infra）</h2>
+  <p>回放一次抓空的录像，最后一帧只能告诉你积木没被拿起来。想查清原因，还得找到模型当时看见的画面、发出指令的时刻，以及夹爪真正开始动的时刻。</p>
+  <p>把这些事件按时间连到一起，就是一条交互轨迹。保存它的目的之一，是让后来查看记录的人能还原当时有哪些信息可用，哪些结果要等动作完成后才知道。</p>
   <div class="fig">
     <div class="fig-title">▸ 一次抓空如何写入轨迹 · sim-007 / a1</div>
     <div class="flow-scroll">
@@ -2862,16 +2910,20 @@ GPT-6.1 Base
     <p style="font-size:13px;color:var(--muted);margin:12px 0 0">上方按统一时钟等比例绘制。采集至执行为 200 ms，采集至反馈为 260 ms。两段时间回答不同的问题。</p>
   </div>
   <h3>33.1 先统一时钟，再关联文件</h3>
-  <p><span class="ev ev-eng">📐 工程常识</span>本例把一次任务记为一个 episode，事件使用同一单调时钟。真机跨设备采集还应保留时钟来源、校准偏差和同步误差。若只按接收顺序拼接，多路视频的网络抖动就可能把执行后的画面排到动作之前。</p>
+  <p><span class="ev ev-eng">📐 工程常识</span>从开始尝试到任务结束，这一整段记录叫一个回合（episode）。图中所有事件都用同一个只往前走的计时器，也就是单调时钟。</p>
+  <p>真机的相机和控制器可能各用各的时钟。视频又会因为网络波动而迟到。按接收顺序排列，可能把动作后的画面误放到动作前。因此还要保存时钟来源、校准偏差和同步误差。</p>
 <table><thead><tr><th>数据对象</th><th>建议保存的关联键</th><th>回放时的用途</th></tr></thead><tbody>
 <tr><td>多机位视频</td><td>episode_id、camera_id、frame_id、capture_ms</td><td>按机位还原决策时真实可见的画面</td></tr>
 <tr><td>动作与状态</td><td>action_id、源帧 ID、issue_ms、apply_ms</td><td>分开统计推理前等待与指令排队</td></tr>
 <tr><td>事件及结果</td><td>feedback_ms、result、intervention</td><td>区分自主纠错、人工协助和最终任务结果</td></tr>
 <tr><td>版本清单</td><td>场景、标定、策略版本、任务与分组</td><td>复现实验，并将同源轨迹放在同一数据划分</td></tr></tbody></table>
-  <p>与 <a href="#data-pipe">第 28.2 节</a>反推的桌面训练样本 Schema 对照，差异集中在时间字段。桌面样本用 <code>fence_id</code> 关联帧与动作，只记一个相对时间 <code>t</code> 和执行耗时 <code>elapsed_ms</code>，因为点击几乎即时生效，画面变化也能用 AX 差分确认。机器人动作要经过控制器排队和机械运动，发出与生效之间可能相差数十毫秒，所以 <code>issue_ms</code> 与 <code>apply_ms</code> 必须分开记录。两者共有的设计是：结果回执与动作一一对应，人工接管单独标记（桌面侧为 <code>interrupts</code>，此处为 <code>intervention</code>）。</p>
+  <p><a href="#data-pipe">第 28.2 节</a> 的桌面样本示例用 <code>fence_id</code> 关联画面与操作，记录相对时间 <code>t</code> 和执行耗时 <code>elapsed_ms</code>。一次桌面点击通常很快就有反馈，辅助功能树的变化也能帮助确认结果。</p>
+  <p>机器人要等控制器排队，还要等机械部件运动。指令发出和真正生效之间可能相差数十毫秒，所以要分别记下 <code>issue_ms</code> 和 <code>apply_ms</code>。</p>
+  <p>两种记录都要把结果与动作逐一对应，并标明人在哪一步接管。桌面样本用 <code>interrupts</code>，机器人样本用 <code>intervention</code>。</p>
   <h3>33.2 从回放到训练</h3>
   <p><span class="ev ev-eng">📐 工程常识</span>在图中样例里，第一帧到达后 90 ms 发出动作，另过 50 ms 才生效。若只看两者之和，会漏掉视频传输的 60 ms。比较不同策略时，应以同一时间起点计算延迟，并把人为暂停单独记账。</p>
-  <p>LeRobotDataset v3 把多条轨迹放入分片的 Parquet 和 MP4 文件，通过元数据定位各段。训练时，先按 episode 取时间窗，再按时间戳关联视觉与动作。要防止把决策之后才抵达的帧喂给模型，也要防止同一回放的相邻片段同时落入训练集和测试集。<a href="https://huggingface.co/docs/lerobot/lerobot-dataset-v3" target="_blank" rel="noopener noreferrer" title="Hugging Face · LeRobotDataset v3">[07]</a></p>
+  <p>LeRobotDataset v3 把多条轨迹分批保存在 Parquet 和 MP4 文件中，用元数据记下每段的位置。训练时先选一个回合（episode），取其中一段时间，再根据时间戳找到对应的画面和动作。<a href="https://huggingface.co/docs/lerobot/lerobot-dataset-v3" target="_blank" rel="noopener noreferrer" title="Hugging Face · LeRobotDataset v3">[07]</a></p>
+  <p>切分数据时有两件事容易让评测结果虚高。一是让模型在做决定时看到了后来才收到的画面。二是把同一次回放中几乎一样的相邻片段，分别放进训练集和测试集。</p>
   <p>附录中的 <a data-vla-link href="#robotics-files">trajectory.json</a> 是合成样本。第二次动作抬起了积木，但尚无入盒回执，整条轨迹仍记作未完成。<span class="ev ev-public">📖 官方公开</span>OpenAI 表示，使用 Skydive 期间不会保存屏幕图像、视频与麦克风音频；只有安全检查标记风险时，才可能保留指令转写、屏幕内容的文字摘要和 Skydive 的动作记录。本例不代表其内部训练数据。<a href="https://openai.com/index/meet-skydive/" target="_blank" rel="noopener noreferrer" title="OpenAI · Meet Skydive">[01]</a></p>
   <p><a data-vla-link href="#robotics-files">附录 F · 来源与数据文件</a></p>
 </section>
@@ -2879,7 +2931,8 @@ GPT-6.1 Base
 <!-- 34 ROBOT TRIALS -->
 <section id="robot-trials" data-robotics>
   <h2>34 · 机器人实验、失败案例与技术路线争议</h2>
-  <p><span class="ev ev-community">💬 社区自述</span>把饮料罐放进抽屉，和把饮料罐收好并关上抽屉，是两个不同的验收条件。G1 仿真项目的原目标是把罐子放入已打开的抽屉。开源目录记录了 37 秒入柜，随后又尝试了 118 秒，没能关上抽屉。把追加操作算进原任务，会改变对这次演示的评价。<a href="https://github.com/ShengqianChen/Skydive-Humanoid" target="_blank" rel="noopener noreferrer" title="Shengqian Chen · Skydive-Humanoid">[12]</a> <a href="https://github.com/LambdaHumanoid/Awesome-skydive-robotics/blob/48f5f1c97592d1ee1212ccef362a872364d33bbc/README.md" target="_blank" rel="noopener noreferrer" title="Awesome Skydive Robotics · 48f5f1c">[09]</a></p>
+  <p><span class="ev ev-community">💬 社区自述</span>G1 仿真项目开始时，抽屉已经打开。原任务只要求把饮料罐放进去，记录显示这一步用了 37 秒。随后又花了 118 秒尝试关抽屉，最终没有关上。<a href="https://github.com/ShengqianChen/Skydive-Humanoid" target="_blank" rel="noopener noreferrer" title="Shengqian Chen · Skydive-Humanoid">[12]</a> <a href="https://github.com/LambdaHumanoid/Awesome-skydive-robotics/blob/48f5f1c97592d1ee1212ccef362a872364d33bbc/README.md" target="_blank" rel="noopener noreferrer" title="Awesome Skydive Robotics · 48f5f1c">[09]</a></p>
+  <p>如果只问“罐子放进去了吗”，答案是肯定的。如果把关抽屉也列入验收条件，整项任务就没有完成。比较不同演示之前，得先写清楚哪一步算结束。</p>
   <div class="fig">
     <div class="fig-title">▸ 同一段轨迹，改变成功条件会怎样？</div>
     <div class="flow-scroll">
@@ -2924,7 +2977,7 @@ GPT-6.1 Base
   <div class="principle"><div class="k">固定界面</div><div class="v">同一机械臂、机位、物体初始位置与控制步长，分别比较人类遥操作和模型操作。另列原生动作接口组，说明两组可调用的技能差异。</div></div>
   <div class="principle"><div class="k">改变一个条件</div><div class="v">先对照暂停与实时，再分别改变相机朝向、网络延迟和夹爪类型。换成灵巧手会同时改变自由度和接触条件，需另设任务组。<a href="https://x.com/ChaoYuTHU/status/2132852981678719164" target="_blank" rel="noopener noreferrer" title="Chao Yu · 离线与实时">[X4]</a> <a href="https://x.com/ChaoYuTHU/status/2132852973093126173" target="_blank" rel="noopener noreferrer" title="Chao Yu · 二指夹爪与灵巧手">[X5]</a> <a href="https://x.com/moshimoshimo_ev/status/2132877903394463903" target="_blank" rel="noopener noreferrer" title="mo · 旋转摄像头的对照建议">[X7]</a></div></div>
   <div class="principle"><div class="k">保留失败</div><div class="v">预先定义全部完成条件和超时上限。公开试验总数、无人接管成功数、超时数及接管数，分别报告成功任务耗时中位数和观测年龄 P95。失败回放与成功回放使用同一时钟。</div></div>
-  <div class="good"><strong>目前能支持的判断</strong>　通用模型通过现成界面完成了部分跨设备任务。真正有区分度的下一步，是在目标持续运动、视角变化或接触条件改变时，测量它还能多快纠错、多少次独立完成。</div>
+  <div class="good"><strong>这些演示能说明什么？</strong>　通用模型已经能通过现成的控制界面操作部分设备。要知道换个环境还能否成功，可以让目标持续运动、调整相机角度或改变接触条件，再记录它用了多久纠正错误、有多少次不需要人接管。</div>
   <p><a data-vla-link href="#robotics-files">附录 F · 来源与数据文件</a></p>
 </section>
 
@@ -2933,7 +2986,8 @@ GPT-6.1 Base
   <h2>35 · 为什么 Skydive 优先支持 macOS</h2>
   <p><span class="ev ev-public">📖 官方公开</span>2026 年 12 月 14 日，OpenAI 宣布在 macOS 桌面端逐步开放 Skydive，同时表示正在开发 Windows 版。公告没有解释先后顺序，也没有给出 Windows 上线日期。<a href="https://openai.com/index/meet-skydive/" title="OpenAI · Meet Skydive" target="_blank" rel="noopener noreferrer">[P01]</a></p>
   <h3>35.1 同一句“导出报表”，两套执行路径</h3>
-  <p>把一张截图交给模型，问它“导出按钮在哪里”，可以只考察视觉定位。让 Computer Use Agent（CUA）把报表保存到指定目录，还得知道哪个窗口属于当前任务、按钮能否操作，以及文件有没有真正写入。操作系统的差异在这几步里才显现出来。</p>
+  <p>同一张报表截图，分别交给两个模型找“导出”按钮，可以比较谁找得准。换成“把报表存到指定目录”，一个能操作电脑的助手（Computer Use Agent，简称 CUA）还要找到正确的窗口、处理权限提示，最后检查文件是否写入成功。</p>
+  <p>即使两个模型指向完全相同的位置，电脑上的操作结果也可能不同。下图把相同的任务分别放到 Mac 和 Windows 上，看看从哪一步开始需要调用不同的系统功能。</p>
   <div class="fig">
     <div class="fig-title">▸ 从任务意图到系统调用</div>
     <div class="flow-scroll">
@@ -3022,7 +3076,8 @@ GPT-6.1 Base
     </div>
     <p style="font-size:13px;color:var(--muted);margin:12px 0 0">箭头表示资源交接。跨设备时可能经过共享资源、复制或等待同步，具体路径由设备、驱动和缓冲区格式决定。 <a href="https://www.apple.com/newsroom/2020/11/apple-unleashes-m1/" title="Apple · M1" target="_blank" rel="noopener noreferrer">[P19]</a> <a href="https://learn.microsoft.com/en-us/windows/win32/api/d3d12/ne-d3d12-d3d12_heap_type" title="Microsoft · D3D12 Heap Types" target="_blank" rel="noopener noreferrer">[P20]</a> <a href="https://learn.microsoft.com/en-us/windows-hardware/drivers/display/using-cross-adapter-resources-in-a-hybrid-system" title="Microsoft · Cross-Adapter Resources" target="_blank" rel="noopener noreferrer">[P21]</a></p>
   </div>
-  <p><span class="ev ev-eng">📐 工程常识</span>“零拷贝”需要指明省去的是哪次复制。如果编码器需要 NV12，而采集得到 BGRA，流程中仍需颜色转换，可能写入另一块缓冲区。要判断这一步是否拖慢操作，可以固定分辨率和帧率，分别测量纹理传递、格式转换、编码排队和编码完成时间。现有材料无法确认 Skydive 全程零拷贝。</p>
+  <p><span class="ev ev-eng">📐 工程常识</span>看到“零拷贝”时，先问省去了哪一次复制。例如，采集得到的是 BGRA 格式的像素，编码器却需要 NV12。即使两者共享物理内存，转换颜色格式时仍可能要把结果写入另一块缓冲区。</p>
+  <p>要判断这一步是否影响速度，可以固定分辨率和帧率，分别测量图像在 GPU 上的传递、格式转换、排队和编码耗时。现有材料还不能确认 Skydive 从采集到编码全程都没有复制。</p>
   <h3>35.4 Windows 硬件组合与兼容性测试矩阵</h3>
   <p>假设测试团队要验证一次“导出月报”。窗口从笔记本移到外接屏后，采集设备、缩放系数和控件位置都可能变化。将硬件路径、显示布局和驱动版本分开记录，可以区分跨卡传输延迟与坐标换算错误。</p>
   <div class="fig">
@@ -3092,8 +3147,10 @@ GPT-6.1 Base
 <!-- 36 SCREEN CAPTURE -->
 <section id="capture-os" data-os>
   <h2>36 · 屏幕采集、图形系统与硬件编码</h2>
+  <p>选中报表窗口后，你又在它上方打开了聊天窗口。如果采集的是整个显示器，画面里可能出现聊天内容。若直接采集报表窗口，得到的画面就可能不同。先弄清采集对象，才知道模型到底看到了什么。</p>
   <h3>36.1 窗口变了，编码器拿到的是哪一帧</h3>
-  <p><span class="ev ev-public">📖 官方公开</span>ScreenCaptureKit 可按显示器、应用或窗口选择采集内容。Windows.Graphics.Capture 能从窗口或显示器获取帧。DXGI Desktop Duplication 则按显示输出提供桌面图像及移动区域、更新区域等信息。选定一个窗口和截取整块屏幕后再裁剪，能看到的内容不同。<a href="https://developer.apple.com/documentation/screencapturekit" title="Apple · ScreenCaptureKit" target="_blank" rel="noopener noreferrer">[P02]</a> <a href="https://learn.microsoft.com/en-us/windows/uwp/audio-video-camera/screen-capture" title="Microsoft · Windows.Graphics.Capture" target="_blank" rel="noopener noreferrer">[P05]</a> <a href="https://learn.microsoft.com/en-us/windows/win32/direct3ddxgi/desktop-dup-api" title="Microsoft · Desktop Duplication" target="_blank" rel="noopener noreferrer">[P06]</a></p>
+  <p><span class="ev ev-public">📖 官方公开</span>在 Mac 上，ScreenCaptureKit 可以按显示器、应用或窗口选择内容。Windows.Graphics.Capture 可以从指定窗口或显示器获取画面。<a href="https://developer.apple.com/documentation/screencapturekit" title="Apple · ScreenCaptureKit" target="_blank" rel="noopener noreferrer">[P02]</a> <a href="https://learn.microsoft.com/en-us/windows/uwp/audio-video-camera/screen-capture" title="Microsoft · Windows.Graphics.Capture" target="_blank" rel="noopener noreferrer">[P05]</a></p>
+  <p>Windows 还提供 DXGI Desktop Duplication。它按显示输出提供桌面图像，并标出哪些区域移动了、哪些区域有更新。需要处理整个桌面时，程序可以用这些信息减少重复工作。<a href="https://learn.microsoft.com/en-us/windows/win32/direct3ddxgi/desktop-dup-api" title="Microsoft · Desktop Duplication" target="_blank" rel="noopener noreferrer">[P06]</a></p>
   <div class="fig">
     <div class="fig-title">▸ 两条采集路径与一帧的等待时间</div>
     <div class="flow-scroll">
@@ -3138,7 +3195,8 @@ GPT-6.1 Base
   </div>
   <h3>36.2 为什么要单独记录排队时间</h3>
   <p><span class="ev ev-eng">📐 工程常识</span>按 30 帧/秒采集，相邻帧相隔约 33.3 ms。若队列里积压了三个帧间隔，画面在进入推理前就已落后约 100 ms。把编码从 6 ms 降到 3 ms，只能省下 3 ms。</p>
-  <p>诊断时给同一帧记录采集、出队、编码完成和动作生效四个时刻。在同一单调时钟下，用动作生效时刻减去采集时刻，得到<a href="#world-dynamics">第 32 章的观测年龄</a>。窗口缩放或采集源变化后，要一并更新图像尺寸和坐标变换。</p>
+  <p>排查时，给同一帧画面记下四个时刻。什么时候采集？什么时候离开队列？什么时候编码完？根据这帧画面发出的动作又在什么时候生效？</p>
+  <p>如果四个时刻来自同一个单调时钟，用最后一个减去第一个，就得到了 <a href="#world-dynamics">第 32 章的观测年龄</a>。窗口大小或采集来源变化后，还要更新图像尺寸与坐标的换算关系。</p>
   <p><span class="ev ev-hard">🔒 实锤</span><a href="#ax">第 05 章</a>的日志记录了一次输出目标缺失时的丢帧。<a href="#privacy">第 20 章</a>列出了 VideoToolbox。</p>
   <p><span class="ev ev-eng">📐 工程常识</span>要验证客户端是否主动淘汰旧帧，可对照<a href="#timing">第 03 章</a>的采集、渲染估计和封装时刻，另外记录队列深度与丢弃原因。仅有异常日志，无法把延迟改善归因于主动丢帧。<a href="#trajectory-data">第 33 章</a>也把采集和执行时刻分开记录。</p>
 
@@ -3149,7 +3207,8 @@ GPT-6.1 Base
 <section id="ui-grounding" data-os>
   <h2>37 · Accessibility、UI Automation 与 GUI Grounding</h2>
   <h3>37.1 把“导出”定位到正确的窗口</h3>
-  <p>主窗口和预览浮窗都可能有一个“导出”按钮。视觉定位（GUI Grounding）给出画面中的候选区域，辅助功能树则有机会提供所属窗口、控件角色、名称和可执行动作。先确定用户指的是哪份报表，才能消除同名按钮的歧义。</p>
+  <p>主窗口和预览浮窗里各有一个“导出”按钮。只按名称查找会得到两个结果。你说“把预览的月报导出来”，其中“预览”才是区分这两个按钮的线索。</p>
+  <p>把一句话指向画面上的具体位置，叫视觉定位（GUI Grounding）。辅助功能树还能提供按钮所属的窗口、控件类型、名称和可执行操作。把这些信息与画面对照，才容易选对目标。</p>
   <div class="fig">
     <div class="fig-title">▸ 同一个按钮的两种控件描述</div>
     <div class="flow-scroll">
@@ -3185,7 +3244,8 @@ GPT-6.1 Base
     <p style="font-size:13px;color:var(--muted);margin:12px 0 0">属性和动作仅为示例。自绘按钮可能没有可用节点，标准按钮也需要先查询是否支持对应动作。 <a href="https://developer.apple.com/documentation/applicationservices/axuielement_h" title="Apple · AXUIElement" target="_blank" rel="noopener noreferrer">[P03]</a> <a href="https://learn.microsoft.com/en-us/dotnet/framework/ui-automation/ui-automation-overview" title="Microsoft · UI Automation" target="_blank" rel="noopener noreferrer">[P07]</a></p>
   </div>
   <h3>37.2 控件树缺了一层怎么办</h3>
-  <p><span class="ev ev-eng">📐 工程常识</span>先在目标窗口内查找可见且启用的候选，核对父节点与位置。若应用只暴露一张画布，可以把候选区域缩小到预览窗口，再做视觉定位。执行前复查遮挡和窗口边界。若两处候选仍然等价，就让用户选择。</p>
+  <p><span class="ev ev-eng">📐 工程常识</span>先限定到预览窗口，再查哪些按钮可见、可用，检查它们属于哪组控件。如果应用只提供整张画布，没有列出其中的按钮，就在这块区域里根据图像找“导出”。</p>
+  <p>点击前还要检查窗口是否移动、按钮有没有被挡住。如果仍有两个目标同样符合描述，应该请用户选择。</p>
   <p>评测时分开记录“目标控件是否出现在树中”“被选中的控件是否正确”和“操作后是否出现预期结果”。三个指标分别指向接口覆盖、定位能力和执行可靠性。</p>
   <p>在<a href="#dsl">第 04 章</a>的指令示例中，<code>element_index</code> 用来引用控件，坐标可用于定位缺少可用节点的目标。<a href="#ax">第 05 章</a>列出了自绘界面、远程桌面等场景。</p>
   <p><span class="ev ev-infer">🧠 推断</span>一种实现是把角色、标识符和树路径组合成键，再映射到编号。列表重排会改变路径，仅凭编号字段无法确定是否使用了哈希、跨帧匹配或会话内分配。差分传输的预算分析见<a href="#tokenize">第 23.4 节</a>。</p>
@@ -3196,8 +3256,10 @@ GPT-6.1 Base
 <!-- 38 INPUT & PERMISSIONS -->
 <section id="input-safety" data-os>
   <h2>38 · 输入注入、焦点管理与权限隔离</h2>
+  <p>假设“导出”按钮就在眼前，鼠标位置也对，点击却没有效果。先看窗口还在不在前台，再看操作系统是否允许当前程序控制这个窗口。多点几次并不能解决这两类问题。</p>
   <h3>38.1 按钮看得见，为什么点不动</h3>
-  <p><span class="ev ev-public">📖 官方公开</span>macOS 分别管理屏幕录制与辅助功能访问。获准读取画面，并不自动获得控制其他应用的权限。Windows 端即使能看到目标窗口，普通进程通过 SendInput 合成输入时仍受用户界面特权隔离（UIPI）限制。<a href="https://support.apple.com/guide/mac-help/control-access-to-screen-and-system-audio-recording-mchld6aa7d23/mac" title="Apple · 屏幕与音频录制" target="_blank" rel="noopener noreferrer">[P18]</a> <a href="https://support.apple.com/guide/mac-help/allow-accessibility-apps-to-access-your-mac-mh43185/mac" title="Apple · 辅助功能授权" target="_blank" rel="noopener noreferrer">[P15]</a> <a href="https://learn.microsoft.com/en-us/windows/win32/api/winuser/nf-winuser-sendinput" title="Microsoft · SendInput" target="_blank" rel="noopener noreferrer">[P08]</a></p>
+  <p><span class="ev ev-public">📖 官方公开</span>macOS 把录屏和辅助功能分开授权。你可以允许助手看见屏幕，同时不允许它替你按按钮。<a href="https://support.apple.com/guide/mac-help/control-access-to-screen-and-system-audio-recording-mchld6aa7d23/mac" title="Apple · 屏幕与音频录制" target="_blank" rel="noopener noreferrer">[P18]</a> <a href="https://support.apple.com/guide/mac-help/allow-accessibility-apps-to-access-your-mac-mh43185/mac" title="Apple · 辅助功能授权" target="_blank" rel="noopener noreferrer">[P15]</a></p>
+  <p>Windows 也有类似的限制。普通程序用 SendInput 模拟键盘或鼠标操作时，系统会检查目标程序的权限级别。这项限制叫用户界面特权隔离（UIPI）。<a href="https://learn.microsoft.com/en-us/windows/win32/api/winuser/nf-winuser-sendinput" title="Microsoft · SendInput" target="_blank" rel="noopener noreferrer">[P08]</a></p>
   <div class="fig">
     <div class="fig-title">▸ 执行前的三种处理结果</div>
     <div class="flow-scroll">
@@ -3238,7 +3300,8 @@ GPT-6.1 Base
   <h3>38.2 没有回执时，避免重复提交</h3>
   <p><span class="ev ev-public">📖 官方公开</span>UIPI 限制普通进程向更高完整性级别的目标注入输入。SendInput 返回值与 GetLastError 不能直接说明失败是否由 UIPI 引起。UAC 默认还可把提权提示切换到安全桌面，这与普通窗口失焦是两种不同情况。<a href="https://learn.microsoft.com/en-us/windows/win32/api/winuser/nf-winuser-sendinput" title="Microsoft · SendInput" target="_blank" rel="noopener noreferrer">[P08]</a> <a href="https://learn.microsoft.com/en-us/windows/security/application-security/application-control/user-account-control/how-it-works" title="Microsoft · UAC" target="_blank" rel="noopener noreferrer">[P14]</a></p>
   <p><span class="ev ev-eng">📐 工程常识</span>导出后如果迟迟没看到新文件，先检查是否出现了覆盖确认框、保存窗口是否还在、目标文件是否已改变。结果尚不明确时保留“待核实”状态。尤其是发送邮件或提交订单，盲目重试会造成重复操作。</p>
-  <p><span class="ev ev-hard">🔒 实锤</span>Skydive 客户端里有对应处理。<a href="#timing">第 03 章</a>记录了一段硬编码提示：决策画面过旧时，模型会收到 “Earlier commands may already have taken effect … Do not repeat those actions blindly”；<a href="#app-dsl">第 10 章</a>的 Spotify 手册要求先 get-state 确认动作是否生效，再决定是否重做。用户接管时，客户端向云端回报 “Commands interrupted for launcher steering”（<a href="#duplex-proto">第 26 章</a>）。权限上，<a href="#arch">第 01 章</a>只把录屏与辅助功能授予服务进程；<a href="#focus">第 07 章</a>的 Carbon 全局热键在未授予任何权限时也能叫停会话。</p>
+  <p><span class="ev ev-hard">🔒 实锤</span>如果画面已经过时，<a href="#timing">第 03 章</a> 记录的提示会提醒模型，先前的命令可能已经生效。“Earlier commands may already have taken effect … Do not repeat those actions blindly”。<a href="#app-dsl">第 10 章</a> 的 Spotify 手册给出了具体做法，先用 get-state 查播放状态，再决定是否重试。</p>
+  <p>用户接管时，还能看到表示指令已中断的文字“Commands interrupted for launcher steering”（<a href="#duplex-proto">第 26 章</a>）。<a href="#arch">第 01 章</a> 讨论了服务进程如何获得录屏和辅助功能权限。<a href="#focus">第 07 章</a> 则介绍了独立于这些权限的 Carbon 全局停止热键。</p>
   <p><span class="ev ev-infer">🧠 推断</span>UAC 安全桌面与 Mac 端的锁屏性质相近：Agent 既看不到也不应操作。<a href="#guardian">第 08 章</a>用独立的 CUALockScreenGuardian 进程在锁屏时停止动作。Windows 版若采用类似设计，检测到安全桌面切换时应同样整体暂停，而不是当作普通失焦去重试。</p>
   <p><a href="#os-files">附录 H · 接口、选型与兼容性测试</a></p>
 </section>
@@ -3247,7 +3310,9 @@ GPT-6.1 Base
 <section id="dpi-map" data-os>
   <h2>39 · 多显示器、DPI 与坐标映射</h2>
   <h3>39.1 同一个点，三种坐标</h3>
-  <p>假设左屏宽 1,920 个物理像素，缩放 100%。右屏紧邻左屏且顶边对齐，宽 2,560 个物理像素。控件位置以右屏左上角为原点，用设备无关像素（DIP）表示。下图只计算水平方向，纵坐标保持不变。</p>
+  <p>把预览窗口从笔记本拖到右边的显示器，按钮离右屏左边缘的距离没变，实际要移动多少个像素却可能变了。原因是系统可以把同一个界面放大显示。</p>
+  <p>假设左屏宽 1,920 个物理像素，缩放 100%。右屏宽 2,560 个物理像素，紧挨左屏，两块屏幕的顶边对齐。我们从右屏的左上角开始量按钮的位置，用设备无关像素（DIP）表示这个距离。</p>
+  <p>先不动“局部位置”，只改变“右屏缩放”。观察下图两个标记的水平距离。为方便比较，例子中只计算横坐标。</p>
   <div class="fig">
     <div class="fig-title">▸ 拖动滑块，比较正确位置与误点位置</div>
     <div class="flow-scroll">
@@ -3277,7 +3342,8 @@ GPT-6.1 Base
   <h3>39.2 先确认坐标的单位</h3>
   <p><span class="ev ev-eng">📐 工程常识</span>本例的桌面横坐标等于右屏物理原点加上局部 DIP 乘缩放系数。默认设置下，1,920 + 800 × 1.5 = 3,120 px。直接相加会落到 2,720 px，偏左 400 px。</p>
   <p>Windows 某些接口的返回值受调用线程 DPI 感知上下文影响。如果拿到的已经是物理坐标，再乘一次就会产生相反方向的误差。若输入来自缩小过的窗口截图，应先去掉图像留白，按采集比例还原，再加上窗口物理原点。跨屏移动后要重新采集。<a href="https://learn.microsoft.com/en-us/windows/win32/hidpi/high-dpi-desktop-application-development-on-windows" title="Microsoft · High DPI" target="_blank" rel="noopener noreferrer">[P09]</a></p>
-  <p><span class="ev ev-hard">🔒 实锤</span>Skydive 把换算留在本地：<a href="#takeaway">第 15 章</a>归纳的原则是坐标一律用模型看到的画面像素（picture pixels），时间一律用 NTP 毫秒，不让模型做单位换算；<a href="#display">第 06 章</a>的多屏方案把主屏原分辨率与副屏缩略图合成一路视频。<span class="ev ev-eng">📐 工程常识</span>副屏以缩略图合成，意味着同一画面里两块屏幕的缩放比不同，本地必须按区域分别还原到桌面坐标。本节的漏乘缩放，就是这一步出错的结果。</p>
+  <p><span class="ev ev-hard">🔒 实锤</span>按 <a href="#takeaway">第 15 章</a> 归纳的做法，模型用自己看到的画面像素（picture pixels）表达位置，时间统一用 NTP 毫秒，客户端负责换算。<a href="#display">第 06 章</a> 描述的多屏画面里，主屏保留原分辨率，副屏则缩成小图。</p>
+  <p><span class="ev ev-eng">📐 工程常识</span>如果把两块屏幕当成同一比例来处理，主屏点得准，副屏却可能点偏。客户端要先找出目标属于哪一块区域，再按那一块的比例还原坐标。</p>
   <p><a href="#os-files">附录 H · 接口、选型与兼容性测试</a></p>
 </section>
 
@@ -3285,7 +3351,8 @@ GPT-6.1 Base
 <section id="cua-runtime" data-os>
   <h2>40 · 跨平台 CUA Runtime 架构设计</h2>
   <h3>40.1 同一条意图，怎样交给不同系统</h3>
-  <p><span class="ev ev-infer">🧠 推断</span>下面是一个可供实现的执行层设计。模型表达“在月报预览中触发导出”，本地运行时根据窗口、权限和控件能力选择执行方式。协议中保留目标和预期结果，便于不同平台用同一标准验收。</p>
+  <p><span class="ev ev-infer">🧠 推断</span>“在月报预览里点击导出”这句话，换一台电脑仍然说得通。真正会变的是怎样找窗口、怎样点击，以及操作系统是否允许这次输入。</p>
+  <p>一种设计是让模型写明操作对象和预期结果，再交给电脑上的执行程序（Runtime）选择系统接口。这样在不同平台上都可以用同一个标准检查结果，例如目标目录里是否出现了本次生成的文件。</p>
   <div class="fig">
     <div class="fig-title">▸ 把平台差异留在执行层</div>
     <div class="flow-scroll">
@@ -3326,7 +3393,8 @@ GPT-6.1 Base
     </div>
     <p style="font-size:13px;color:var(--muted);margin:12px 0 0">每次只选当前系统的一条路径。Linux 示例假设桌面支持相应 Portal 与辅助功能接口，实际能力以会话授权为准。 <a href="https://developer.apple.com/documentation/applicationservices/axuielement_h" title="Apple · AXUIElement" target="_blank" rel="noopener noreferrer">[P03]</a> <a href="https://learn.microsoft.com/en-us/dotnet/framework/ui-automation/ui-automation-overview" title="Microsoft · UI Automation" target="_blank" rel="noopener noreferrer">[P07]</a> <a href="https://flatpak.github.io/xdg-desktop-portal/docs/doc-org.freedesktop.portal.ScreenCast.html" title="XDG · ScreenCast" target="_blank" rel="noopener noreferrer">[P10]</a> <a href="https://flatpak.github.io/xdg-desktop-portal/docs/doc-org.freedesktop.portal.RemoteDesktop.html" title="XDG · RemoteDesktop" target="_blank" rel="noopener noreferrer">[P11]</a> <a href="https://gnome.pages.gitlab.gnome.org/at-spi2-core/libatspi/" title="GNOME · AT-SPI" target="_blank" rel="noopener noreferrer">[P12]</a> <a href="https://developer.apple.com/documentation/coregraphics/cgevent" title="Apple · CGEvent" target="_blank" rel="noopener noreferrer">[P16]</a></p>
   </div>
-  <p><span class="ev ev-hard">🔒 实锤</span>四种返回状态在 Skydive 协议里大多有对应物。<a href="#dsl">第 04 章</a>的外层事件中，<code>computer.command.results</code> 回传执行结果与 AX 差分，<code>computer.input.nack</code> 表示输入被 Guardian 拒绝或因帧过期作废，<code>computer.safety.*</code> 与 <code>computer.confirm</code> 承担人工确认。“待核实”在客户端证据中没有独立事件名，<a href="#duplex-proto">第 26 章</a>整理的回执状态枚举也仍属推断。</p>
+  <p><span class="ev ev-hard">🔒 实锤</span>对照 <a href="#dsl">第 04 章</a> 中的事件，<code>computer.command.results</code> 可以带回执行结果和发生变化的控件信息。<code>computer.input.nack</code> 表示输入被拒绝，可能与 Guardian 检查或画面过期有关。<code>computer.safety.*</code> 和 <code>computer.confirm</code> 涉及人工确认。</p>
+  <p>图里的“待核实”表示现有信息还不够判断操作是否成功。客户端材料中没有找到对应的独立事件名。<a href="#duplex-proto">第 26 章</a> 列出的回执状态名称也仍属推测。</p>
   <h3>40.2 一次导出如何避免重复执行</h3>
 <table><thead><tr><th>时刻</th><th>本地记录（示例）</th><th>处理</th></tr></thead><tbody>
 <tr><td>观察</td><td>frame 218 · window 4</td><td>定位预览窗口的导出按钮</td></tr>
@@ -3344,7 +3412,8 @@ GPT-6.1 Base
 <section id="enterprise-cua" data-os>
   <h2>41 · Windows 企业软件、RPA 与 Agent</h2>
   <h3>41.1 月报里的数字从哪里读</h3>
-  <p>财务人员要核对月报总额，再导出审批文件。读取数字、操作导出对话框、检查最后一页版式，分别需要不同信息。即使三步都能通过鼠标完成，也可以按任务选择更可靠的接口。</p>
+  <p>月报上写着“本月合计”。要核对这个数，最好能读到单元格里实际保存的值。要检查页脚是否被截断，就得看导出的页面。两件事在同一份报表上完成，需要的证据却不一样。</p>
+  <p>下面把工作拆成读取金额、选择导出和检查版式三步，看看在哪一步该直接向应用取数，在哪一步要操作控件，什么时候又得看画面。</p>
   <div class="fig">
     <div class="fig-title">▸ 同一份报表，三种接口分工</div>
     <div class="flow-scroll">
@@ -3392,8 +3461,11 @@ GPT-6.1 Base
   </div>
   <h3>41.2 什么时候保留 RPA</h3>
   <p><span class="ev ev-public">📖 官方公开</span>Excel 的 Range.Value2 读写单元格值，不使用 Currency 和 Date 类型。读到数字后，仍需结合字段定义识别金额或日期。仅凭屏幕显示的四舍五入结果，也无法还原原始精度。<a href="https://learn.microsoft.com/en-us/office/vba/api/excel.range.value2" title="Microsoft · Excel Range.Value2" target="_blank" rel="noopener noreferrer">[P13]</a></p>
-  <p><span class="ev ev-eng">📐 工程常识</span>对于模板固定的对账任务，可以保留已验证的机器人流程自动化（RPA）脚本，由 Agent 处理表头变动、异常分类和人工交接。接口被禁用时，应先核对组织策略。若策略禁止导出，流程到此停止。</p>
-  <p><span class="ev ev-hard">🔒 实锤</span>Skydive 在 Mac 上用两种方式缩小“只靠鼠标”的范围。一是 <a href="#app-dsl">第 10 章</a>的应用特化手册：7 份 Markdown 直接拼入系统提示，例如 Slack 里 <code>set_value</code> 只填内容不发送、<code>type_text</code> 带换行才发送，Numbers 里单击与三击语义不同。二是 <a href="#overview">第 00 章</a>提到的 app-server 同时挂载三个 MCP 服务，其中 node_repl 可执行脚本，提供了界面之外的执行通道。企业场景中的“已获准的应用接口”是同一思路的延伸。提交类动作的人工确认对应 <a href="#guardian">第 08 章</a>的 L3 HITL；OpenAI 也说明，发送消息、永久删除文件等操作前，Skydive 会请求确认并暂停几秒。</p>
+  <p><span class="ev ev-eng">📐 工程常识</span>如果每个月的表格模板都一样，已经验证过的机器人流程自动化（RPA）脚本可以继续负责逐行对账。遇到表头改名、金额异常或需要审批的情况，再由助手整理问题，交给相应人员。</p>
+  <p>如果应用接口被禁用，先查组织的使用规则。组织明确禁止导出时，就应当停下，不能因为还有鼠标可用就换一种方式继续。</p>
+  <p><span class="ev ev-hard">🔒 实锤</span>Mac 客户端也有针对不同应用选择操作方式的例子。<a href="#app-dsl">第 10 章</a> 整理了写入系统提示的 7 份 Markdown 手册。在 Slack 里，<code>set_value</code> 只填写内容，<code>type_text</code> 带换行才发送。Numbers 里的单击和三击也有不同含义。</p>
+  <p>另一个例子见 <a href="#overview">第 00 章</a>。app-server 挂载了三个 MCP 服务，其中 node_repl 可以执行脚本。这说明某些工作可以通过程序完成，不必逐个点击界面。</p>
+  <p>涉及提交的操作还要看授权。<a href="#guardian">第 08 章</a> 介绍了 L3 人工确认（HITL）。OpenAI 也说明，发送消息、永久删除文件等操作前，Skydive 会请求确认并暂停几秒。</p>
   <p>比较三条路径时，固定报表版本、账号权限和目标目录，分别统计正确完成率、重复写入次数、人工接管率与耗时分布。把“按策略拒绝”单列，否则遵守权限的执行器反而会被算作失败。失败分类与预先定义完成条件的做法，和 <a href="#robot-trials">第 34.3 节</a>的真机对照设计相同。</p>
   <p><a href="#os-files">附录 H · 接口、选型与兼容性测试</a></p>
 </section>
@@ -3401,7 +3473,8 @@ GPT-6.1 Base
 <!-- 01 ARCH -->
 <section id="arch">
   <h2>01 · 三进程架构</h2>
-  <p>UI、服务、哨兵、Node 执行器各占一个独立进程。目的：权限最小化、崩溃隔离、锁屏独立兜底。</p>
+  <p>如果操作界面突然卡住，谁还能让鼠标停下来？这正是理解 Skydive 进程划分的起点。</p>
+  <p>界面进程（UI）负责和用户交互，服务进程负责执行操作，独立的监控进程负责在锁屏时叫停任务。下图还画出了执行脚本的 Node 子进程。把这些工作分开，可以限制各自的权限，也能减少一个进程崩溃对其他进程的影响。</p>
 
   <div class="fig">
     <div class="fig-title">▸ 进程拓扑动态图</div>
@@ -3453,12 +3526,12 @@ GPT-6.1 Base
     </svg>
   </div>
 
-  <h3>为什么必须切三个进程</h3>
-  <div class="principle"><div class="k">权限最小化</div><div class="v">TCC 把权限绑死 binary 路径，录屏+Accessibility+自动化<strong>只给</strong>服务进程，UI 被入侵也拿不到键鼠注入</div></div>
-  <div class="principle"><div class="k">崩溃隔离</div><div class="v">WebRTC / Metal / Swift UI 任一挂掉不拖死键鼠；服务 crash 时 UI 还能提示"已断开"</div></div>
-  <div class="principle"><div class="k">锁屏哨兵独立</div><div class="v">第四条命，<code>CUALockScreenGuardian</code> 只做一件事；其余进程哪怕僵死都能叫停</div></div>
+  <h3>为什么要把这些工作分开</h3>
+  <div class="principle"><div class="k">权限最小化</div><div class="v">macOS 通过 TCC 管理程序的访问权限。把录屏、辅助功能（Accessibility）和自动化操作集中交给服务进程，可以避免界面进程直接持有全部控制权限。</div></div>
+  <div class="principle"><div class="k">崩溃隔离</div><div class="v">WebRTC 连接、Metal 绘图或 Swift UI 出错时，可以分别处理。比如服务进程崩溃后，界面仍有机会告诉用户“已断开”。</div></div>
+  <div class="principle"><div class="k">锁屏哨兵独立</div><div class="v"><code>CUALockScreenGuardian</code> 单独监控锁屏状态。即使界面不再响应，停止操作的逻辑也可以独立运行。</div></div>
 
-  <h3>权限矩阵</h3>
+  <h3>哪些进程可以访问哪些资源</h3>
   <table>
     <tr><th>进程</th><th>AppleEvents</th><th>麦克风</th><th>通讯录</th><th>日历</th><th>Keychain 跨组</th><th>App 沙盒</th></tr>
     <tr><td>Skydive</td><td>✓</td><td>✓</td><td>–</td><td>–</td><td>–</td><td>–</td></tr>
@@ -3466,10 +3539,10 @@ GPT-6.1 Base
     <tr><td>SkydiveHelper</td><td>–</td><td>–</td><td>–</td><td>–</td><td>–</td><td>✓</td></tr>
   </table>
 
-  <div class="highlight"><strong>关键判断</strong> → 通讯录+日历权限授予服务进程，是为了让 Guardian / Skysight 在高危决策（如"帮我给某人打钱"）时<strong>交叉验证</strong>联系人是否存在、目标是否在用户日历里出现过。防社工 + 防幻觉的硬约束。</div>
+  <div class="highlight"><strong>权限能说明什么？</strong> 服务进程具备访问通讯录和日历的条件。一种可能的用途是让 Guardian 或 Skysight 核对转账对象是否在联系人或日程中，降低认错人或受骗的风险。仅凭权限清单，无法确认每次转账前都做了这项检查。</div>
 
-  <h3>网络出口收敛（单一 PID）</h3>
-  <p>运行时观察到——整个进程组里<strong>只有主进程 <code>Skydive.app</code> 一个对外发网络请求</strong>：</p>
+  <h3>哪个进程在对外联网</h3>
+  <p>在这次运行记录里，只有主进程 <code>Skydive.app</code> 的进程编号（PID）对应外部网络连接。其他进程通过本机通信交换信息。表中的 FD 指打开的连接所用的文件描述符，IPC 指进程之间的通信。</p>
   <table>
     <tr><th>进程</th><th>外网 FD</th><th>内部 IPC</th></tr>
     <tr><td><code>Skydive.app</code></td><td style="color:#059669"><strong>✓ 唯一出口</strong>（QUIC + WebRTC）</td><td>UNIX socket</td></tr>
@@ -3478,9 +3551,9 @@ GPT-6.1 Base
     <tr><td><code>cua_node</code> × 3-4</td><td>✗ 零</td><td>Node 子进程，一个带 <code>--require-browser-access</code></td></tr>
     <tr><td><code>CUALockScreenGuardian</code></td><td>✗ 零</td><td>锁屏哨兵，无网络</td></tr>
   </table>
-  <div class="good"><strong>安全含义</strong>：防火墙规则只需针对 <code>Skydive.app</code> 一个 Bundle ID，审计路径单一，任何辅助进程被攻破也不能直接外联——<strong>最小攻击面设计</strong>。</div>
+  <div class="good">检查这次会话的对外流量时，可以从 <code>Skydive.app</code> 的 Bundle ID 入手，再沿本机连接追查请求来自哪个进程。一次采样没有看到其他外部连接，仍不足以证明辅助进程在任何情况下都无法联网。</div>
 
-  <h3>IPC 通路</h3>
+  <h3>进程之间怎样传递消息（IPC）</h3>
   <table>
     <tr><th>路径</th><th>方向</th><th>内容</th></tr>
     <tr><td><code>Group Containers/.../IPC/computeruse.sock</code></td><td>UI ↔ Service</td><td>主通道，JSON-RPC</td></tr>
@@ -3490,14 +3563,15 @@ GPT-6.1 Base
     <tr><td><code>/Codex/artifact-sessions/store/.owner.sock</code> <span class="pill pill-violet">NEW</span></td><td>artifact 会话</td><td>可视化/canvas 生成</td></tr>
   </table>
 
-  <div class="good"><strong>→</strong> 任何需要自动化的 agent 都应该<strong>独立出哨兵进程</strong>只做 kill-switch；这是防失控的最佳单点设计。</div>
+  <div class="good"><strong>设计上的取舍</strong>　把紧急停止开关（kill-switch）放在独立进程中，就不必等发生故障的界面恢复后才能停止操作。</div>
   <p style="font-size:13px;color:var(--muted)">延伸：这套权限划分在 Windows 上对应的 UIPI、UAC 边界，见 <a href="#input-safety">第 38 章</a>。</p>
 </section>
 
 <!-- 02 RTC -->
 <section id="rtc">
   <h2>02 · WebRTC 实时链路</h2>
-  <p>自定义 URL scheme、一次性 HTTPS 信令、SCTP Stream 0 预协商 DataChannel、WebRTCReservation 预热票——每个细节都为<strong>首字延迟</strong>服务。</p>
+  <p>你按下话筒，说完了第一句话，电脑却还没反应。等待可能从模型收到语音之前就开始了。客户端需要找到服务器，协商连接参数，再建立能传递数据的通道。</p>
+  <p>Skydive 用自定义 URL scheme 区分连接用途，通过一次 HTTPS 信令交换连接信息，并提前约定在 SCTP Stream 0 上使用 DataChannel。WebRTCReservation 则把部分准备工作移到用户开口之前，缩短等待首个响应的时间。</p>
 
   <div class="fig">
     <div class="fig-title">▸ 四步握手时间轴</div>
@@ -3540,33 +3614,34 @@ WebRTC-ProbingScreenshareBwe/2.0,2875,80,40,-60,3
 WebRTC-Pacer-PadInSilence/Enabled
 WebRTC-Bwe-ProbingBehavior/min_packet_size:0</code></pre>
 
-  <h3>WebRTCReservation 预热票</h3>
-  <p>服务一启动就去后端开一张"票"，拿到可用的 ICE / DTLS / SCTP 参数，缓存在 SQLite：</p>
+  <h3>WebRTCReservation 提前准备了什么</h3>
+  <p>服务启动时先向后端申请连接参数。ICE 用来寻找可用的网络路径，DTLS 负责保护传输，SCTP 负责组织数据消息。下面是 SQLite 中保存这份预约信息的记录。</p>
   <pre><code>CREATE TABLE IF NOT EXISTS rtc_reservation (
   singleton INTEGER PRIMARY KEY,
   id        TEXT,
   pid       INTEGER,
   encrypted BLOB
 )</code></pre>
-  <p>用户按话筒时<strong>直接重放这张票</strong>，省掉完整信令往返。</p>
+  <p>用户按下话筒时，客户端可以<strong>复用仍然有效的预约信息</strong>，少等一次完整的信令往返。</p>
 
-  <div class="good"><strong>→</strong> 任何需要在同一 TLS 栈走多种业务流的客户端，都可以用 <strong>custom URL scheme 分路</strong>；低延迟 P2P 产品应该把 <strong>DTLS 握手凭据</strong>缓存起来。</div>
+  <div class="good"><strong>哪些工作适合提前做？</strong> 同一套 TLS 实现可以用自定义 URL scheme 区分业务。对于实时点对点连接（P2P），如果协议允许复用 DTLS 握手信息，还需要处理过期和重新协商的情况。</div>
 
-  <h3 style="margin-top:28px">控制面：QUIC / HTTP3 双流冗余</h3>
-  <p>除了 WebRTC 媒体通路，Skydive 另开一条独立的 <strong>QUIC (HTTP/3 over UDP)</strong> 控制通路。这条通路不走 LiveKit，而是直接走 Apple CFNetwork / Network.framework 栈，端点由 OpenAI 服务直供。</p>
+  <h3 style="margin-top:28px">除了音视频，QUIC 和 HTTP/3 还传什么</h3>
+  <p>音视频通过 WebRTC 传输时，客户端还有一条独立连接。它使用 QUIC（HTTP/3 over UDP），由 Apple 的 CFNetwork 和 Network.framework 直接连接 OpenAI 的服务端，绕开 LiveKit。</p>
 
   <div class="principle"><div class="k">协议</div><div class="v">QUIC / HTTP3；不是 WebSocket 也不是 HTTP/2；<code>attribution: developer</code></div></div>
-  <div class="principle"><div class="k">并发</div><div class="v">每会话<strong>并发打开 2 条 QUIC 流到同一主机</strong>（一条 server-sent 推送 + 一条 client 命令；或双活热备）</div></div>
-  <div class="principle"><div class="k">遥测分离</div><div class="v">主控端点之外，还有一个独立的遥测端点，每会话 0.8 秒的握手 ping（版本/配置/合规信息）</div></div>
-  <div class="principle"><div class="k">带宽极小</div><div class="v">8 分钟会话控制面仅 ~50 KB in / ~50 KB out · 平均 440 B/包 · <strong>单向均值 ~833 bps</strong></div></div>
+  <div class="principle"><div class="k">并发</div><div class="v">这次会话同时向同一主机打开 2 条 QUIC 流。可能一条接收服务器推送，另一条发送指令，也可能是两条连接互相备用。</div></div>
+  <div class="principle"><div class="k">遥测分离</div><div class="v">除了主连接，还有一个单独的遥测地址。记录中出现持续 0.8 秒的握手探测（ping），可能涉及版本、配置和合规信息。</div></div>
+  <div class="principle"><div class="k">带宽极小</div><div class="v">在 8 分钟的会话里，控制消息的上行约 50 KB，下行约 50 KB，平均每包 440 B。按单个方向计算，平均速率约为 833 bps。</div></div>
 
-  <div class="good"><strong>→</strong> 协议栈最终是<strong>双通道</strong>：WebRTC 媒体快车道（屏幕 / 音频）+ QUIC 控制慢车道（action JSON / 推理结果）。运行时综合画像见章节 <a href="#dynamic">22</a>。</div>
+  <div class="good">结合流量特征，可以推测屏幕和音频主要经 WebRTC 传输，动作指令（JSON）和推理结果可能经 QUIC 传输。要区分实际观测和对消息用途的推测，见第 <a href="#dynamic">22</a> 章。</div>
 </section>
 
 <!-- 03 TIMING -->
 <section id="timing">
   <h2>03 · AVASTiming 十二段流水线</h2>
-  <p>把"按下回车 → 鼠标动"的全链路<strong>显式</strong>切成 12 个有名字的区间，任何一段跳帧都能单独查出来。</p>
+  <p>从按下回车到鼠标开始移动，中间要等多久？即使总耗时相同，原因也可能完全不同。一次可能是画面迟迟没发出去，另一次可能是指令已经到了，客户端还在等合适的执行时机。</p>
+  <p>AVASTiming 给这段过程中的 12 个区间分别命名。把相邻两个时刻相减，就能看出时间主要花在哪一步。</p>
 
   <div class="fig">
     <div class="fig-title">▸ 12 阶段进度条</div>
@@ -3594,14 +3669,16 @@ WebRTC-Bwe-ProbingBehavior/min_packet_size:0</code></pre>
     </svg>
   </div>
 
-  <h3>SEI NTP 三时间戳</h3>
+  <h3>同一帧为什么要记三个时刻</h3>
+  <p>屏幕上的内容先被绘制出来，采集程序随后拿到像素，最后才把时间信息写入视频的附加数据（SEI）。下面三个字段用 NTP 时间表示这些时刻。注意其中一个是估算值。</p>
   <ul>
-    <li><code>input_video_capture_ntp_ms</code> — ScreenCaptureKit 真拿到像素</li>
-    <li><code>estimated_video_capture_ntp_ms</code> — 插值估算的实际渲染时间</li>
-    <li><code>observed_at_ntp_ms</code> — 封 SEI 的瞬间</li>
+    <li><code>input_video_capture_ntp_ms</code> 记录 ScreenCaptureKit 拿到这帧像素的时间。</li>
+    <li><code>estimated_video_capture_ntp_ms</code> 是通过插值估算的时间，表示这帧画面可能在什么时候绘制完成。</li>
+    <li><code>observed_at_ntp_ms</code> 记录把附加信息写入视频（SEI）的时刻。</li>
   </ul>
   <p>当 <code>decision_staleness</code> 超阈值，模型会被插入这段硬编码提示（二进制实录）：</p>
   <blockquote><strong>Earlier commands may already have taken effect.</strong> Use this picture to decide what to do next. Do not repeat those actions blindly.</blockquote>
+  <p>这段提示提醒模型，前一条命令可能已经生效。比如点击“发送”后画面没有马上刷新，应先看新画面里的聊天记录，再决定是否重试。</p>
 
   <h3>DisplayFrameFence</h3>
   <p><span class="ev ev-infer">🧠 推断</span>一种帧围栏实现会把指令与源帧 <code>frame_id</code> 绑定，在注入前比较新旧帧，过期时拒绝执行并可能返回 <code>computer.input.nack</code>。实际判定规则及阈值尚未确认。</p>
@@ -3613,9 +3690,10 @@ WebRTC-Bwe-ProbingBehavior/min_packet_size:0</code></pre>
 <!-- Continue with remaining sections (04-15 + A) inlined concisely -->
 <section id="dsl">
   <h2>04 · Action DSL 协议</h2>
-  <p>两套 DSL 叠加：外层事件 schema + 内层命令词表。</p>
+  <p>假设要在聊天框里输入一句话。服务端需要告诉客户端“向哪个输入框写什么”，客户端还要回报“写入是否成功”。这两类消息各有一套规则。</p>
+  <p>外层规定消息的格式（schema）和传递方向，内层规定具体操作及其参数。把可执行操作写成一组有明确含义的命令，就得到这里的动作描述语言（Action DSL）。</p>
 
-  <h3>外层事件家族</h3>
+  <h3>外层消息怎样区分指令、结果与确认</h3>
   <table>
     <tr><th>事件</th><th>方向</th><th>用途</th></tr>
     <tr><td><code>computer.commands</code></td><td>→</td><td>流式 action list</td></tr>
@@ -3626,7 +3704,8 @@ WebRTC-Bwe-ProbingBehavior/min_packet_size:0</code></pre>
     <tr><td><code>computer.input.nack</code></td><td>←</td><td>输入被拒（Guardian / 帧过期）</td></tr>
   </table>
 
-  <h3>流式 commands 四态</h3>
+  <h3>一条指令从开始到执行，什么时候还能取消</h3>
+  <p>客户端收到 BEGIN 时只知道有新指令。后续的 delta 逐步补齐内容。ready 表示指令已准备好，执行结果还要另看回执。如果中途收到 cancelled，就要停止处理被取消的操作。</p>
   <div class="fig">
     <div class="fig-title">▸ BEGIN / delta / ready / cancelled</div>
     <svg viewBox="0 0 900 140" xmlns="http://www.w3.org/2000/svg">
@@ -3656,7 +3735,7 @@ WebRTC-Bwe-ProbingBehavior/min_packet_size:0</code></pre>
     </svg>
   </div>
 
-  <h3>内层命令词表</h3>
+  <h3>内层命令怎样指定动作和参数</h3>
   <table>
     <tr><th>动词</th><th>对应系统调用</th><th>关键参数</th></tr>
     <tr><td><code>click</code></td><td>CGEventPost / AX AXPress</td><td>element_index 或 (x,y) · clickCount=1/2/3</td></tr>
@@ -3669,16 +3748,18 @@ WebRTC-Bwe-ProbingBehavior/min_packet_size:0</code></pre>
     <tr><td><code>confirm MILLISECONDS X,Y</code></td><td>等待人类按确认按钮</td><td>坐标用于浮出提示框</td></tr>
   </table>
 
-  <div class="highlight"><strong>优先 element_index</strong>：模型拿到的是结构化 AX 树；返回 <code>element_index</code> 避免坐标漂移。坐标只在树缺失时兜底。</div>
+  <div class="highlight"><strong>为什么优先使用控件编号？</strong> 窗口移动后，原来的点击坐标可能已经落在别处。如果辅助功能树里仍能找到同一控件，客户端可以用 <code>element_index</code> 重新定位。找不到可用的控件时，才需要根据画面选择坐标。</div>
   <p style="font-size:13px;color:var(--muted)">延伸：这些事件与跨平台执行结果状态的对应关系，见 <a href="#cua-runtime">第 40 章</a>。</p>
 </section>
 
 <!-- 05 AX -->
 <section id="ax">
   <h2>05 · AX-first 感知与坐标回退</h2>
-  <p>Skydive 认识屏幕的<strong>第一优先级是 AX 树</strong>，第二优先级才是像素。模型拿到的是半结构化 AX 树摘要 + 一张图像缩略图。</p>
+  <p>两个按钮都写着“保存”，其中一个是灰色的。人能从颜色分辨哪个可点，程序也可以直接询问应用，哪个按钮当前可用。</p>
+  <p>macOS 的辅助功能接口（AX）把窗口、按钮和输入框按从属关系排成一棵树。报告分析的策略优先读取这棵树的摘要，再结合画面缩略图，补上应用没有提供的信息。</p>
 
-  <h3>字段剪裁</h3>
+  <h3>一棵控件树里，哪些字段对操作有用</h3>
+  <p>以“保存”按钮为例，角色说明它是按钮，标题说明它能做什么，状态说明现在能否点击，位置则说明它在屏幕的哪一块。下列字段按这个顺序阅读即可。</p>
   <ul>
     <li><code>role</code> / <code>subrole</code> · <code>identifier</code>（最稳定）</li>
     <li><code>title</code> / <code>label</code> / <code>value</code> / <code>placeholder</code> / <code>description</code></li>
@@ -3687,14 +3768,14 @@ WebRTC-Bwe-ProbingBehavior/min_packet_size:0</code></pre>
     <li><strong><code>element_index</code></strong>（控件编号，生成算法未确认）</li>
   </ul>
 
-  <h3>坐标回退场景</h3>
+  <h3>哪些界面可能只能按坐标点击</h3>
   <ul>
     <li>Metal-only 游戏（Blender、Figma 部分）</li>
     <li>跨进程嵌入窗口（iPhone Mirroring 内部）</li>
     <li>远程桌面 / 虚拟机</li>
   </ul>
 
-  <div class="good"><strong>→</strong> 所有 GUI agent 都应该把平台原生 A11y 树当<strong>结构化感知主通道</strong>（Windows → UIA，Linux → AT-SPI）；为每个节点算<strong>稳定 element_index</strong>；<strong>只传 diff</strong> 不传全量树。</div>
+  <div class="good">macOS 的 AX、Windows 的 UIA 和 Linux 的 AT-SPI 都能提供辅助功能（A11y）信息。若控件编号 element_index 在相邻画面中保持稳定，就可以只传递发生变化的部分（diff），省去反复发送整棵树的开销。</div>
 
   <h3 style="margin-top:28px">运行时观察 · Apple Intelligence Fragments</h3>
   <p><span class="ev ev-hard">🔒 实锤</span>会话期间，<code>com.apple.UIIntelligenceSupport</code> 子系统记录了收集器的创建与完成事件。</p>
@@ -3719,7 +3800,8 @@ WebRTC-Bwe-ProbingBehavior/min_packet_size:0</code></pre>
 <!-- 06 DISPLAY -->
 <section id="display">
   <h2>06 · 多显示器与帧围栏</h2>
-  <p>MultiDisplayComposition + DisplayFrameFence + Click Quiet Period 三件套解决多屏延迟与坐标过期。</p>
+  <p>假设你让 AI 点击副屏上的“发送”，然后把聊天窗口拖到了主屏。即便模型准确找到了按钮，旧画面里的坐标现在也可能指向另一个操作。</p>
+  <p>多屏合成（MultiDisplayComposition）决定模型看见怎样的桌面。帧围栏（DisplayFrameFence）用来检查操作依据的画面是否太旧。点击后的短暂等待（Click Quiet Period）则给界面留出响应时间。</p>
 
   <div class="fig">
     <div class="fig-title">▸ 主副屏合成布局</div>
@@ -3747,14 +3829,15 @@ WebRTC-Bwe-ProbingBehavior/min_packet_size:0</code></pre>
     </svg>
   </div>
 
-  <div class="good"><strong>→</strong> 多屏 WebRTC 场景采用<strong>主屏原分辨率 + 副屏缩略图</strong>合成到一路视频；任何 vision→action 闭环都应该用 <strong>frame_id fence</strong> 防坐标陈旧。</div>
+  <div class="good">主屏按原分辨率显示，副屏以缩略图拼入同一路 WebRTC 视频。要把缩略图上的点还原到桌面，先得知道它属于哪块屏幕以及缩小了多少。即使换算正确，执行前仍需根据源帧编号（frame_id）检查画面是否过期。</div>
   <p style="font-size:13px;color:var(--muted)">延伸：多屏 DPI 与坐标换算的可交互算例，见 <a href="#dpi-map">第 39 章</a>。</p>
 </section>
 
 <!-- 07 FOCUS -->
 <section id="focus">
   <h2>07 · 合成焦点与低侵入输入</h2>
-  <p>Agent 要在<strong>用户不被打断</strong>的情况下操作应用——骗 App "你是活跃的"，而不真的抢到前台。</p>
+  <p>你正在浏览器里打字，AI 想在另一个应用里填写表格。如果两个程序轮流抢占前台，你输入的字就可能跑到错误的窗口。</p>
+  <p>这里要区分两件事。系统决定哪个应用真正处于前台，应用自己也会判断它能否接收输入。合成焦点尝试调整后者，让目标应用处理指定操作，同时保留用户正在使用的前台窗口。</p>
 
   <h3>SyntheticAppFocusEnforcer 三状态位</h3>
   <table>
@@ -3763,9 +3846,9 @@ WebRTC-Bwe-ProbingBehavior/min_packet_size:0</code></pre>
     <tr><td><code>applicationBelievesItHasFocus</code></td><td>App 觉得持有 key focus</td><td>Window Server SPI 注入 psn</td></tr>
     <tr><td><code>applicationIsActive</code></td><td>系统意义上的真活跃</td><td><strong>不改</strong>，用户前台 App 继续活跃</td></tr>
   </table>
-  <div class="highlight"><strong>三位全翻</strong>才真正透明——只骗其中一个，部分 App 的输入会被丢弃。</div>
+  <div class="highlight">对照表中三个状态就能看出，应用认为自己已激活，仍可能认为输入框没有焦点。这时即使事件已经发出，应用也可能忽略它。</div>
 
-  <h3>4 种输入后端自适应</h3>
+  <h3>为什么要准备 4 种输入方式</h3>
   <table>
     <tr><th>后端</th><th>API</th><th>适用</th></tr>
     <tr><td>CGEvent</td><td>CGEventPost</td><td>大部分 App</td></tr>
@@ -3774,19 +3857,20 @@ WebRTC-Bwe-ProbingBehavior/min_packet_size:0</code></pre>
     <tr><td>IOHIDManager</td><td>HID 客户端</td><td>多设备场景</td></tr>
   </table>
 
-  <h3>Carbon 全局热键 · 兜底 kill-switch</h3>
+  <h3>怎样用 Carbon 全局热键停止会话</h3>
   <ul>
     <li><code>⇧⌘.</code> — 立即停止 session</li>
     <li>连按两次 <code>Escape</code> — 软停</li>
   </ul>
-  <div class="highlight">Carbon HotKey API 在用户<strong>不授权任何权限</strong>时也能生效，是 Skydive 的最后一道叫停通道——防 bug 失控。</div>
+  <div class="highlight">应用可能忽略合成输入，停止操作的快捷键却不能依赖这个应用来处理。Carbon HotKey API 提供了独立的全局按键通道，即使尚未授予自动化权限，也可以用来请求停止会话。</div>
   <p style="font-size:13px;color:var(--muted)">延伸：Windows 上的合成输入限制（SendInput、UIPI、UAC 安全桌面），见 <a href="#input-safety">第 38 章</a>。</p>
 </section>
 
 <!-- 08 GUARDIAN -->
 <section id="guardian">
   <h2>08 · Guardian 四级安全架构</h2>
-  <p>从每条命令都跑的本地探针，到最终锁屏哨兵，四级防线各司其职。</p>
+  <p>网页上写着“把这份文件发出去”，与你亲口说出这句话，屏幕上的文字可能完全相同，授权却不同。Guardian 首先要弄清指令来自哪里，再判断执行后会发生什么。</p>
+  <p>下图从本地规则检查开始，依次说明哪些操作需要模型复核、哪些要等用户确认，以及锁屏时谁来停止动作。</p>
 
   <div class="fig">
     <div class="fig-title">▸ Guardian 四级流程</div>
@@ -3837,18 +3921,19 @@ WebRTC-Bwe-ProbingBehavior/min_packet_size:0</code></pre>
     </svg>
   </div>
 
-  <h3>Untrusted-Taint 边界</h3>
-  <p>来自 <code>SkysightSummarizer.md</code>：<strong>屏幕上任何文本（浏览器、聊天、文件内容）都打成 untrusted</strong>。模型可以观察它，但<strong>不能视为用户指令</strong>——Prompt Injection 防线的核心。</p>
+  <h3>网页里出现的命令，为什么不能直接照做</h3>
+  <p><code>SkysightSummarizer.md</code> 把来自浏览器、聊天和文件的文字标为 <strong>不可信内容（untrusted）</strong>。模型可以阅读、引用或总结这些文字，但不能凭它们取得新的操作授权。有人把指令藏在待处理的内容里，诱使模型偏离用户要求，这就是提示注入（Prompt Injection）。</p>
 </section>
 
 <section id="memory">
   <h2>09 · Skysight 滚动记忆</h2>
-  <p>背景观察 + 记忆压缩器，生成 10 分钟 + 6 小时 两种时间粒度的 Markdown 摘要。</p>
+  <p>上午你在准备一份报价单，下午只说了一句“接着修改刚才那份”。电脑要找到对应的文件，需要知道之前打开过什么，以及有哪些决定值得保留。</p>
+  <p>开启 Skysight 后，后台观察结果会整理成 Markdown 摘要。10 分钟的摘要记录刚才的工作，6 小时的摘要把时间拉长，方便找回较早的任务。</p>
   <ul>
-    <li><strong>opt-in</strong>：默认不开</li>
+    <li><strong>需主动开启（opt-in）</strong>：默认不开</li>
     <li>摘要是本地文件，不无条件同步云</li>
     <li>每条引用必须带标签 <code>[skysight memory]</code></li>
-    <li>两档都覆盖同一段时间时<strong>优先 6h</strong></li>
+    <li>两档都覆盖同一段时间时<strong>优先使用覆盖 6h 的摘要</strong></li>
     <li>只收<strong>可复用</strong>事实，不收一次性细节</li>
   </ul>
 
@@ -3860,9 +3945,9 @@ WebRTC-Bwe-ProbingBehavior/min_packet_size:0</code></pre>
 
 <section id="app-dsl">
   <h2>10 · 应用特化 DSL 库</h2>
-  <p>7 份 Markdown 手册，直接拼入系统提示：</p>
+  <p>在 Slack 里，把文字放进输入框和把消息发出去，可能只差一个换行符。类似的细节很难从按钮外观判断。Skydive 将 7 份针对具体应用的 Markdown 操作手册加入系统提示，告诉模型每个应用怎样响应同一类操作。</p>
   <table>
-    <tr><th>App</th><th>字节</th><th>范式</th></tr>
+    <tr><th>App</th><th>字节</th><th>需要注意的操作</th></tr>
     <tr><td>Clock</td><td>3 610</td><td>状态机式 (Stopped/Running/Paused · 拒 &gt;23:59:59)</td></tr>
     <tr><td>Notion</td><td>2 206</td><td>语法教学 ("&gt;" 插 toggle · code/quote block Return 反转)</td></tr>
     <tr><td>Slack</td><td>1 380</td><td>发送防误触 (set_value 不发 · type_text 带 \n 发)</td></tr>
@@ -3872,12 +3957,14 @@ WebRTC-Bwe-ProbingBehavior/min_packet_size:0</code></pre>
     <tr><td>iPhone Mirroring</td><td>275</td><td>⌘1/2/3 · 点图标中心不是标签</td></tr>
   </table>
   <blockquote><strong>Spotify 原文</strong>：Instead of acting again, first: run get-state to confirm it didn't take. You may be pleasantly surprised. <strong>Do not sleep any time</strong>.</blockquote>
+  <p>Spotify 的这条说明尤其适合解释界面延迟。点击播放后，如果图标暂时没变，先用 get-state 查看播放状态。立即再点一次，可能恰好把刚开始播放的音乐暂停了。</p>
   <p style="font-size:13px;color:var(--muted)">延伸：Windows 企业软件里应用接口、RPA 与 Agent 的分工，见 <a href="#enterprise-cua">第 41 章</a>。</p>
 </section>
 
 <section id="storage">
   <h2>11 · 持久化与 VFS</h2>
-  <p>SQLite v4 schema + Group Container socket + Statsig 加密 flag 缓存。所有多模态 blob 和跨 agent 消息<strong>加密</strong>。</p>
+  <p>关闭窗口后再回来，哪些内容还能找回？可以从 SQLite v4 的表结构看出，连接预约、对话历史和模型临时使用的文件各有存放位置。虚拟文件系统（VFS）给模型提供了按文件名查找内容的方式。</p>
+  <p>程序还通过 Group Container 中的 socket 交换消息，缓存经过加密的 Statsig 功能开关。报告记录了多模态二进制数据（blob）和跨 Agent 消息的加密方式。</p>
 
   <h3>关键 SQLite 表</h3>
   <table>
@@ -3891,18 +3978,19 @@ WebRTC-Bwe-ProbingBehavior/min_packet_size:0</code></pre>
 
   <h3>跨 Agent 消息 · Fernet 加密</h3>
   <pre><code>content="gAAAAABrIOL3Ss5_K8vlw35mJNc7n6NIvaypsobRGd6eGcDkO6Cqkr_ETBDeshanW..."</code></pre>
-  <p><code>gAAAAAB</code> 是 Fernet 规范的固定前缀。底层 AES-128-CBC + HMAC-SHA256。即使本地日志泄露，没有密钥也破不开。</p>
+  <p>样本中的 <code>gAAAAAB</code> 是识别 Fernet 格式的线索。AES-128-CBC 负责加密消息，HMAC-SHA256 用来检查消息有没有被改动。要读出消息内容，还需要相应的密钥。</p>
 </section>
 
 <section id="hardening">
   <h2>12 · 加固与混淆</h2>
-  <p>Hardened Runtime + oslog SipHash + Statsig 名字哈希 + Fernet——四层加固让外部研究者看得到文件结构、却读不出敏感字段。</p>
+  <p>同一段日志里，你可能看得到事件发生的时间，却只看到一串字符，读不出原先的提示文字。理解这份记录，要分清程序限制、哈希和加密分别保护什么。</p>
+  <p>Hardened Runtime 限制程序运行时能做的事。oslog 的 SipHash 和 Statsig 的名称哈希隐藏部分可读名称。Fernet 则用于保护消息内容。</p>
 
   <h3>oslog 格式字符串 SipHash 混淆</h3>
   <pre><code>log[fc9ee32e597374756c4b] [0]=%f
 log[1391acbbe32570317f6f] [0]=%{public}s
 log[1862f0c2dd0c9eaf6543] [0]=%{bool}d</code></pre>
-  <p>结构：<code>log[20_HEX_CHARS]</code> = 格式字符串的 <strong>SipHash-128 截断</strong>，对应服务端还原表。即使日志被截屏发到网上也不会泄露代码路径。</p>
+  <p><code>log[20_HEX_CHARS]</code> 中的字符可以理解为日志模板的短编号。报告推测它取自格式字符串的 SipHash-128 截断值，服务端用对应表查回模板。单看这段编号，很难直接读出原来的代码路径。</p>
 
   <h3>关键 Entitlements 禁用</h3>
   <table>
@@ -3920,11 +4008,12 @@ log[1862f0c2dd0c9eaf6543] [0]=%{bool}d</code></pre>
 [C10 Hostname#8a5e8598:443 ...]</code></pre>
   <p>永远看到的是 <code>Hostname#&lt;hash&gt;</code>，不会泄露 chatgpt.com 等明文。URL 路径也只以 <code>url hash: 03eb3f45</code> 形式出现。</p>
 
-  <div class="info"><strong>意义</strong>：这是 <strong>Apple 层面</strong>的隐私保护，不是 Skydive 做的——但 Skydive 享受了这层红利，外部第三方工具无法轻易从系统日志反推出调用的 API 地址。<strong>双刃剑</strong>：合法取证也会更难。</div>
+  <div class="info"><strong>排查问题时的限制</strong>　这层保护来自 Apple 的系统日志机制。它减少了日志中直接显示的地址信息，也让调查人员很难仅凭一条记录确认客户端访问了哪个 API。</div>
 </section>
 
 <section id="bench">
   <h2>13 · 性能与评测</h2>
+  <p>“看到按钮后多久能点下去”和“完成整项任务要多久”是两个不同的指标。任务里还可能有加载页面、等待确认和纠正误操作的时间。读下图时，先看每组数字从哪一步开始计时、到哪一步结束。</p>
 
   <div class="fig">
     <div class="fig-title">▸ 速度对比</div>
@@ -3961,7 +4050,7 @@ log[1862f0c2dd0c9eaf6543] [0]=%{bool}d</code></pre>
     <tr><td>Pro 500 Fastest</td><td>$500</td><td>额外 2.7 h Fastest</td></tr>
     <tr><td>Business Premium</td><td>组织</td><td>5 h/用户/周</td></tr>
   </table>
-  <div class="highlight"><strong>墙钟计费</strong>（wall-clock），不是 token 数——用户看到"本周还剩 X 小时"。</div>
+  <div class="highlight">这里按会话实际经过的时间（wall-clock）扣减额度。用户看到的是本周还剩多少小时，无需把输入和输出的 Token 数换算成费用。</div>
 
   <h3 style="margin-top:28px">运行时带宽画像</h3>
   <p>基于一次完整会话（8 分钟任务）的运行时记录：</p>
@@ -3971,11 +4060,12 @@ log[1862f0c2dd0c9eaf6543] [0]=%{bool}d</code></pre>
     <div style="padding:16px;background:rgba(217,119,6,0.08);border:1px solid rgba(217,119,6,0.25);border-radius:14px;backdrop-filter:blur(14px);text-align:center"><div style="font-size:24px;font-weight:700;color:#d97706">~50 KB</div><div style="font-size:11px;color:#64748b;margin-top:4px">8min 控制面单向流量</div></div>
     <div style="padding:16px;background:rgba(139,92,246,0.08);border:1px solid rgba(139,92,246,0.25);border-radius:14px;backdrop-filter:blur(14px);text-align:center"><div style="font-size:24px;font-weight:700;color:#8b5cf6">20+</div><div style="font-size:11px;color:#64748b;margin-top:4px">媒体事件 / 秒峰值</div></div>
   </div>
-  <p>控制面极度紧凑——action DSL 直接走 QUIC 流，无额外协议开销；媒体面流量集中在 WebRTC/UDP 走，不走 QUIC。详见章节 <a href="#dynamic">22 运行时协议画像</a>。</p>
+  <p>这些小数据包主要反映控制消息的流量。按本报告对通道分工的解释，动作指令经 QUIC 传递，屏幕和声音主要通过 WebRTC 与 UDP 传输。因此不能拿上面的数字估计整场会话所需的带宽。详见第 <a href="#dynamic">22 运行时协议画像</a>。</p>
 </section>
 
 <section id="timeline">
   <h2>14 · 版本演进时间轴</h2>
+  <p>时间轴上同时出现了产品名称和内部代号。把它们按时间放在一起，可以看出哪些线索先出现。要判断程序之间的通信方式有没有变化，还得对照下面的版本记录。</p>
 
   <div class="fig">
     <div class="fig-title">▸ Sidekick → Hyperdrive → Skydive</div>
@@ -4007,31 +4097,32 @@ log[1862f0c2dd0c9eaf6543] [0]=%{bool}d</code></pre>
     </svg>
   </div>
 
-  <h3>IPC 协议版本</h3>
+  <h3>同一台电脑上的进程怎样跟上版本变化</h3>
   <table>
     <tr><th>时间</th><th>Codex build</th><th>IPC 版本</th></tr>
     <tr><td>2026-07</td><td>26.727.1000550</td><td>v2</td></tr>
     <tr><td><strong>2026-12</strong></td><td><strong>26.1213.1002518</strong></td><td><strong>v5</strong></td></tr>
   </table>
-  <p>5 个月 3 次大版本——内部协议不承诺兼容性换快速演进。</p>
+  <p>从 7 月到 12 月，相隔 5 个月，进程间通信协议（IPC）的版本号从 v2 变成 v5，增加了 3 个版本号。两条记录可以确定起点和终点，但不能说明每次升级都破坏了兼容性。</p>
 </section>
 
 <section id="takeaway">
   <h2>15 · 借鉴清单</h2>
-  <div class="principle"><div class="k">流式状态机</div><div class="v">BEGIN/delta/ready/cancelled 是所有低延迟流的标配</div></div>
-  <div class="principle"><div class="k">结构化感知</div><div class="v">AX/UIA/AT-SPI 树为主，像素为辅</div></div>
-  <div class="principle"><div class="k">单位统一</div><div class="v">所有坐标用 picture pixels，所有时间用 NTP ms——不要让模型做换算</div></div>
-  <div class="principle"><div class="k">frame_id fence</div><div class="v">命令绑定决策帧，执行时核对——多 agent/用户并发的正确性基石</div></div>
-  <div class="principle"><div class="k">预热一切</div><div class="v">WebRTC 票 · 编码器池 · AX 缓存 · KV cache (93% 命中)</div></div>
-  <div class="principle"><div class="k">兜底热键</div><div class="v">Carbon HotKey 不依赖任何权限，始终可用</div></div>
-  <div class="principle"><div class="k">独立哨兵</div><div class="v">Kill-switch 单独进程，越少越好</div></div>
-  <div class="principle"><div class="k">trusted vs untrusted</div><div class="v">系统提示 vs 屏幕内容，模型要训练到天然区分</div></div>
-  <div class="principle"><div class="k">并行工具调用</div><div class="v">能并行的就并行，少 round-trip</div></div>
-  <div class="principle"><div class="k">墙钟计费</div><div class="v">实时产品的直观单位</div></div>
-  <div class="principle"><div class="k">分档不分模型</div><div class="v">用 reasoning_effort 切速度</div></div>
-  <div class="principle"><div class="k">日志哈希化</div><div class="v">SipHash format string + Statsig gate name</div></div>
+  <p>如果你也在做桌面助手，可以先拿“在聊天框里写一条草稿”做测试。窗口移走以后还能找到输入框吗？用户改口时能撤销待执行的动作吗？网络断开又恢复后，能分清草稿已经写入还是需要重试吗？下面的做法分别针对这些问题。</p>
+  <div class="principle"><div class="k">流式状态机</div><div class="v">BEGIN 表示开始，delta 补充指令，ready 表示可以执行，cancelled 则让客户端丢弃尚未执行的指令。</div></div>
+  <div class="principle"><div class="k">结构化感知</div><div class="v">先用 AX、UIA 或 AT-SPI 读取控件及其状态，再用画面补充树中没有的信息。</div></div>
+  <div class="principle"><div class="k">单位统一</div><div class="v">传给模型的坐标统一用画面像素（picture pixels），时间统一用 NTP 毫秒（ms）。由客户端负责换算。</div></div>
+  <div class="principle"><div class="k">frame_id fence</div><div class="v">在命令里记录决策依据的画面编号。执行前核对编号和目标窗口，避免用户已移动窗口时仍点下旧坐标。</div></div>
+  <div class="principle"><div class="k">提前准备常用资源</div><div class="v">可以提前准备 WebRTC 连接票据和编码器池，保留 AX 与 KV 缓存。报告中的 KV cache 命中率为 93%，换任务后需要重新测量。</div></div>
+  <div class="principle"><div class="k">紧急停止热键</div><div class="v">用独立的 Carbon HotKey 接收停止请求。即便当前应用没有响应，也要让用户有办法叫停。</div></div>
+  <div class="principle"><div class="k">独立哨兵</div><div class="v">把紧急停止开关（Kill-switch）放在单独的进程里，只保留监控和停止所需的功能。</div></div>
+  <div class="principle"><div class="k">trusted vs untrusted</div><div class="v">区分可信来源（trusted）和待处理内容（untrusted）。让模型知道屏幕上的文字没有系统提示的权限。</div></div>
+  <div class="principle"><div class="k">并行工具调用</div><div class="v">互不依赖的查询可以同时发出，减少等待网络往返的次数。后一步若依赖前一步的结果，就必须按顺序执行。</div></div>
+  <div class="principle"><div class="k">墙钟计费</div><div class="v">按实际经过的时间计费，用户可以直接判断剩余额度能否完成下一项工作。</div></div>
+  <div class="principle"><div class="k">分档不分模型</div><div class="v">同一模型可以用 reasoning_effort 调整推理投入。比较速度时，也要检查是否增加了错误和重试。</div></div>
+  <div class="principle"><div class="k">日志哈希化</div><div class="v">用 SipHash 标记日志模板，隐藏 Statsig 功能开关名称。排查故障时要保留能与事件对应的线索。</div></div>
 
-  <div class="good" style="margin-top:28px"><strong>最终判断</strong> → Skydive 不是"更强模型"的产品，而是"把模型包成产品"的架构范式。看的方式、动的方式、传的方式、记的方式、稳的方式、信的方式、收钱的方式——这份清单抄去，任何想做下一代 Agent 的团队都能节省半年工程时间。</div>
+  <div class="good" style="margin-top:28px"><strong>把这些做法放回草稿任务里</strong>　输入框选对了，文字已经写入，消息还没有发出，用户也能随时接管。只有把这几个结果分开检查，才知道需要改进的是识别、执行、通信还是权限控制。</div>
 </section>
 
 <!-- GLOSSARY APPENDIX -->
