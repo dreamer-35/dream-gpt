@@ -532,6 +532,10 @@
     .pager-nav button{flex:auto}
     .principle{grid-template-columns:125px minmax(0,1fr);gap:10px}
   }
+  #dpi-tools label{display:grid;grid-template-columns:auto minmax(0,1fr) 5.8em;align-items:center;gap:10px;font-size:14px;min-height:44px}
+  #dpi-tools input{width:100%;margin:0;accent-color:#0a84ff;min-height:36px}
+  #dpi-tools output{text-align:right;font-variant-numeric:tabular-nums}
+  #os-tabs .tab-btn{flex:1 1 0;min-width:0;padding:9px 2px}
 </style>
 </head>
 <body>
@@ -574,6 +578,15 @@
     <li><a href="#trajectory-data" class="nav-featured"><span class="num">33</span>轨迹与 Data Infra</a></li>
     <li><a href="#robot-trials" class="nav-featured"><span class="num">34</span>真机实验与争议</a></li>
 
+    <li class="nav-sect">跨平台 CUA 与操作系统</li>
+    <li><a href="#mac-first" class="nav-featured"><span class="num">35</span>为什么先支持 Mac</a></li>
+    <li><a href="#capture-os" class="nav-featured"><span class="num">36</span>屏幕采集与编码</a></li>
+    <li><a href="#ui-grounding" class="nav-featured"><span class="num">37</span>AX、UIA 与控件定位</a></li>
+    <li><a href="#input-safety" class="nav-featured"><span class="num">38</span>输入、焦点与权限</a></li>
+    <li><a href="#dpi-map" class="nav-featured"><span class="num">39</span>多屏与 DPI 映射</a></li>
+    <li><a href="#cua-runtime" class="nav-featured"><span class="num">40</span>跨平台 CUA Runtime</a></li>
+    <li><a href="#enterprise-cua" class="nav-featured"><span class="num">41</span>企业软件与 RPA</a></li>
+
     <li class="nav-sect">架构层</li>
     <li><a href="#arch"><span class="num">01</span>三进程架构</a></li>
     <li><a href="#rtc"><span class="num">02</span>WebRTC 链路</a></li>
@@ -603,6 +616,7 @@
     <li><a href="#glossary" class="nav-warm"><span class="num">G</span>术语词典</a></li>
     <li><a href="#evidence" class="nav-warm"><span class="num">E</span>二进制证据索引</a></li>
     <li><a href="#robotics-files" class="nav-warm"><span class="num">F</span>具身智能资料与数据</a></li>
+    <li><a href="#os-files" class="nav-warm"><span class="num">H</span>跨平台接口与测试</a></li>
   </ul>
 </aside>
 
@@ -1122,7 +1136,7 @@ codex.turn.token_usage.reasoning_output_tokens = 63</code></pre>
     <tr><td>教育</td><td>"桌面原生技能"价值 ↓ · 新学科：Agent engineering</td><td>2028+</td></tr>
     <tr><td>医疗/法律/金融</td><td>辅助工作流渗透 · 领域专用 agent</td><td>2027 Q2-Q4 渐进</td></tr>
     <tr><td>游戏</td><td>Agent 代玩推动留存 · NPC AI 重构 · 反作弊压力</td><td>2027+</td></tr>
-    <tr><td>硬件</td><td>推高 Apple Silicon 硬件门槛 · Windows/iOS 版跟进</td><td>2027 Q1</td></tr>
+    <tr><td>平台</td><td>Windows 版正在开发，发布公告未提及 iOS 版。<a href="https://openai.com/index/meet-skydive/" title="OpenAI · Meet Skydive" target="_blank" rel="noopener noreferrer">[P01]</a></td><td>未公布日期</td></tr>
     <tr><td>搜索引擎</td><td>流量结构被切 · 广告模型失效 · 优质数据更值钱</td><td>2028+ 长期</td></tr>
   </table>
 
@@ -1148,7 +1162,7 @@ codex.turn.token_usage.reasoning_output_tokens = 63</code></pre>
 
         <circle cx="290" cy="90" r="11" fill="#0a84ff"/>
         <text x="290" y="60" fill="#0f1729" font-size="13" font-weight="700" text-anchor="middle">2027</text>
-        <text x="290" y="118" fill="#37445e" font-size="10" text-anchor="middle">Windows / iOS 版</text>
+        <text x="290" y="118" fill="#37445e" font-size="10" text-anchor="middle">跨平台扩展（推测）</text>
         <text x="290" y="133" fill="#5f6e8a" font-size="10" text-anchor="middle">BPO 行业 ↓30%</text>
 
         <circle cx="520" cy="90" r="11" fill="#8b5cf6"/>
@@ -2547,7 +2561,7 @@ GPT-6.1 Base
   <p><span class="ev ev-eng">📐 工程常识</span>直接并行计算有一个缺口。发起推理时，机械臂还在位置 A。推理完成时，它可能已到 B。若新轨迹仍从 A 开始，切换时就会出现跳变。实时分块在生成下一块时约束推理期间必然执行的前缀，让后续轨迹从已承诺的动作平滑延续。论文简称 RTC，注意与 <a href="#rtc">第 02 章</a>的 WebRTC 区分。<a href="https://arxiv.org/abs/2506.07339" target="_blank" rel="noopener noreferrer" title="Black 等 · Real-Time Execution of Action Chunking Flow Policies">[05]</a></p>
   <div class="principle"><div class="k">执行窗口</div><div class="v">预测 16 步不代表要执行完 16 步。每次只执行前几步便可重新观测。窗口越短，对推理延迟和抖动越敏感。</div></div>
   <div class="principle"><div class="k">控制频率</div><div class="v">假设策略每秒调用 5 次，每次交付 10 个依次执行的动作点，理想吞吐量可达每秒 50 点。新观测影响决策的机会仍只有每秒 5 次。底层伺服还有自己的时钟。</div></div>
-  <p><span class="ev ev-infer">🧠 推断</span>Skydive 桌面侧有一个解决同类问题的机制。<a href="#display">第 06 章</a>的 DisplayFrameFence 让动作携带源帧的 fence_id，执行前校验画面是否已变；<a href="#data-pipe">第 28.2 节</a>反推的回执枚举里相应有 <code>cancelled_fence</code>（该枚举值为推断）。两者回答的都是“基于某一帧做出的决策，现在还能不能执行”。处理方式不同：fence 直接作废、按新画面重发，实时分块则保留必然执行的前缀并平滑接续。桌面点击可以丢弃重来，运动中的机械臂无法瞬间停下，这是两套机制分化的原因。</p>
+  <p><span class="ev ev-infer">🧠 推断</span>Skydive 桌面侧有一个解决同类问题的机制。<a href="#display">第 06 章</a>的 DisplayFrameFence 让动作携带源帧的 fence_id，执行前校验画面是否已变；<a href="#data-pipe">第 28.2 节</a>反推的回执枚举里相应有 <code>cancelled_fence</code>（该枚举值为推断）。两者回答的都是“基于某一帧做出的决策，现在还能不能执行”。处理方式不同：fence 直接作废、按新画面重发，实时分块则保留必然执行的前缀并平滑接续。桌面点击可以丢弃重来，运动中的机械臂无法瞬间停下，这是两套机制分化的原因。跨平台执行层如何沿用 fence，见 <a href="#cua-runtime">第 40 章</a>。</p>
   <div class="fig">
     <div class="fig-title">▸ ACT 与 RTC 如何接续动作</div>
     <div class="flow-scroll">
@@ -2883,6 +2897,476 @@ GPT-6.1 Base
   <p><a data-vla-link href="#robotics-files">附录 F · 来源与数据文件</a></p>
 </section>
 
+<!-- 35 MAC FIRST -->
+<section id="mac-first" data-os>
+  <h2>35 · 为什么 Skydive 优先支持 macOS</h2>
+  <p><span class="ev ev-public">📖 官方公开</span>2026 年 12 月 14 日，OpenAI 宣布在 macOS 桌面端逐步开放 Skydive，同时表示正在开发 Windows 版。公告没有解释先后顺序，也没有给出 Windows 上线日期。<a href="https://openai.com/index/meet-skydive/" title="OpenAI · Meet Skydive" target="_blank" rel="noopener noreferrer">[P01]</a></p>
+  <h3>35.1 同一句“导出报表”，两套执行路径</h3>
+  <p>把一张截图交给模型，问它“导出按钮在哪里”，可以只考察视觉定位。让 Computer Use Agent（CUA）把报表保存到指定目录，还得知道哪个窗口属于当前任务、按钮能否操作，以及文件有没有真正写入。操作系统的差异在这几步里才显现出来。</p>
+  <div class="fig">
+    <div class="fig-title">▸ 从任务意图到系统调用</div>
+    <div class="flow-scroll">
+      <svg data-skip-terms data-flow="mac-first" data-interval="660" role="img" aria-label="从任务意图到系统调用" viewBox="0 0 800 370" xmlns="http://www.w3.org/2000/svg">
+        <desc>两条路径展示可选接口。Windows 一侧是架构示例，OpenAI 尚未公开对应实现。</desc>
+        <defs><marker id="mac-first-tip" viewBox="0 0 8 8" markerWidth="6" markerHeight="6" refX="7" refY="4" orient="auto"><path d="M0 0L8 4L0 8Z" fill="#8397b4"/></marker></defs>
+        <rect x="190" y="10" width="420" height="68" rx="9" fill="#8056db" fill-opacity="0.075" stroke="#8056db" stroke-opacity=".55" data-beat="0"/>
+        <text x="400.0" y="38" font-size="17" font-weight="600" fill="#0f1729" text-anchor="middle">任务意图 · 导出本月报表</text>
+        <text x="400.0" y="61" font-size="14" font-weight="500" fill="#526582" text-anchor="middle">识别目标窗口、导出按钮和预期文件</text>
+        <path d="M400 79v17H197v17" fill="none" stroke="#94a9c4" stroke-width="1.6" marker-end="url(#mac-first-tip)"/><path d="M400 79v17H197v17" fill="none" stroke="#0a84ff" stroke-width="3" stroke-linecap="round" pathLength="100" stroke-dasharray="18 100" opacity="0" data-run="0.5"/>
+        <rect x="20" y="116" width="354" height="68" rx="9" fill="#0a84ff" fill-opacity="0.075" stroke="#0a84ff" stroke-opacity=".55" data-beat="1"/>
+        <text x="197.0" y="144" font-size="17" font-weight="600" fill="#0f1729" text-anchor="middle">macOS</text>
+        <text x="197.0" y="167" font-size="14" font-weight="500" fill="#526582" text-anchor="middle">ScreenCaptureKit · AX</text>
+        <path d="M197 185v22" fill="none" stroke="#94a9c4" stroke-width="1.6" marker-end="url(#mac-first-tip)"/><path d="M197 185v22" fill="none" stroke="#0a84ff" stroke-width="3" stroke-linecap="round" pathLength="100" stroke-dasharray="18 100" opacity="0" data-run="1.5"/>
+        <rect x="20" y="210" width="354" height="68" rx="9" fill="#0a84ff" fill-opacity="0.075" stroke="#0a84ff" stroke-opacity=".55" data-beat="2"/>
+        <text x="197.0" y="238" font-size="17" font-weight="600" fill="#0f1729" text-anchor="middle">AX 动作 / CGEvent</text>
+        <text x="197.0" y="261" font-size="14" font-weight="500" fill="#526582" text-anchor="middle">校验焦点、权限和窗口位置</text>
+        <path d="M197 279v18H400v14" fill="none" stroke="#94a9c4" stroke-width="1.6" marker-end="url(#mac-first-tip)"/><path d="M197 279v18H400v14" fill="none" stroke="#0a84ff" stroke-width="3" stroke-linecap="round" pathLength="100" stroke-dasharray="18 100" opacity="0" data-run="2.6"/>
+        <path d="M400 79v17H602v17" fill="none" stroke="#94a9c4" stroke-width="1.6" marker-end="url(#mac-first-tip)"/><path d="M400 79v17H602v17" fill="none" stroke="#00a88c" stroke-width="3" stroke-linecap="round" pathLength="100" stroke-dasharray="18 100" opacity="0" data-run="0.5"/>
+        <rect x="425" y="116" width="354" height="68" rx="9" fill="#00a88c" fill-opacity="0.075" stroke="#00a88c" stroke-opacity=".55" data-beat="1"/>
+        <text x="602.0" y="144" font-size="17" font-weight="600" fill="#0f1729" text-anchor="middle">Windows</text>
+        <text x="602.0" y="167" font-size="14" font-weight="500" fill="#526582" text-anchor="middle">Windows.Graphics.Capture · UIA</text>
+        <path d="M602 185v22" fill="none" stroke="#94a9c4" stroke-width="1.6" marker-end="url(#mac-first-tip)"/><path d="M602 185v22" fill="none" stroke="#00a88c" stroke-width="3" stroke-linecap="round" pathLength="100" stroke-dasharray="18 100" opacity="0" data-run="1.5"/>
+        <rect x="425" y="210" width="354" height="68" rx="9" fill="#00a88c" fill-opacity="0.075" stroke="#00a88c" stroke-opacity=".55" data-beat="2"/>
+        <text x="602.0" y="238" font-size="17" font-weight="600" fill="#0f1729" text-anchor="middle">控件模式 / SendInput</text>
+        <text x="602.0" y="261" font-size="14" font-weight="500" fill="#526582" text-anchor="middle">校验焦点、权限和窗口位置</text>
+        <path d="M602 279v18H400v14" fill="none" stroke="#94a9c4" stroke-width="1.6" marker-end="url(#mac-first-tip)"/><path d="M602 279v18H400v14" fill="none" stroke="#00a88c" stroke-width="3" stroke-linecap="round" pathLength="100" stroke-dasharray="18 100" opacity="0" data-run="2.6"/>
+        <rect x="190" y="314" width="420" height="43" rx="9" fill="#8056db" fill-opacity="0.075" stroke="#8056db" stroke-opacity=".55" data-beat="3"/>
+        <text x="400.0" y="340.5" font-size="15" font-weight="600" fill="#0f1729" text-anchor="middle">核对文件名、路径与本次写入结果</text>
+      </svg>
+    </div>
+    <p style="font-size:13px;color:var(--muted);margin:12px 0 0">两条路径展示可选接口。Windows 一侧是架构示例，OpenAI 尚未公开对应实现。 <a href="https://developer.apple.com/documentation/screencapturekit" title="Apple · ScreenCaptureKit" target="_blank" rel="noopener noreferrer">[P02]</a> <a href="https://developer.apple.com/documentation/applicationservices/axuielement_h" title="Apple · AXUIElement" target="_blank" rel="noopener noreferrer">[P03]</a> <a href="https://learn.microsoft.com/en-us/windows/uwp/audio-video-camera/screen-capture" title="Microsoft · Windows.Graphics.Capture" target="_blank" rel="noopener noreferrer">[P05]</a> <a href="https://learn.microsoft.com/en-us/dotnet/framework/ui-automation/ui-automation-overview" title="Microsoft · UI Automation" target="_blank" rel="noopener noreferrer">[P07]</a> <a href="https://learn.microsoft.com/en-us/windows/win32/api/winuser/nf-winuser-sendinput" title="Microsoft · SendInput" target="_blank" rel="noopener noreferrer">[P08]</a> <a href="https://developer.apple.com/documentation/coregraphics/cgevent" title="Apple · CGEvent" target="_blank" rel="noopener noreferrer">[P16]</a></p>
+  </div>
+  <h3>35.2 哪个平台更难做</h3>
+  <p><span class="ev ev-infer">🧠 推断</span>如果首发只覆盖一组经过验证的 Mac，团队可以先固定采集、编码和权限流程。若 Windows 版同时覆盖混合显卡、不同缩放模式和企业受管桌面，需要验证的组合就会增加。这能解释工程成本，却不足以证明产品团队为何选择 Mac。</p>
+<table><thead><tr><th>比较条件</th><th>主要变量</th><th>可验证的判断</th></tr></thead><tbody>
+<tr><td>同一截图、同一指令</td><td>模型与输入分辨率</td><td>隔离视觉定位误差，不能据此比较系统执行能力</td></tr>
+<tr><td>同一网页、相同浏览器版本</td><td>浏览器接口与系统弹窗</td><td>页面内差异可能很小，另存为对话框仍需单测</td></tr>
+<tr><td>原生应用与定制控件混用</td><td>辅助功能覆盖、权限、缩放</td><td>按应用分别统计成功率和人工接管次数</td></tr>
+<tr><td>有稳定对象接口的企业软件</td><td>接口覆盖与组织授权</td><td>Windows 端可能少走多次界面操作，见 <a href="#enterprise-cua">第 41 章</a></td></tr>
+</tbody></table>
+  <p><span class="ev ev-hard">🔒 实锤</span>本报告的客户端样本来自 Mac。<a href="#arch">第 01 章</a>记录了进程与授权的关系，<a href="#evidence">附录 E</a>列出了 Apple 平台的框架和运行时记录。日志中出现过 <code>IntelligenceFragmentCollector</code>。</p>
+  <p><span class="ev ev-infer">🧠 推断</span>这些片段可能补充了控件树的语义信息。仅凭收集器日志，还无法确认谁发起了请求、哪些数据进入了模型，或是否提升了定位准确率。详见<a href="#ax">第 05 章</a>。</p>
+
+  <p>以下章节将平台文档、算例与建议架构分开标注，未对两端做同条件性能实测。</p>
+  <h3>35.3 Apple Silicon 统一内存与视频处理链路</h3>
+  <p>一张 3,840 × 2,160 的画面，按每像素 4 字节的 BGRA 计算，紧密排列时占 33.18 MB。每秒 30 帧，如果每帧额外完整复制一次，每秒要搬运约 995 MB 的图像数据。这里按十进制计算，未计行对齐和读写两端的总流量，也与压缩后的网络码率无关。</p>
+  <p><span class="ev ev-public">📖 官方公开</span>Apple Silicon 的 CPU 和 GPU 共享物理内存池。Windows 设备也有统一内存架构，还可能配备独立显卡，或由不同显卡分别承担显示与处理任务。决定一帧如何传递的关键是采集和编码能否使用同一份资源。<a href="https://www.apple.com/newsroom/2020/11/apple-unleashes-m1/" title="Apple · M1" target="_blank" rel="noopener noreferrer">[P19]</a> <a href="https://learn.microsoft.com/en-us/windows/win32/api/d3d12/ne-d3d12-d3d12_heap_type" title="Microsoft · D3D12 Heap Types" target="_blank" rel="noopener noreferrer">[P20]</a> <a href="https://learn.microsoft.com/en-us/windows-hardware/drivers/display/using-cross-adapter-resources-in-a-hybrid-system" title="Microsoft · Cross-Adapter Resources" target="_blank" rel="noopener noreferrer">[P21]</a></p>
+  <div class="fig">
+    <div class="fig-title">▸ 同一帧在三种硬件配置中如何传递</div>
+    <div class="flow-scroll">
+      <svg data-skip-terms data-flow="frame-memory" data-interval="660" role="img" aria-label="同一帧在三种硬件配置中如何传递" viewBox="0 0 800 322" xmlns="http://www.w3.org/2000/svg">
+        <desc>箭头表示资源交接。跨设备时可能经过共享资源、复制或等待同步，具体路径由设备、驱动和缓冲区格式决定。</desc>
+        <defs><marker id="frame-memory-tip" viewBox="0 0 8 8" markerWidth="6" markerHeight="6" refX="7" refY="4" orient="auto"><path d="M0 0L8 4L0 8Z" fill="#8397b4"/></marker></defs>
+        <text x="12" y="27" font-size="17" font-weight="700" fill="#0f1729" text-anchor="start">共享内存 · Apple Silicon 示例</text>
+        <text x="786" y="27" font-size="14" font-weight="500" fill="#526582" text-anchor="end">格式兼容时可复用</text>
+        <rect x="12" y="42" width="195" height="51" rx="9" fill="#0a84ff" fill-opacity="0.075" stroke="#0a84ff" stroke-opacity=".55" data-beat="0.0"/>
+        <text x="109.5" y="72.5" font-size="15" font-weight="600" fill="#0f1729" text-anchor="middle">采集帧</text>
+        <path d="M208 67h50" fill="none" stroke="#94a9c4" stroke-width="1.6" marker-end="url(#frame-memory-tip)"/><path d="M208 67h50" fill="none" stroke="#0a84ff" stroke-width="3" stroke-linecap="round" pathLength="100" stroke-dasharray="18 100" opacity="0" data-run="0.3"/>
+        <rect x="262" y="42" width="276" height="51" rx="9" fill="#0a84ff" fill-opacity="0.075" stroke="#0a84ff" stroke-opacity=".55" data-beat="0.65"/>
+        <text x="400.0" y="72.5" font-size="15" font-weight="600" fill="#0f1729" text-anchor="middle">共享像素缓冲区</text>
+        <path d="M539 67h50" fill="none" stroke="#94a9c4" stroke-width="1.6" marker-end="url(#frame-memory-tip)"/><path d="M539 67h50" fill="none" stroke="#0a84ff" stroke-width="3" stroke-linecap="round" pathLength="100" stroke-dasharray="18 100" opacity="0" data-run="0.95"/>
+        <rect x="593" y="42" width="195" height="51" rx="9" fill="#0a84ff" fill-opacity="0.075" stroke="#0a84ff" stroke-opacity=".55" data-beat="1.3"/>
+        <text x="690.5" y="72.5" font-size="15" font-weight="600" fill="#0f1729" text-anchor="middle">编码器读取</text>
+        <text x="12" y="134" font-size="17" font-weight="700" fill="#0f1729" text-anchor="start">独立显存 · 同一块 GPU</text>
+        <text x="786" y="134" font-size="14" font-weight="500" fill="#526582" text-anchor="end">可避免回传至主存</text>
+        <rect x="12" y="149" width="195" height="51" rx="9" fill="#00a88c" fill-opacity="0.075" stroke="#00a88c" stroke-opacity=".55" data-beat="1.7"/>
+        <text x="109.5" y="179.5" font-size="15" font-weight="600" fill="#0f1729" text-anchor="middle">捕获纹理</text>
+        <path d="M208 174h50" fill="none" stroke="#94a9c4" stroke-width="1.6" marker-end="url(#frame-memory-tip)"/><path d="M208 174h50" fill="none" stroke="#00a88c" stroke-width="3" stroke-linecap="round" pathLength="100" stroke-dasharray="18 100" opacity="0" data-run="2.0"/>
+        <rect x="262" y="149" width="276" height="51" rx="9" fill="#00a88c" fill-opacity="0.075" stroke="#00a88c" stroke-opacity=".55" data-beat="2.35"/>
+        <text x="400.0" y="179.5" font-size="15" font-weight="600" fill="#0f1729" text-anchor="middle">显存内处理</text>
+        <path d="M539 174h50" fill="none" stroke="#94a9c4" stroke-width="1.6" marker-end="url(#frame-memory-tip)"/><path d="M539 174h50" fill="none" stroke="#00a88c" stroke-width="3" stroke-linecap="round" pathLength="100" stroke-dasharray="18 100" opacity="0" data-run="2.65"/>
+        <rect x="593" y="149" width="195" height="51" rx="9" fill="#00a88c" fill-opacity="0.075" stroke="#00a88c" stroke-opacity=".55" data-beat="3.0"/>
+        <text x="690.5" y="179.5" font-size="15" font-weight="600" fill="#0f1729" text-anchor="middle">同卡编码</text>
+        <text x="12" y="241" font-size="17" font-weight="700" fill="#0f1729" text-anchor="start">混合显卡 · 跨设备示例</text>
+        <text x="786" y="241" font-size="14" font-weight="500" fill="#526582" text-anchor="end">需协调资源与同步</text>
+        <rect x="12" y="256" width="195" height="51" rx="9" fill="#8056db" fill-opacity="0.075" stroke="#8056db" stroke-opacity=".55" data-beat="3.4"/>
+        <text x="109.5" y="286.5" font-size="15" font-weight="600" fill="#0f1729" text-anchor="middle">GPU A 采集</text>
+        <path d="M208 281h50" fill="none" stroke="#94a9c4" stroke-width="1.6" marker-end="url(#frame-memory-tip)"/><path d="M208 281h50" fill="none" stroke="#8056db" stroke-width="3" stroke-linecap="round" pathLength="100" stroke-dasharray="18 100" opacity="0" data-run="3.6999999999999997"/>
+        <rect x="262" y="256" width="276" height="51" rx="9" fill="#8056db" fill-opacity="0.075" stroke="#8056db" stroke-opacity=".55" data-beat="4.05"/>
+        <text x="400.0" y="286.5" font-size="15" font-weight="600" fill="#0f1729" text-anchor="middle">跨适配器共享或复制</text>
+        <path d="M539 281h50" fill="none" stroke="#94a9c4" stroke-width="1.6" marker-end="url(#frame-memory-tip)"/><path d="M539 281h50" fill="none" stroke="#8056db" stroke-width="3" stroke-linecap="round" pathLength="100" stroke-dasharray="18 100" opacity="0" data-run="4.35"/>
+        <rect x="593" y="256" width="195" height="51" rx="9" fill="#8056db" fill-opacity="0.075" stroke="#8056db" stroke-opacity=".55" data-beat="4.7"/>
+        <text x="690.5" y="286.5" font-size="15" font-weight="600" fill="#0f1729" text-anchor="middle">GPU B 编码</text>
+      </svg>
+    </div>
+    <p style="font-size:13px;color:var(--muted);margin:12px 0 0">箭头表示资源交接。跨设备时可能经过共享资源、复制或等待同步，具体路径由设备、驱动和缓冲区格式决定。 <a href="https://www.apple.com/newsroom/2020/11/apple-unleashes-m1/" title="Apple · M1" target="_blank" rel="noopener noreferrer">[P19]</a> <a href="https://learn.microsoft.com/en-us/windows/win32/api/d3d12/ne-d3d12-d3d12_heap_type" title="Microsoft · D3D12 Heap Types" target="_blank" rel="noopener noreferrer">[P20]</a> <a href="https://learn.microsoft.com/en-us/windows-hardware/drivers/display/using-cross-adapter-resources-in-a-hybrid-system" title="Microsoft · Cross-Adapter Resources" target="_blank" rel="noopener noreferrer">[P21]</a></p>
+  </div>
+  <p><span class="ev ev-eng">📐 工程常识</span>“零拷贝”需要指明省去的是哪次复制。如果编码器需要 NV12，而采集得到 BGRA，流程中仍需颜色转换，可能写入另一块缓冲区。要判断这一步是否拖慢操作，可以固定分辨率和帧率，分别测量纹理传递、格式转换、编码排队和编码完成时间。现有材料无法确认 Skydive 全程零拷贝。</p>
+  <h3>35.4 Windows 硬件组合与兼容性测试矩阵</h3>
+  <p>假设测试团队要验证一次“导出月报”。窗口从笔记本移到外接屏后，采集设备、缩放系数和控件位置都可能变化。将硬件路径、显示布局和驱动版本分开记录，可以区分跨卡传输延迟与坐标换算错误。</p>
+  <div class="fig">
+    <div class="fig-title">▸ 改变测试范围，查看组合数量</div>
+    <div class="flow-scroll">
+      <svg data-skip-terms data-flow="gpu-matrix" data-interval="660" role="img" aria-label="改变测试范围，查看组合数量" viewBox="0 0 800 302" xmlns="http://www.w3.org/2000/svg">
+        <desc>每格代表一条硬件路径与一种显示布局的交叉组合。组数取决于每种配置要覆盖的驱动版本数。淡色格表示本轮未选。</desc>
+        <defs><marker id="gpu-matrix-tip" viewBox="0 0 8 8" markerWidth="6" markerHeight="6" refX="7" refY="4" orient="auto"><path d="M0 0L8 4L0 8Z" fill="#8397b4"/></marker></defs>
+        <text x="300" y="28" font-size="16" font-weight="600" fill="#0f1729" text-anchor="middle">单屏 100%</text>
+        <text x="490" y="28" font-size="16" font-weight="600" fill="#0f1729" text-anchor="middle">双屏同缩放</text>
+        <text x="680" y="28" font-size="16" font-weight="600" fill="#0f1729" text-anchor="middle">双屏混合缩放</text>
+        <text x="15" y="83" font-size="16" font-weight="600" fill="#0f1729" text-anchor="start">集显处理</text>
+        <g class="gpu-cell" data-row="0" data-col="0">
+        <rect x="218" y="49" width="164" height="52" rx="9" fill="#0a84ff" fill-opacity="0.075" stroke="#0a84ff" stroke-opacity=".55" data-beat="0.0"/>
+        <text x="300" y="81" text-anchor="middle" font-size="16" font-weight="600" fill="#0f1729">2 组</text></g>
+        <g class="gpu-cell" data-row="0" data-col="1">
+        <rect x="408" y="49" width="164" height="52" rx="9" fill="#0a84ff" fill-opacity="0.075" stroke="#0a84ff" stroke-opacity=".55" data-beat="0.45"/>
+        <text x="490" y="81" text-anchor="middle" font-size="16" font-weight="600" fill="#0f1729">2 组</text></g>
+        <g class="gpu-cell" data-row="0" data-col="2">
+        <rect x="598" y="49" width="164" height="52" rx="9" fill="#0a84ff" fill-opacity="0.075" stroke="#0a84ff" stroke-opacity=".55" data-beat="0.9"/>
+        <text x="680" y="81" text-anchor="middle" font-size="16" font-weight="600" fill="#0f1729">2 组</text></g>
+        <text x="15" y="148" font-size="16" font-weight="600" fill="#0f1729" text-anchor="start">独显同卡</text>
+        <g class="gpu-cell" data-row="1" data-col="0">
+        <rect x="218" y="114" width="164" height="52" rx="9" fill="#00a88c" fill-opacity="0.075" stroke="#00a88c" stroke-opacity=".55" data-beat="1.0"/>
+        <text x="300" y="146" text-anchor="middle" font-size="16" font-weight="600" fill="#0f1729">2 组</text></g>
+        <g class="gpu-cell" data-row="1" data-col="1">
+        <rect x="408" y="114" width="164" height="52" rx="9" fill="#00a88c" fill-opacity="0.075" stroke="#00a88c" stroke-opacity=".55" data-beat="1.45"/>
+        <text x="490" y="146" text-anchor="middle" font-size="16" font-weight="600" fill="#0f1729">2 组</text></g>
+        <g class="gpu-cell" data-row="1" data-col="2">
+        <rect x="598" y="114" width="164" height="52" rx="9" fill="#00a88c" fill-opacity="0.075" stroke="#00a88c" stroke-opacity=".55" data-beat="1.9"/>
+        <text x="680" y="146" text-anchor="middle" font-size="16" font-weight="600" fill="#0f1729">2 组</text></g>
+        <text x="15" y="213" font-size="16" font-weight="600" fill="#0f1729" text-anchor="start">跨显卡处理</text>
+        <g class="gpu-cell" data-row="2" data-col="0">
+        <rect x="218" y="179" width="164" height="52" rx="9" fill="#8056db" fill-opacity="0.075" stroke="#8056db" stroke-opacity=".55" data-beat="2.0"/>
+        <text x="300" y="211" text-anchor="middle" font-size="16" font-weight="600" fill="#0f1729">2 组</text></g>
+        <g class="gpu-cell" data-row="2" data-col="1">
+        <rect x="408" y="179" width="164" height="52" rx="9" fill="#8056db" fill-opacity="0.075" stroke="#8056db" stroke-opacity=".55" data-beat="2.45"/>
+        <text x="490" y="211" text-anchor="middle" font-size="16" font-weight="600" fill="#0f1729">2 组</text></g>
+        <g class="gpu-cell" data-row="2" data-col="2">
+        <rect x="598" y="179" width="164" height="52" rx="9" fill="#8056db" fill-opacity="0.075" stroke="#8056db" stroke-opacity=".55" data-beat="2.9"/>
+        <text x="680" y="211" text-anchor="middle" font-size="16" font-weight="600" fill="#0f1729">2 组</text></g>
+        <text id="gpu-total" x="400" y="282" text-anchor="middle" font-size="19" font-weight="700" fill="#0f1729">3 × 3 × 2 = 18 组</text>
+      </svg>
+    </div>
+    <p style="font-size:13px;color:var(--muted);margin:12px 0 0">每格代表一条硬件路径与一种显示布局的交叉组合。组数取决于每种配置要覆盖的驱动版本数。淡色格表示本轮未选。 </p>
+  </div>
+  <div id="gpu-options" data-skip-terms style="display:flex;flex-wrap:wrap;gap:8px 20px;font-size:14px">
+    <label><input type="checkbox" checked> 包含跨显卡处理</label>
+    <label><input type="checkbox" checked> 包含混合缩放</label>
+    <label><input type="checkbox" checked> 对比两版驱动</label>
+  </div>
+  <p id="gpu-summary" aria-live="polite"></p>
+  <p><span class="ev ev-eng">📐 工程常识</span>上图假定每种组合都可配置。实际测试应剔除设备不支持的组合，并注明原因。每组用同一份报表，记录窗口切换后的首帧耗时、点击偏差和导出结果。若单屏通过而混合缩放失败，可先检查<a href="#dpi-map">第 39 章的坐标映射</a>。这张图展示测试规模，不能据此计算 Windows 比 Mac 多花多少工时。</p>
+  <h3>35.5 OpenAI 的桌面产品演进与平台选择</h3>
+<table><thead><tr><th>时间</th><th>公开记录</th><th>能说明什么</th></tr></thead><tbody>
+<tr><td>2024 年 5 月</td><td>OpenAI 发布 Mac 版 ChatGPT。<a href="https://openai.com/index/gpt-4o-and-more-tools-to-chatgpt-free/" title="OpenAI · GPT-4o 与 Mac 客户端" target="_blank" rel="noopener noreferrer">[P22]</a></td><td>Mac 上已有独立桌面入口</td></tr>
+<tr><td>2024 年 10 月</td><td>Windows 版 ChatGPT 开放早期版本。<a href="https://help.openai.com/en/articles/10003026-windows-app-release-notes" title="OpenAI · Windows 发布记录" target="_blank" rel="noopener noreferrer">[P23]</a></td><td>Windows 桌面端早于 Skydive 存在</td></tr>
+<tr><td>2024 年 11 月</td><td>Mac 版 Work with Apps 开始读取部分编程应用的内容。<a href="https://help.openai.com/en/articles/9703738-chatgpt-macos-app-release-notes" title="OpenAI · macOS 发布记录" target="_blank" rel="noopener noreferrer">[P24]</a></td><td>读取应用上下文与执行鼠标操作是两种能力</td></tr>
+<tr><td>2026 年 2–3 月</td><td>Codex 桌面应用 2 月 2 日在 macOS 发布，3 月 4 日扩展到 Windows。<a href="https://openai.com/index/introducing-the-codex-app/" title="OpenAI · Introducing the Codex app" target="_blank" rel="noopener noreferrer">[P25]</a></td><td>另一个产品也曾分平台上线</td></tr>
+<tr><td>2026 年 12 月</td><td>Skydive 在 Mac 上逐步开放，公告提到 Windows 版正在开发。<a href="https://openai.com/index/meet-skydive/" title="OpenAI · Meet Skydive" target="_blank" rel="noopener noreferrer">[P01]</a></td><td>公告未给出 Windows 上线日期或首发平台的决策依据</td></tr>
+</tbody></table>  <p><span class="ev ev-infer">🧠 推断</span>过往 Mac 客户端的应用集成经验可能降低了首批开发和验证成本。分批发布也方便团队先处理一组用户的反馈。公开时间线无法说明团队实际复用了多少代码，更无法推导训练数据的平台占比、付费用户分布或商业优先级。</p>
+  <p>如果要判断差异出在模型还是系统，可以先让同一模型对两端的配对截图做定位，再在真机上执行。定位正确却导出失败时，分别检查焦点、权限、坐标和保存回执。这样的对照比单看首发顺序更能解释难点。</p>
+
+  <p><a href="#os-files">附录 H · 接口、选型与兼容性测试</a></p>
+</section>
+
+<!-- 36 SCREEN CAPTURE -->
+<section id="capture-os" data-os>
+  <h2>36 · 屏幕采集、图形系统与硬件编码</h2>
+  <h3>36.1 窗口变了，编码器拿到的是哪一帧</h3>
+  <p><span class="ev ev-public">📖 官方公开</span>ScreenCaptureKit 可按显示器、应用或窗口选择采集内容。Windows.Graphics.Capture 能从窗口或显示器获取帧。DXGI Desktop Duplication 则按显示输出提供桌面图像及移动区域、更新区域等信息。选定一个窗口和截取整块屏幕后再裁剪，能看到的内容不同。<a href="https://developer.apple.com/documentation/screencapturekit" title="Apple · ScreenCaptureKit" target="_blank" rel="noopener noreferrer">[P02]</a> <a href="https://learn.microsoft.com/en-us/windows/uwp/audio-video-camera/screen-capture" title="Microsoft · Windows.Graphics.Capture" target="_blank" rel="noopener noreferrer">[P05]</a> <a href="https://learn.microsoft.com/en-us/windows/win32/direct3ddxgi/desktop-dup-api" title="Microsoft · Desktop Duplication" target="_blank" rel="noopener noreferrer">[P06]</a></p>
+  <div class="fig">
+    <div class="fig-title">▸ 两条采集路径与一帧的等待时间</div>
+    <div class="flow-scroll">
+      <svg data-skip-terms data-flow="capture-os" data-interval="660" role="img" aria-label="两条采集路径与一帧的等待时间" viewBox="0 0 800 320" xmlns="http://www.w3.org/2000/svg">
+        <desc>下方按毫秒等比例绘制，数字为串行算例。上方两行不代表实测快慢，是否走硬件编码还要查看实际选择的编码器。</desc>
+        <defs><marker id="capture-os-tip" viewBox="0 0 8 8" markerWidth="6" markerHeight="6" refX="7" refY="4" orient="auto"><path d="M0 0L8 4L0 8Z" fill="#8397b4"/></marker></defs>
+        <rect x="12" y="12" width="236" height="68" rx="9" fill="#0a84ff" fill-opacity="0.075" stroke="#0a84ff" stroke-opacity=".55" data-beat="0"/>
+        <text x="130.0" y="40" font-size="17" font-weight="600" fill="#0f1729" text-anchor="middle">macOS</text>
+        <text x="130.0" y="63" font-size="14" font-weight="500" fill="#526582" text-anchor="middle">选择应用或窗口</text>
+        <path d="M249 46h30" fill="none" stroke="#94a9c4" stroke-width="1.6" marker-end="url(#capture-os-tip)"/><path d="M249 46h30" fill="none" stroke="#0a84ff" stroke-width="3" stroke-linecap="round" pathLength="100" stroke-dasharray="18 100" opacity="0" data-run="0.45"/>
+        <rect x="282" y="12" width="236" height="68" rx="9" fill="#0a84ff" fill-opacity="0.075" stroke="#0a84ff" stroke-opacity=".55" data-beat="1"/>
+        <text x="400.0" y="40" font-size="17" font-weight="600" fill="#0f1729" text-anchor="middle">ScreenCaptureKit</text>
+        <text x="400.0" y="63" font-size="14" font-weight="500" fill="#526582" text-anchor="middle">取得带时间信息的帧</text>
+        <path d="M519 46h30" fill="none" stroke="#94a9c4" stroke-width="1.6" marker-end="url(#capture-os-tip)"/><path d="M519 46h30" fill="none" stroke="#0a84ff" stroke-width="3" stroke-linecap="round" pathLength="100" stroke-dasharray="18 100" opacity="0" data-run="1.45"/>
+        <rect x="552" y="12" width="236" height="68" rx="9" fill="#0a84ff" fill-opacity="0.075" stroke="#0a84ff" stroke-opacity=".55" data-beat="2"/>
+        <text x="670.0" y="40" font-size="17" font-weight="600" fill="#0f1729" text-anchor="middle">VideoToolbox</text>
+        <text x="670.0" y="63" font-size="14" font-weight="500" fill="#526582" text-anchor="middle">提交编码任务</text>
+        <rect x="12" y="110" width="236" height="68" rx="9" fill="#00a88c" fill-opacity="0.075" stroke="#00a88c" stroke-opacity=".55" data-beat="0"/>
+        <text x="130.0" y="138" font-size="17" font-weight="600" fill="#0f1729" text-anchor="middle">Windows</text>
+        <text x="130.0" y="161" font-size="14" font-weight="500" fill="#526582" text-anchor="middle">选择显示器或窗口</text>
+        <path d="M249 144h30" fill="none" stroke="#94a9c4" stroke-width="1.6" marker-end="url(#capture-os-tip)"/><path d="M249 144h30" fill="none" stroke="#00a88c" stroke-width="3" stroke-linecap="round" pathLength="100" stroke-dasharray="18 100" opacity="0" data-run="0.45"/>
+        <rect x="282" y="110" width="236" height="68" rx="9" fill="#00a88c" fill-opacity="0.075" stroke="#00a88c" stroke-opacity=".55" data-beat="1"/>
+        <text x="400.0" y="138" font-size="17" font-weight="600" fill="#0f1729" text-anchor="middle">Graphics Capture</text>
+        <text x="400.0" y="161" font-size="14" font-weight="500" fill="#526582" text-anchor="middle">从帧池取出纹理</text>
+        <path d="M519 144h30" fill="none" stroke="#94a9c4" stroke-width="1.6" marker-end="url(#capture-os-tip)"/><path d="M519 144h30" fill="none" stroke="#00a88c" stroke-width="3" stroke-linecap="round" pathLength="100" stroke-dasharray="18 100" opacity="0" data-run="1.45"/>
+        <rect x="552" y="110" width="236" height="68" rx="9" fill="#00a88c" fill-opacity="0.075" stroke="#00a88c" stroke-opacity=".55" data-beat="2"/>
+        <text x="670.0" y="138" font-size="17" font-weight="600" fill="#0f1729" text-anchor="middle">Media Foundation</text>
+        <text x="670.0" y="161" font-size="14" font-weight="500" fill="#526582" text-anchor="middle">交给编码变换组件</text>
+        <text x="12" y="215" font-size="16" font-weight="700" fill="#0f1729" text-anchor="start">单帧耗时示例 · 从采集到可发送</text>
+        <rect x="12" y="233" width="194" height="48" rx="9" fill="#0a84ff" fill-opacity="0.075" stroke="#0a84ff" stroke-opacity=".55" data-beat="3"/>
+        <text x="109.0" y="262.0" font-size="15" font-weight="600" fill="#0f1729" text-anchor="middle">等待帧  8 ms</text>
+        <rect x="206" y="233" width="97" height="48" rx="9" fill="#8056db" fill-opacity="0.075" stroke="#8056db" stroke-opacity=".55" data-beat="4"/>
+        <text x="254.5" y="262.0" font-size="15" font-weight="600" fill="#0f1729" text-anchor="middle">复制 4 ms</text>
+        <rect x="303" y="233" width="340" height="48" rx="9" fill="#d97706" fill-opacity="0.075" stroke="#d97706" stroke-opacity=".55" data-beat="5"/>
+        <text x="473.0" y="262.0" font-size="15" font-weight="600" fill="#0f1729" text-anchor="middle">排队  14 ms</text>
+        <rect x="643" y="233" width="145" height="48" rx="9" fill="#00a88c" fill-opacity="0.075" stroke="#00a88c" stroke-opacity=".55" data-beat="6"/>
+        <text x="715.5" y="262.0" font-size="15" font-weight="600" fill="#0f1729" text-anchor="middle">编码  6 ms</text>
+        <text x="788" y="309" font-size="15" font-weight="600" fill="#526582" text-anchor="end">总计 32 ms</text>
+      </svg>
+    </div>
+    <p style="font-size:13px;color:var(--muted);margin:12px 0 0">下方按毫秒等比例绘制，数字为串行算例。上方两行不代表实测快慢，是否走硬件编码还要查看实际选择的编码器。 <a href="https://developer.apple.com/documentation/screencapturekit" title="Apple · ScreenCaptureKit" target="_blank" rel="noopener noreferrer">[P02]</a> <a href="https://developer.apple.com/documentation/videotoolbox" title="Apple · Video Toolbox" target="_blank" rel="noopener noreferrer">[P04]</a> <a href="https://learn.microsoft.com/en-us/windows/uwp/audio-video-camera/screen-capture" title="Microsoft · Windows.Graphics.Capture" target="_blank" rel="noopener noreferrer">[P05]</a> <a href="https://learn.microsoft.com/en-us/windows/win32/medfound/media-foundation-transforms" title="Microsoft · Media Foundation Transforms" target="_blank" rel="noopener noreferrer">[P17]</a></p>
+  </div>
+  <h3>36.2 为什么要单独记录排队时间</h3>
+  <p><span class="ev ev-eng">📐 工程常识</span>按 30 帧/秒采集，相邻帧相隔约 33.3 ms。若队列里积压了三个帧间隔，画面在进入推理前就已落后约 100 ms。把编码从 6 ms 降到 3 ms，只能省下 3 ms。</p>
+  <p>诊断时给同一帧记录采集、出队、编码完成和动作生效四个时刻。在同一单调时钟下，用动作生效时刻减去采集时刻，得到<a href="#world-dynamics">第 32 章的观测年龄</a>。窗口缩放或采集源变化后，要一并更新图像尺寸和坐标变换。</p>
+  <p><span class="ev ev-hard">🔒 实锤</span><a href="#ax">第 05 章</a>的日志记录了一次输出目标缺失时的丢帧。<a href="#privacy">第 20 章</a>列出了 VideoToolbox。</p>
+  <p><span class="ev ev-eng">📐 工程常识</span>要验证客户端是否主动淘汰旧帧，可对照<a href="#timing">第 03 章</a>的采集、渲染估计和封装时刻，另外记录队列深度与丢弃原因。仅有异常日志，无法把延迟改善归因于主动丢帧。<a href="#trajectory-data">第 33 章</a>也把采集和执行时刻分开记录。</p>
+
+  <p><a href="#os-files">附录 H · 接口、选型与兼容性测试</a></p>
+</section>
+
+<!-- 37 UI GROUNDING -->
+<section id="ui-grounding" data-os>
+  <h2>37 · Accessibility、UI Automation 与 GUI Grounding</h2>
+  <h3>37.1 把“导出”定位到正确的窗口</h3>
+  <p>主窗口和预览浮窗都可能有一个“导出”按钮。视觉定位（GUI Grounding）给出画面中的候选区域，辅助功能树则有机会提供所属窗口、控件角色、名称和可执行动作。先确定用户指的是哪份报表，才能消除同名按钮的歧义。</p>
+  <div class="fig">
+    <div class="fig-title">▸ 同一个按钮的两种控件描述</div>
+    <div class="flow-scroll">
+      <svg data-skip-terms data-flow="ui-grounding" data-interval="660" role="img" aria-label="同一个按钮的两种控件描述" viewBox="0 0 800 366" xmlns="http://www.w3.org/2000/svg">
+        <desc>属性和动作仅为示例。自绘按钮可能没有可用节点，标准按钮也需要先查询是否支持对应动作。</desc>
+        <defs><marker id="ui-grounding-tip" viewBox="0 0 8 8" markerWidth="6" markerHeight="6" refX="7" refY="4" orient="auto"><path d="M0 0L8 4L0 8Z" fill="#8397b4"/></marker></defs>
+        <rect x="12" y="12" width="776" height="54" rx="9" fill="#8056db" fill-opacity="0.075" stroke="#8056db" stroke-opacity=".55" data-beat="0"/>
+        <text x="400.0" y="44.0" font-size="15" font-weight="600" fill="#0f1729" text-anchor="middle">月报.xlsx　 /　 预览窗口　 /　 导出</text>
+        <text x="200" y="100" font-size="17" font-weight="600" fill="#0a84ff" text-anchor="middle">macOS · AX</text>
+        <rect x="12" y="118" width="376" height="42" rx="9" fill="#0a84ff" fill-opacity="0.075" stroke="#0a84ff" stroke-opacity=".55" data-beat="1"/>
+        <text x="200.0" y="144.0" font-size="15" font-weight="600" fill="#0f1729" text-anchor="middle">AXRole = AXButton</text>
+        <path d="M200 161v14" fill="none" stroke="#94a9c4" stroke-width="1.6" marker-end="url(#ui-grounding-tip)"/><path d="M200 161v14" fill="none" stroke="#0a84ff" stroke-width="3" stroke-linecap="round" pathLength="100" stroke-dasharray="18 100" opacity="0" data-run="1.5"/>
+        <rect x="12" y="177" width="376" height="42" rx="9" fill="#0a84ff" fill-opacity="0.075" stroke="#0a84ff" stroke-opacity=".55" data-beat="2"/>
+        <text x="200.0" y="203.0" font-size="15" font-weight="600" fill="#0f1729" text-anchor="middle">AXTitle = 导出</text>
+        <path d="M200 220v14" fill="none" stroke="#94a9c4" stroke-width="1.6" marker-end="url(#ui-grounding-tip)"/><path d="M200 220v14" fill="none" stroke="#0a84ff" stroke-width="3" stroke-linecap="round" pathLength="100" stroke-dasharray="18 100" opacity="0" data-run="2.5"/>
+        <rect x="12" y="236" width="376" height="42" rx="9" fill="#0a84ff" fill-opacity="0.075" stroke="#0a84ff" stroke-opacity=".55" data-beat="3"/>
+        <text x="200.0" y="262.0" font-size="15" font-weight="600" fill="#0f1729" text-anchor="middle">AXPress</text>
+        <path d="M200 279v15H400v14" fill="none" stroke="#94a9c4" stroke-width="1.6" marker-end="url(#ui-grounding-tip)"/><path d="M200 279v15H400v14" fill="none" stroke="#0a84ff" stroke-width="3" stroke-linecap="round" pathLength="100" stroke-dasharray="18 100" opacity="0" data-run="3.5"/>
+        <text x="600" y="100" font-size="17" font-weight="600" fill="#00a88c" text-anchor="middle">Windows · UIA</text>
+        <rect x="412" y="118" width="376" height="42" rx="9" fill="#00a88c" fill-opacity="0.075" stroke="#00a88c" stroke-opacity=".55" data-beat="1"/>
+        <text x="600.0" y="144.0" font-size="15" font-weight="600" fill="#0f1729" text-anchor="middle">ControlType = Button</text>
+        <path d="M600 161v14" fill="none" stroke="#94a9c4" stroke-width="1.6" marker-end="url(#ui-grounding-tip)"/><path d="M600 161v14" fill="none" stroke="#00a88c" stroke-width="3" stroke-linecap="round" pathLength="100" stroke-dasharray="18 100" opacity="0" data-run="1.5"/>
+        <rect x="412" y="177" width="376" height="42" rx="9" fill="#00a88c" fill-opacity="0.075" stroke="#00a88c" stroke-opacity=".55" data-beat="2"/>
+        <text x="600.0" y="203.0" font-size="15" font-weight="600" fill="#0f1729" text-anchor="middle">Name = 导出</text>
+        <path d="M600 220v14" fill="none" stroke="#94a9c4" stroke-width="1.6" marker-end="url(#ui-grounding-tip)"/><path d="M600 220v14" fill="none" stroke="#00a88c" stroke-width="3" stroke-linecap="round" pathLength="100" stroke-dasharray="18 100" opacity="0" data-run="2.5"/>
+        <rect x="412" y="236" width="376" height="42" rx="9" fill="#00a88c" fill-opacity="0.075" stroke="#00a88c" stroke-opacity=".55" data-beat="3"/>
+        <text x="600.0" y="262.0" font-size="15" font-weight="600" fill="#0f1729" text-anchor="middle">InvokePattern</text>
+        <path d="M600 279v15H400v14" fill="none" stroke="#94a9c4" stroke-width="1.6" marker-end="url(#ui-grounding-tip)"/><path d="M600 279v15H400v14" fill="none" stroke="#00a88c" stroke-width="3" stroke-linecap="round" pathLength="100" stroke-dasharray="18 100" opacity="0" data-run="3.5"/>
+        <rect x="212" y="311" width="376" height="42" rx="9" fill="#8056db" fill-opacity="0.075" stroke="#8056db" stroke-opacity=".55" data-beat="4"/>
+        <text x="400.0" y="337.0" font-size="15" font-weight="600" fill="#0f1729" text-anchor="middle">检查是否弹出预期的保存窗口</text>
+      </svg>
+    </div>
+    <p style="font-size:13px;color:var(--muted);margin:12px 0 0">属性和动作仅为示例。自绘按钮可能没有可用节点，标准按钮也需要先查询是否支持对应动作。 <a href="https://developer.apple.com/documentation/applicationservices/axuielement_h" title="Apple · AXUIElement" target="_blank" rel="noopener noreferrer">[P03]</a> <a href="https://learn.microsoft.com/en-us/dotnet/framework/ui-automation/ui-automation-overview" title="Microsoft · UI Automation" target="_blank" rel="noopener noreferrer">[P07]</a></p>
+  </div>
+  <h3>37.2 控件树缺了一层怎么办</h3>
+  <p><span class="ev ev-eng">📐 工程常识</span>先在目标窗口内查找可见且启用的候选，核对父节点与位置。若应用只暴露一张画布，可以把候选区域缩小到预览窗口，再做视觉定位。执行前复查遮挡和窗口边界。若两处候选仍然等价，就让用户选择。</p>
+  <p>评测时分开记录“目标控件是否出现在树中”“被选中的控件是否正确”和“操作后是否出现预期结果”。三个指标分别指向接口覆盖、定位能力和执行可靠性。</p>
+  <p>在<a href="#dsl">第 04 章</a>的指令示例中，<code>element_index</code> 用来引用控件，坐标可用于定位缺少可用节点的目标。<a href="#ax">第 05 章</a>列出了自绘界面、远程桌面等场景。</p>
+  <p><span class="ev ev-infer">🧠 推断</span>一种实现是把角色、标识符和树路径组合成键，再映射到编号。列表重排会改变路径，仅凭编号字段无法确定是否使用了哈希、跨帧匹配或会话内分配。差分传输的预算分析见<a href="#tokenize">第 23.4 节</a>。</p>
+
+  <p><a href="#os-files">附录 H · 接口、选型与兼容性测试</a></p>
+</section>
+
+<!-- 38 INPUT & PERMISSIONS -->
+<section id="input-safety" data-os>
+  <h2>38 · 输入注入、焦点管理与权限隔离</h2>
+  <h3>38.1 按钮看得见，为什么点不动</h3>
+  <p><span class="ev ev-public">📖 官方公开</span>macOS 分别管理屏幕录制与辅助功能访问。获准读取画面，并不自动获得控制其他应用的权限。Windows 端即使能看到目标窗口，普通进程通过 SendInput 合成输入时仍受用户界面特权隔离（UIPI）限制。<a href="https://support.apple.com/guide/mac-help/control-access-to-screen-and-system-audio-recording-mchld6aa7d23/mac" title="Apple · 屏幕与音频录制" target="_blank" rel="noopener noreferrer">[P18]</a> <a href="https://support.apple.com/guide/mac-help/allow-accessibility-apps-to-access-your-mac-mh43185/mac" title="Apple · 辅助功能授权" target="_blank" rel="noopener noreferrer">[P15]</a> <a href="https://learn.microsoft.com/en-us/windows/win32/api/winuser/nf-winuser-sendinput" title="Microsoft · SendInput" target="_blank" rel="noopener noreferrer">[P08]</a></p>
+  <div class="fig">
+    <div class="fig-title">▸ 执行前的三种处理结果</div>
+    <div class="flow-scroll">
+      <svg data-skip-terms data-flow="input-safety" data-interval="660" role="img" aria-label="执行前的三种处理结果" viewBox="0 0 800 294" xmlns="http://www.w3.org/2000/svg">
+        <desc>左、中两列展示权限受限的典型情况。只要用户接管或焦点变化，就应撤销待执行动作并重新观察。</desc>
+        <defs><marker id="input-safety-tip" viewBox="0 0 8 8" markerWidth="6" markerHeight="6" refX="7" refY="4" orient="auto"><path d="M0 0L8 4L0 8Z" fill="#8397b4"/></marker></defs>
+        <rect x="190" y="10" width="420" height="68" rx="9" fill="#8056db" fill-opacity="0.075" stroke="#8056db" stroke-opacity=".55" data-beat="0"/>
+        <text x="400.0" y="38" font-size="17" font-weight="600" fill="#0f1729" text-anchor="middle">执行前检查</text>
+        <text x="400.0" y="61" font-size="14" font-weight="500" fill="#526582" text-anchor="middle">目标仍在前台？用户是否已接管？</text>
+        <path d="M400 79v18H130v17" fill="none" stroke="#94a9c4" stroke-width="1.6" marker-end="url(#input-safety-tip)"/><path d="M400 79v18H130v17" fill="none" stroke="#8056db" stroke-width="3" stroke-linecap="round" pathLength="100" stroke-dasharray="18 100" opacity="0" data-run="0.5"/>
+        <path d="M400 79v18H400v17" fill="none" stroke="#94a9c4" stroke-width="1.6" marker-end="url(#input-safety-tip)"/><path d="M400 79v18H400v17" fill="none" stroke="#8056db" stroke-width="3" stroke-linecap="round" pathLength="100" stroke-dasharray="18 100" opacity="0" data-run="0.5"/>
+        <path d="M400 79v18H670v17" fill="none" stroke="#94a9c4" stroke-width="1.6" marker-end="url(#input-safety-tip)"/><path d="M400 79v18H670v17" fill="none" stroke="#8056db" stroke-width="3" stroke-linecap="round" pathLength="100" stroke-dasharray="18 100" opacity="0" data-run="0.5"/>
+        <rect x="12" y="116" width="236" height="68" rx="9" fill="#0a84ff" fill-opacity="0.075" stroke="#0a84ff" stroke-opacity=".55" data-beat="1"/>
+        <text x="130.0" y="144" font-size="17" font-weight="600" fill="#0f1729" text-anchor="middle">macOS</text>
+        <text x="130.0" y="167" font-size="14" font-weight="500" fill="#526582" text-anchor="middle">检查辅助功能授权</text>
+        <path d="M130 185v25" fill="none" stroke="#94a9c4" stroke-width="1.6" marker-end="url(#input-safety-tip)"/><path d="M130 185v25" fill="none" stroke="#0a84ff" stroke-width="3" stroke-linecap="round" pathLength="100" stroke-dasharray="18 100" opacity="0" data-run="1.6"/>
+        <rect x="12" y="213" width="236" height="68" rx="9" fill="#0a84ff" fill-opacity="0.075" stroke="#0a84ff" stroke-opacity=".55" data-beat="2"/>
+        <text x="130.0" y="241" font-size="17" font-weight="600" fill="#0f1729" text-anchor="middle">缺少授权</text>
+        <text x="130.0" y="264" font-size="14" font-weight="500" fill="#526582" text-anchor="middle">说明用途，交由用户决定</text>
+        <rect x="282" y="116" width="236" height="68" rx="9" fill="#d97706" fill-opacity="0.075" stroke="#d97706" stroke-opacity=".55" data-beat="1"/>
+        <text x="400.0" y="144" font-size="17" font-weight="600" fill="#0f1729" text-anchor="middle">Windows</text>
+        <text x="400.0" y="167" font-size="14" font-weight="500" fill="#526582" text-anchor="middle">核对输入权限边界</text>
+        <path d="M400 185v25" fill="none" stroke="#94a9c4" stroke-width="1.6" marker-end="url(#input-safety-tip)"/><path d="M400 185v25" fill="none" stroke="#d97706" stroke-width="3" stroke-linecap="round" pathLength="100" stroke-dasharray="18 100" opacity="0" data-run="1.6"/>
+        <rect x="282" y="213" width="236" height="68" rx="9" fill="#d97706" fill-opacity="0.075" stroke="#d97706" stroke-opacity=".55" data-beat="2"/>
+        <text x="400.0" y="241" font-size="17" font-weight="600" fill="#0f1729" text-anchor="middle">遇到提权提示</text>
+        <text x="400.0" y="264" font-size="14" font-weight="500" fill="#526582" text-anchor="middle">暂停并交还用户</text>
+        <rect x="552" y="116" width="236" height="68" rx="9" fill="#00a88c" fill-opacity="0.075" stroke="#00a88c" stroke-opacity=".55" data-beat="1"/>
+        <text x="670.0" y="144" font-size="17" font-weight="600" fill="#0f1729" text-anchor="middle">两端通用</text>
+        <text x="670.0" y="167" font-size="14" font-weight="500" fill="#526582" text-anchor="middle">目标稳定且允许操作</text>
+        <path d="M670 185v25" fill="none" stroke="#94a9c4" stroke-width="1.6" marker-end="url(#input-safety-tip)"/><path d="M670 185v25" fill="none" stroke="#00a88c" stroke-width="3" stroke-linecap="round" pathLength="100" stroke-dasharray="18 100" opacity="0" data-run="1.6"/>
+        <rect x="552" y="213" width="236" height="68" rx="9" fill="#00a88c" fill-opacity="0.075" stroke="#00a88c" stroke-opacity=".55" data-beat="2"/>
+        <text x="670.0" y="241" font-size="17" font-weight="600" fill="#0f1729" text-anchor="middle">执行一次</text>
+        <text x="670.0" y="264" font-size="14" font-weight="500" fill="#526582" text-anchor="middle">检查保存窗口与文件状态</text>
+      </svg>
+    </div>
+    <p style="font-size:13px;color:var(--muted);margin:12px 0 0">左、中两列展示权限受限的典型情况。只要用户接管或焦点变化，就应撤销待执行动作并重新观察。 <a href="https://learn.microsoft.com/en-us/windows/win32/api/winuser/nf-winuser-sendinput" title="Microsoft · SendInput" target="_blank" rel="noopener noreferrer">[P08]</a> <a href="https://learn.microsoft.com/en-us/windows/security/application-security/application-control/user-account-control/how-it-works" title="Microsoft · UAC" target="_blank" rel="noopener noreferrer">[P14]</a> <a href="https://support.apple.com/guide/mac-help/allow-accessibility-apps-to-access-your-mac-mh43185/mac" title="Apple · 辅助功能授权" target="_blank" rel="noopener noreferrer">[P15]</a></p>
+  </div>
+  <h3>38.2 没有回执时，避免重复提交</h3>
+  <p><span class="ev ev-public">📖 官方公开</span>UIPI 限制普通进程向更高完整性级别的目标注入输入。SendInput 返回值与 GetLastError 不能直接说明失败是否由 UIPI 引起。UAC 默认还可把提权提示切换到安全桌面，这与普通窗口失焦是两种不同情况。<a href="https://learn.microsoft.com/en-us/windows/win32/api/winuser/nf-winuser-sendinput" title="Microsoft · SendInput" target="_blank" rel="noopener noreferrer">[P08]</a> <a href="https://learn.microsoft.com/en-us/windows/security/application-security/application-control/user-account-control/how-it-works" title="Microsoft · UAC" target="_blank" rel="noopener noreferrer">[P14]</a></p>
+  <p><span class="ev ev-eng">📐 工程常识</span>导出后如果迟迟没看到新文件，先检查是否出现了覆盖确认框、保存窗口是否还在、目标文件是否已改变。结果尚不明确时保留“待核实”状态。尤其是发送邮件或提交订单，盲目重试会造成重复操作。</p>
+  <p><span class="ev ev-hard">🔒 实锤</span>Skydive 客户端里有对应处理。<a href="#timing">第 03 章</a>记录了一段硬编码提示：决策画面过旧时，模型会收到 “Earlier commands may already have taken effect … Do not repeat those actions blindly”；<a href="#app-dsl">第 10 章</a>的 Spotify 手册要求先 get-state 确认动作是否生效，再决定是否重做。用户接管时，客户端向云端回报 “Commands interrupted for launcher steering”（<a href="#duplex-proto">第 26 章</a>）。权限上，<a href="#arch">第 01 章</a>只把录屏与辅助功能授予服务进程；<a href="#focus">第 07 章</a>的 Carbon 全局热键在未授予任何权限时也能叫停会话。</p>
+  <p><span class="ev ev-infer">🧠 推断</span>UAC 安全桌面与 Mac 端的锁屏性质相近：Agent 既看不到也不应操作。<a href="#guardian">第 08 章</a>用独立的 CUALockScreenGuardian 进程在锁屏时停止动作。Windows 版若采用类似设计，检测到安全桌面切换时应同样整体暂停，而不是当作普通失焦去重试。</p>
+  <p><a href="#os-files">附录 H · 接口、选型与兼容性测试</a></p>
+</section>
+
+<!-- 39 MULTI-DISPLAY DPI -->
+<section id="dpi-map" data-os>
+  <h2>39 · 多显示器、DPI 与坐标映射</h2>
+  <h3>39.1 同一个点，三种坐标</h3>
+  <p>假设左屏宽 1,920 个物理像素，缩放 100%。右屏紧邻左屏且顶边对齐，宽 2,560 个物理像素。控件位置以右屏左上角为原点，用设备无关像素（DIP）表示。下图只计算水平方向，纵坐标保持不变。</p>
+  <div class="fig">
+    <div class="fig-title">▸ 拖动滑块，比较正确位置与误点位置</div>
+    <div class="flow-scroll">
+      <svg data-skip-terms data-flow="dpi-map" data-interval="660" role="img" aria-label="拖动滑块，比较正确位置与误点位置" viewBox="0 0 800 290" xmlns="http://www.w3.org/2000/svg">
+        <desc>绿色和橙色标记分行显示，比较它们的横坐标。两屏按宽度近似绘制，图中没有模拟真实系统输入。</desc>
+        <defs><marker id="dpi-map-tip" viewBox="0 0 8 8" markerWidth="6" markerHeight="6" refX="7" refY="4" orient="auto"><path d="M0 0L8 4L0 8Z" fill="#8397b4"/></marker></defs>
+        <rect x="16" y="45" width="322" height="183" rx="9" fill="#0a84ff" fill-opacity="0.075" stroke="#0a84ff" stroke-opacity=".55" data-beat="0"/>
+        <rect x="338" y="45" width="446" height="183" rx="9" fill="#8056db" fill-opacity="0.075" stroke="#8056db" stroke-opacity=".55" data-beat="1"/>
+        <text x="177" y="28" font-size="17" font-weight="600" fill="#0f1729" text-anchor="middle">左屏 · 1,920 px</text>
+        <text x="561" y="28" font-size="17" font-weight="600" fill="#0f1729" text-anchor="middle">右屏 · 2,560 px</text>
+        <text x="177" y="133" font-size="16" font-weight="600" fill="#526582" text-anchor="middle">桌面原点 x = 0</text>
+        <text x="177" y="161" font-size="15" font-weight="600" fill="#526582" text-anchor="middle">右屏起点 x = 1,920</text>
+        <path d="M338 89H784M338 173H784" stroke="#a7b8d0" stroke-dasharray="4 5"/>
+<g id="dpi-true"><circle r="9" fill="#00a88c" fill-opacity=".86" stroke="#00846d" data-beat="2"/><text y="-17" text-anchor="middle" font-size="15" fill="#006556">正确位置</text></g>
+<g id="dpi-false"><circle r="8" fill="#d97706" fill-opacity=".86" stroke="#b45309" data-beat="3"/><text y="30" text-anchor="middle" font-size="15" fill="#9a4700">漏乘缩放</text></g>
+<path id="dpi-gap" fill="none" stroke="#d97706" stroke-width="2" stroke-dasharray="5 4"/>
+<text id="dpi-answer" x="400" y="270" font-size="18" font-weight="650" text-anchor="middle" fill="#0f1729"></text>
+      </svg>
+    </div>
+    <p style="font-size:13px;color:var(--muted);margin:12px 0 0">绿色和橙色标记分行显示，比较它们的横坐标。两屏按宽度近似绘制，图中没有模拟真实系统输入。 <a href="https://learn.microsoft.com/en-us/windows/win32/hidpi/high-dpi-desktop-application-development-on-windows" title="Microsoft · High DPI" target="_blank" rel="noopener noreferrer">[P09]</a></p>
+  </div>
+  <div id="dpi-tools" data-skip-terms>
+    <label>右屏缩放 <input id="dpi-scale" type="range" min="100" max="200" step="25" value="150"><output for="dpi-scale"></output></label>
+    <label>局部位置 <input id="dpi-pos" type="range" min="200" max="1100" step="20" value="800"><output for="dpi-pos"></output></label>
+    <p id="dpi-readout" aria-live="polite"></p>
+  </div>
+  <h3>39.2 先确认坐标的单位</h3>
+  <p><span class="ev ev-eng">📐 工程常识</span>本例的桌面横坐标等于右屏物理原点加上局部 DIP 乘缩放系数。默认设置下，1,920 + 800 × 1.5 = 3,120 px。直接相加会落到 2,720 px，偏左 400 px。</p>
+  <p>Windows 某些接口的返回值受调用线程 DPI 感知上下文影响。如果拿到的已经是物理坐标，再乘一次就会产生相反方向的误差。若输入来自缩小过的窗口截图，应先去掉图像留白，按采集比例还原，再加上窗口物理原点。跨屏移动后要重新采集。<a href="https://learn.microsoft.com/en-us/windows/win32/hidpi/high-dpi-desktop-application-development-on-windows" title="Microsoft · High DPI" target="_blank" rel="noopener noreferrer">[P09]</a></p>
+  <p><span class="ev ev-hard">🔒 实锤</span>Skydive 把换算留在本地：<a href="#takeaway">第 15 章</a>归纳的原则是坐标一律用模型看到的画面像素（picture pixels），时间一律用 NTP 毫秒，不让模型做单位换算；<a href="#display">第 06 章</a>的多屏方案把主屏原分辨率与副屏缩略图合成一路视频。<span class="ev ev-eng">📐 工程常识</span>副屏以缩略图合成，意味着同一画面里两块屏幕的缩放比不同，本地必须按区域分别还原到桌面坐标。本节的漏乘缩放，就是这一步出错的结果。</p>
+  <p><a href="#os-files">附录 H · 接口、选型与兼容性测试</a></p>
+</section>
+
+<!-- 40 CROSS-PLATFORM RUNTIME -->
+<section id="cua-runtime" data-os>
+  <h2>40 · 跨平台 CUA Runtime 架构设计</h2>
+  <h3>40.1 同一条意图，怎样交给不同系统</h3>
+  <p><span class="ev ev-infer">🧠 推断</span>下面是一个可供实现的执行层设计。模型表达“在月报预览中触发导出”，本地运行时根据窗口、权限和控件能力选择执行方式。协议中保留目标和预期结果，便于不同平台用同一标准验收。</p>
+  <div class="fig">
+    <div class="fig-title">▸ 把平台差异留在执行层</div>
+    <div class="flow-scroll">
+      <svg data-skip-terms data-flow="cua-runtime" data-interval="660" role="img" aria-label="把平台差异留在执行层" viewBox="0 0 800 380" xmlns="http://www.w3.org/2000/svg">
+        <desc>每次只选当前系统的一条路径。Linux 示例假设桌面支持相应 Portal 与辅助功能接口，实际能力以会话授权为准。</desc>
+        <defs><marker id="cua-runtime-tip" viewBox="0 0 8 8" markerWidth="6" markerHeight="6" refX="7" refY="4" orient="auto"><path d="M0 0L8 4L0 8Z" fill="#8397b4"/></marker></defs>
+        <rect x="190" y="10" width="420" height="68" rx="9" fill="#8056db" fill-opacity="0.075" stroke="#8056db" stroke-opacity=".55" data-beat="0"/>
+        <text x="400.0" y="38" font-size="17" font-weight="600" fill="#0f1729" text-anchor="middle">任务层 · 导出月报</text>
+        <text x="400.0" y="61" font-size="14" font-weight="500" fill="#526582" text-anchor="middle">动作编号、来源帧、目标窗口、预期结果</text>
+        <path d="M400 79v18H130v17" fill="none" stroke="#94a9c4" stroke-width="1.6" marker-end="url(#cua-runtime-tip)"/><path d="M400 79v18H130v17" fill="none" stroke="#8056db" stroke-width="3" stroke-linecap="round" pathLength="100" stroke-dasharray="18 100" opacity="0" data-run="0.5"/>
+        <path d="M400 79v18H400v17" fill="none" stroke="#94a9c4" stroke-width="1.6" marker-end="url(#cua-runtime-tip)"/><path d="M400 79v18H400v17" fill="none" stroke="#8056db" stroke-width="3" stroke-linecap="round" pathLength="100" stroke-dasharray="18 100" opacity="0" data-run="0.5"/>
+        <path d="M400 79v18H670v17" fill="none" stroke="#94a9c4" stroke-width="1.6" marker-end="url(#cua-runtime-tip)"/><path d="M400 79v18H670v17" fill="none" stroke="#8056db" stroke-width="3" stroke-linecap="round" pathLength="100" stroke-dasharray="18 100" opacity="0" data-run="0.5"/>
+        <rect x="12" y="116" width="236" height="68" rx="9" fill="#0a84ff" fill-opacity="0.075" stroke="#0a84ff" stroke-opacity=".55" data-beat="1"/>
+        <text x="130.0" y="144" font-size="17" font-weight="600" fill="#0f1729" text-anchor="middle">macOS</text>
+        <text x="130.0" y="167" font-size="14" font-weight="500" fill="#526582" text-anchor="middle">AX · CGEvent</text>
+        <path d="M130 185v24" fill="none" stroke="#94a9c4" stroke-width="1.6" marker-end="url(#cua-runtime-tip)"/><path d="M130 185v24" fill="none" stroke="#0a84ff" stroke-width="3" stroke-linecap="round" pathLength="100" stroke-dasharray="18 100" opacity="0" data-run="1.6"/>
+        <rect x="12" y="212" width="236" height="48" rx="9" fill="#0a84ff" fill-opacity="0.075" stroke="#0a84ff" stroke-opacity=".55" data-beat="2"/>
+        <text x="130.0" y="241.0" font-size="15" font-weight="600" fill="#0f1729" text-anchor="middle">检查授权与窗口</text>
+        <rect x="282" y="116" width="236" height="68" rx="9" fill="#00a88c" fill-opacity="0.075" stroke="#00a88c" stroke-opacity=".55" data-beat="1"/>
+        <text x="400.0" y="144" font-size="17" font-weight="600" fill="#0f1729" text-anchor="middle">Windows</text>
+        <text x="400.0" y="167" font-size="14" font-weight="500" fill="#526582" text-anchor="middle">UIA · SendInput</text>
+        <path d="M400 185v24" fill="none" stroke="#94a9c4" stroke-width="1.6" marker-end="url(#cua-runtime-tip)"/><path d="M400 185v24" fill="none" stroke="#00a88c" stroke-width="3" stroke-linecap="round" pathLength="100" stroke-dasharray="18 100" opacity="0" data-run="1.6"/>
+        <rect x="282" y="212" width="236" height="48" rx="9" fill="#00a88c" fill-opacity="0.075" stroke="#00a88c" stroke-opacity=".55" data-beat="2"/>
+        <text x="400.0" y="241.0" font-size="15" font-weight="600" fill="#0f1729" text-anchor="middle">检查权限与坐标</text>
+        <rect x="552" y="116" width="236" height="68" rx="9" fill="#d97706" fill-opacity="0.075" stroke="#d97706" stroke-opacity=".55" data-beat="1"/>
+        <text x="670.0" y="144" font-size="17" font-weight="600" fill="#0f1729" text-anchor="middle">Linux / Wayland</text>
+        <text x="670.0" y="167" font-size="14" font-weight="500" fill="#526582" text-anchor="middle">AT-SPI · Portal</text>
+        <path d="M670 185v24" fill="none" stroke="#94a9c4" stroke-width="1.6" marker-end="url(#cua-runtime-tip)"/><path d="M670 185v24" fill="none" stroke="#d97706" stroke-width="3" stroke-linecap="round" pathLength="100" stroke-dasharray="18 100" opacity="0" data-run="1.6"/>
+        <rect x="552" y="212" width="236" height="48" rx="9" fill="#d97706" fill-opacity="0.075" stroke="#d97706" stroke-opacity=".55" data-beat="2"/>
+        <text x="670.0" y="241.0" font-size="15" font-weight="600" fill="#0f1729" text-anchor="middle">检查会话与能力</text>
+        <path d="M130 261v18H400v17" fill="none" stroke="#94a9c4" stroke-width="1.6" marker-end="url(#cua-runtime-tip)"/><path d="M130 261v18H400v17" fill="none" stroke="#00a88c" stroke-width="3" stroke-linecap="round" pathLength="100" stroke-dasharray="18 100" opacity="0" data-run="3.4"/>
+        <path d="M400 261v18H400v17" fill="none" stroke="#94a9c4" stroke-width="1.6" marker-end="url(#cua-runtime-tip)"/><path d="M400 261v18H400v17" fill="none" stroke="#00a88c" stroke-width="3" stroke-linecap="round" pathLength="100" stroke-dasharray="18 100" opacity="0" data-run="3.4"/>
+        <path d="M670 261v18H400v17" fill="none" stroke="#94a9c4" stroke-width="1.6" marker-end="url(#cua-runtime-tip)"/><path d="M670 261v18H400v17" fill="none" stroke="#00a88c" stroke-width="3" stroke-linecap="round" pathLength="100" stroke-dasharray="18 100" opacity="0" data-run="3.4"/>
+        <rect x="190" y="299" width="420" height="68" rx="9" fill="#8056db" fill-opacity="0.075" stroke="#8056db" stroke-opacity=".55" data-beat="4"/>
+        <text x="400.0" y="327" font-size="17" font-weight="600" fill="#0f1729" text-anchor="middle">返回执行结果</text>
+        <text x="400.0" y="350" font-size="14" font-weight="500" fill="#526582" text-anchor="middle">已验证 / 目标过期 / 需要人工处理 / 待核实</text>
+      </svg>
+    </div>
+    <p style="font-size:13px;color:var(--muted);margin:12px 0 0">每次只选当前系统的一条路径。Linux 示例假设桌面支持相应 Portal 与辅助功能接口，实际能力以会话授权为准。 <a href="https://developer.apple.com/documentation/applicationservices/axuielement_h" title="Apple · AXUIElement" target="_blank" rel="noopener noreferrer">[P03]</a> <a href="https://learn.microsoft.com/en-us/dotnet/framework/ui-automation/ui-automation-overview" title="Microsoft · UI Automation" target="_blank" rel="noopener noreferrer">[P07]</a> <a href="https://flatpak.github.io/xdg-desktop-portal/docs/doc-org.freedesktop.portal.ScreenCast.html" title="XDG · ScreenCast" target="_blank" rel="noopener noreferrer">[P10]</a> <a href="https://flatpak.github.io/xdg-desktop-portal/docs/doc-org.freedesktop.portal.RemoteDesktop.html" title="XDG · RemoteDesktop" target="_blank" rel="noopener noreferrer">[P11]</a> <a href="https://gnome.pages.gitlab.gnome.org/at-spi2-core/libatspi/" title="GNOME · AT-SPI" target="_blank" rel="noopener noreferrer">[P12]</a> <a href="https://developer.apple.com/documentation/coregraphics/cgevent" title="Apple · CGEvent" target="_blank" rel="noopener noreferrer">[P16]</a></p>
+  </div>
+  <p><span class="ev ev-hard">🔒 实锤</span>四种返回状态在 Skydive 协议里大多有对应物。<a href="#dsl">第 04 章</a>的外层事件中，<code>computer.command.results</code> 回传执行结果与 AX 差分，<code>computer.input.nack</code> 表示输入被 Guardian 拒绝或因帧过期作废，<code>computer.safety.*</code> 与 <code>computer.confirm</code> 承担人工确认。“待核实”在客户端证据中没有独立事件名，<a href="#duplex-proto">第 26 章</a>整理的回执状态枚举也仍属推断。</p>
+  <h3>40.2 一次导出如何避免重复执行</h3>
+<table><thead><tr><th>时刻</th><th>本地记录（示例）</th><th>处理</th></tr></thead><tbody>
+<tr><td>观察</td><td>frame 218 · window 4</td><td>定位预览窗口的导出按钮</td></tr>
+<tr><td>执行前</td><td>window 4 已被关闭</td><td>返回目标过期，旧坐标作废</td></tr>
+<tr><td>重新观察</td><td>frame 225 · window 7</td><td>重新确认工作簿与目标，再提交动作</td></tr>
+<tr><td>检查</td><td>文件存在，修改时间未变</td><td>旧文件不能证明本次成功，保留待核实状态</td></tr>
+</tbody></table>  <p>动作编号可用于关联日志，无法自动保证外部应用只执行一次。断线重连后，应先核对应用里的实际结果，再决定是否重试。若用户已接管，原计划中的剩余动作应停止。</p>
+  <p><span class="ev ev-eng">📐 工程常识</span>窗口关闭与画面过期需要分别检查。窗口可以在下一帧就消失，静止窗口也可能连续出现几百帧。执行前先核对目标是否仍存在，再判断源帧是否足够新。</p>
+  <p><span class="ev ev-infer">🧠 推断</span><a href="#timing">第 03 章</a>和<a href="#display">第 06 章</a>用帧围栏解释过期动作的处理。现有材料不足以确认固定阈值或每次拒绝时的回执。另见<a href="#vla-rtc">第 31.2 节</a>的动作接续与<a href="#data-pipe">第 28.2 节</a>的样本示例。</p>
+
+  <p><a href="#os-files">附录 H · 接口、选型与兼容性测试</a></p>
+</section>
+
+<!-- 41 ENTERPRISE CUA -->
+<section id="enterprise-cua" data-os>
+  <h2>41 · Windows 企业软件、RPA 与 Agent</h2>
+  <h3>41.1 月报里的数字从哪里读</h3>
+  <p>财务人员要核对月报总额，再导出审批文件。读取数字、操作导出对话框、检查最后一页版式，分别需要不同信息。即使三步都能通过鼠标完成，也可以按任务选择更可靠的接口。</p>
+  <div class="fig">
+    <div class="fig-title">▸ 同一份报表，三种接口分工</div>
+    <div class="flow-scroll">
+      <svg data-skip-terms data-flow="enterprise-cua" data-interval="660" role="img" aria-label="同一份报表，三种接口分工" viewBox="0 0 800 296" xmlns="http://www.w3.org/2000/svg">
+        <desc>假设企业允许使用这些接口。每一步都检查实际结果，最后保留人工审批。</desc>
+        <defs><marker id="enterprise-cua-tip" viewBox="0 0 8 8" markerWidth="6" markerHeight="6" refX="7" refY="4" orient="auto"><path d="M0 0L8 4L0 8Z" fill="#8397b4"/></marker></defs>
+        <rect x="12" y="10" width="236" height="68" rx="9" fill="#0a84ff" fill-opacity="0.075" stroke="#0a84ff" stroke-opacity=".55" data-beat="0"/>
+        <text x="130.0" y="38" font-size="17" font-weight="600" fill="#0f1729" text-anchor="middle">读取金额</text>
+        <text x="130.0" y="61" font-size="14" font-weight="500" fill="#526582" text-anchor="middle">指定工作簿与单元格</text>
+        <path d="M249 44h30" fill="none" stroke="#94a9c4" stroke-width="1.6" marker-end="url(#enterprise-cua-tip)"/><path d="M249 44h30" fill="none" stroke="#0a84ff" stroke-width="3" stroke-linecap="round" pathLength="100" stroke-dasharray="18 100" opacity="0" data-run="0.45"/>
+        <rect x="282" y="10" width="236" height="68" rx="9" fill="#0a84ff" fill-opacity="0.075" stroke="#0a84ff" stroke-opacity=".55" data-beat="1"/>
+        <text x="400.0" y="38" font-size="17" font-weight="600" fill="#0f1729" text-anchor="middle">Excel 对象接口</text>
+        <text x="400.0" y="61" font-size="14" font-weight="500" fill="#526582" text-anchor="middle">Range.Value2</text>
+        <path d="M519 44h30" fill="none" stroke="#94a9c4" stroke-width="1.6" marker-end="url(#enterprise-cua-tip)"/><path d="M519 44h30" fill="none" stroke="#0a84ff" stroke-width="3" stroke-linecap="round" pathLength="100" stroke-dasharray="18 100" opacity="0" data-run="1.45"/>
+        <rect x="552" y="10" width="236" height="68" rx="9" fill="#0a84ff" fill-opacity="0.075" stroke="#0a84ff" stroke-opacity=".55" data-beat="2"/>
+        <text x="670.0" y="38" font-size="17" font-weight="600" fill="#0f1729" text-anchor="middle">校验数值</text>
+        <text x="670.0" y="61" font-size="14" font-weight="500" fill="#526582" text-anchor="middle">另核币种与单位</text>
+        <path d="M670 79v14H130v14" fill="none" stroke="#94a9c4" stroke-width="1.6" marker-end="url(#enterprise-cua-tip)"/><path d="M670 79v14H130v14" fill="none" stroke="#0a84ff" stroke-width="3" stroke-linecap="round" pathLength="100" stroke-dasharray="18 100" opacity="0" data-run="1.8"/>
+        <rect x="12" y="110" width="236" height="68" rx="9" fill="#8056db" fill-opacity="0.075" stroke="#8056db" stroke-opacity=".55" data-beat="2"/>
+        <text x="130.0" y="138" font-size="17" font-weight="600" fill="#0f1729" text-anchor="middle">选择导出</text>
+        <text x="130.0" y="161" font-size="14" font-weight="500" fill="#526582" text-anchor="middle">识别窗口与控件</text>
+        <path d="M249 144h30" fill="none" stroke="#94a9c4" stroke-width="1.6" marker-end="url(#enterprise-cua-tip)"/><path d="M249 144h30" fill="none" stroke="#8056db" stroke-width="3" stroke-linecap="round" pathLength="100" stroke-dasharray="18 100" opacity="0" data-run="2.45"/>
+        <rect x="282" y="110" width="236" height="68" rx="9" fill="#8056db" fill-opacity="0.075" stroke="#8056db" stroke-opacity=".55" data-beat="3"/>
+        <text x="400.0" y="138" font-size="17" font-weight="600" fill="#0f1729" text-anchor="middle">UI Automation</text>
+        <text x="400.0" y="161" font-size="14" font-weight="500" fill="#526582" text-anchor="middle">查询支持的控件模式</text>
+        <path d="M519 144h30" fill="none" stroke="#94a9c4" stroke-width="1.6" marker-end="url(#enterprise-cua-tip)"/><path d="M519 144h30" fill="none" stroke="#8056db" stroke-width="3" stroke-linecap="round" pathLength="100" stroke-dasharray="18 100" opacity="0" data-run="3.45"/>
+        <rect x="552" y="110" width="236" height="68" rx="9" fill="#8056db" fill-opacity="0.075" stroke="#8056db" stroke-opacity=".55" data-beat="4"/>
+        <text x="670.0" y="138" font-size="17" font-weight="600" fill="#0f1729" text-anchor="middle">校验状态</text>
+        <text x="670.0" y="161" font-size="14" font-weight="500" fill="#526582" text-anchor="middle">确认保存窗口出现</text>
+        <path d="M670 179v14H130v14" fill="none" stroke="#94a9c4" stroke-width="1.6" marker-end="url(#enterprise-cua-tip)"/><path d="M670 179v14H130v14" fill="none" stroke="#8056db" stroke-width="3" stroke-linecap="round" pathLength="100" stroke-dasharray="18 100" opacity="0" data-run="3.8"/>
+        <rect x="12" y="210" width="236" height="68" rx="9" fill="#00a88c" fill-opacity="0.075" stroke="#00a88c" stroke-opacity=".55" data-beat="4"/>
+        <text x="130.0" y="238" font-size="17" font-weight="600" fill="#0f1729" text-anchor="middle">检查版式</text>
+        <text x="130.0" y="261" font-size="14" font-weight="500" fill="#526582" text-anchor="middle">查看导出后的页面</text>
+        <path d="M249 244h30" fill="none" stroke="#94a9c4" stroke-width="1.6" marker-end="url(#enterprise-cua-tip)"/><path d="M249 244h30" fill="none" stroke="#00a88c" stroke-width="3" stroke-linecap="round" pathLength="100" stroke-dasharray="18 100" opacity="0" data-run="4.45"/>
+        <rect x="282" y="210" width="236" height="68" rx="9" fill="#00a88c" fill-opacity="0.075" stroke="#00a88c" stroke-opacity=".55" data-beat="5"/>
+        <text x="400.0" y="238" font-size="17" font-weight="600" fill="#0f1729" text-anchor="middle">视觉检查</text>
+        <text x="400.0" y="261" font-size="14" font-weight="500" fill="#526582" text-anchor="middle">核对末页和页脚</text>
+        <path d="M519 244h30" fill="none" stroke="#94a9c4" stroke-width="1.6" marker-end="url(#enterprise-cua-tip)"/><path d="M519 244h30" fill="none" stroke="#00a88c" stroke-width="3" stroke-linecap="round" pathLength="100" stroke-dasharray="18 100" opacity="0" data-run="5.45"/>
+        <rect x="552" y="210" width="236" height="68" rx="9" fill="#00a88c" fill-opacity="0.075" stroke="#00a88c" stroke-opacity=".55" data-beat="6"/>
+        <text x="670.0" y="238" font-size="17" font-weight="600" fill="#0f1729" text-anchor="middle">异常交人工</text>
+        <text x="670.0" y="261" font-size="14" font-weight="500" fill="#526582" text-anchor="middle">不自动提交审批</text>
+      </svg>
+    </div>
+    <p style="font-size:13px;color:var(--muted);margin:12px 0 0">假设企业允许使用这些接口。每一步都检查实际结果，最后保留人工审批。 <a href="https://learn.microsoft.com/en-us/dotnet/framework/ui-automation/ui-automation-overview" title="Microsoft · UI Automation" target="_blank" rel="noopener noreferrer">[P07]</a> <a href="https://learn.microsoft.com/en-us/office/vba/api/excel.range.value2" title="Microsoft · Excel Range.Value2" target="_blank" rel="noopener noreferrer">[P13]</a></p>
+  </div>
+  <h3>41.2 什么时候保留 RPA</h3>
+  <p><span class="ev ev-public">📖 官方公开</span>Excel 的 Range.Value2 读写单元格值，不使用 Currency 和 Date 类型。读到数字后，仍需结合字段定义识别金额或日期。仅凭屏幕显示的四舍五入结果，也无法还原原始精度。<a href="https://learn.microsoft.com/en-us/office/vba/api/excel.range.value2" title="Microsoft · Excel Range.Value2" target="_blank" rel="noopener noreferrer">[P13]</a></p>
+  <p><span class="ev ev-eng">📐 工程常识</span>对于模板固定的对账任务，可以保留已验证的机器人流程自动化（RPA）脚本，由 Agent 处理表头变动、异常分类和人工交接。接口被禁用时，应先核对组织策略。若策略禁止导出，流程到此停止。</p>
+  <p><span class="ev ev-hard">🔒 实锤</span>Skydive 在 Mac 上用两种方式缩小“只靠鼠标”的范围。一是 <a href="#app-dsl">第 10 章</a>的应用特化手册：7 份 Markdown 直接拼入系统提示，例如 Slack 里 <code>set_value</code> 只填内容不发送、<code>type_text</code> 带换行才发送，Numbers 里单击与三击语义不同。二是 <a href="#overview">第 00 章</a>提到的 app-server 同时挂载三个 MCP 服务，其中 node_repl 可执行脚本，提供了界面之外的执行通道。企业场景中的“已获准的应用接口”是同一思路的延伸。提交类动作的人工确认对应 <a href="#guardian">第 08 章</a>的 L3 HITL；OpenAI 也说明，发送消息、永久删除文件等操作前，Skydive 会请求确认并暂停几秒。</p>
+  <p>比较三条路径时，固定报表版本、账号权限和目标目录，分别统计正确完成率、重复写入次数、人工接管率与耗时分布。把“按策略拒绝”单列，否则遵守权限的执行器反而会被算作失败。失败分类与预先定义完成条件的做法，和 <a href="#robot-trials">第 34.3 节</a>的真机对照设计相同。</p>
+  <p><a href="#os-files">附录 H · 接口、选型与兼容性测试</a></p>
+</section>
+
 <!-- 01 ARCH -->
 <section id="arch">
   <h2>01 · 三进程架构</h2>
@@ -2976,6 +3460,7 @@ GPT-6.1 Base
   </table>
 
   <div class="good"><strong>→</strong> 任何需要自动化的 agent 都应该<strong>独立出哨兵进程</strong>只做 kill-switch；这是防失控的最佳单点设计。</div>
+  <p style="font-size:13px;color:var(--muted)">延伸：这套权限划分在 Windows 上对应的 UIPI、UAC 边界，见 <a href="#input-safety">第 38 章</a>。</p>
 </section>
 
 <!-- 02 RTC -->
@@ -3088,8 +3573,10 @@ WebRTC-Bwe-ProbingBehavior/min_packet_size:0</code></pre>
   <blockquote><strong>Earlier commands may already have taken effect.</strong> Use this picture to decide what to do next. Do not repeat those actions blindly.</blockquote>
 
   <h3>DisplayFrameFence</h3>
-  <p>模型下发的每条指令带「它基于哪帧做决策的 frame_id」。本地在 waitToInject 阶段核对：如果当前屏幕已经前进 N 帧（通常 15 帧 ≈ 500 ms），<strong>作废</strong>并返回 <code>computer.input.nack</code>。</p>
-  <div class="highlight"><strong>→</strong> 这解释了「人机共操作时不打架」：模型以为要点按钮 A，用户突然拖走窗口，模型的点击因 frame_id 过期被就地丢弃。</div>
+  <p><span class="ev ev-infer">🧠 推断</span>一种帧围栏实现会把指令与源帧 <code>frame_id</code> 绑定，在注入前比较新旧帧，过期时拒绝执行并可能返回 <code>computer.input.nack</code>。实际判定规则及阈值尚未确认。</p>
+
+  <div class="highlight"><strong>帧差与时间差</strong>　假设相差 15 个等间隔帧周期，30 FPS 下是 500 ms，60 FPS 下是 250 ms。帧率波动时应比较时间戳。窗口是否移动还要单独检查。</div>
+  <p style="font-size:13px;color:var(--muted)">延伸：跨平台采集链路如何记录同样的时刻，见 <a href="#capture-os">第 36 章</a>；Fence 作废在跨平台执行层中的位置，见 <a href="#cua-runtime">第 40 章</a>。</p>
 </section>
 
 <!-- Continue with remaining sections (04-15 + A) inlined concisely -->
@@ -3152,6 +3639,7 @@ WebRTC-Bwe-ProbingBehavior/min_packet_size:0</code></pre>
   </table>
 
   <div class="highlight"><strong>优先 element_index</strong>：模型拿到的是结构化 AX 树；返回 <code>element_index</code> 避免坐标漂移。坐标只在树缺失时兜底。</div>
+  <p style="font-size:13px;color:var(--muted)">延伸：这些事件与跨平台执行结果状态的对应关系，见 <a href="#cua-runtime">第 40 章</a>。</p>
 </section>
 
 <!-- 05 AX -->
@@ -3165,7 +3653,7 @@ WebRTC-Bwe-ProbingBehavior/min_packet_size:0</code></pre>
     <li><code>title</code> / <code>label</code> / <code>value</code> / <code>placeholder</code> / <code>description</code></li>
     <li><code>enabled</code> / <code>focused</code> / <code>selected</code> / <code>visible</code></li>
     <li><code>frame</code>（bbox）· <code>children</code>（最多 K 层）</li>
-    <li><strong><code>element_index</code></strong>（哈希稳定键：role + identifier + path → index）</li>
+    <li><strong><code>element_index</code></strong>（控件编号，生成算法未确认）</li>
   </ul>
 
   <h3>坐标回退场景</h3>
@@ -3177,21 +3665,24 @@ WebRTC-Bwe-ProbingBehavior/min_packet_size:0</code></pre>
 
   <div class="good"><strong>→</strong> 所有 GUI agent 都应该把平台原生 A11y 树当<strong>结构化感知主通道</strong>（Windows → UIA，Linux → AT-SPI）；为每个节点算<strong>稳定 element_index</strong>；<strong>只传 diff</strong> 不传全量树。</div>
 
-  <h3 style="margin-top:28px">第三路感知：Apple Intelligence Fragments</h3>
-  <p>除了 AX tree 和像素，Skydive 在 macOS 26 上还借用了 Apple 新开放的<strong>语义 UI 片段 API</strong>（<code>com.apple.UIIntelligenceSupport</code>）作为第三路感知通道。运行时观察到：</p>
+  <h3 style="margin-top:28px">运行时观察 · Apple Intelligence Fragments</h3>
+  <p><span class="ev ev-hard">🔒 实锤</span>会话期间，<code>com.apple.UIIntelligenceSupport</code> 子系统记录了收集器的创建与完成事件。</p>
 
-  <div class="principle"><div class="k">API 来源</div><div class="v">macOS 26 / iOS 18 为 Siri + Apple Intelligence 开放的 <code>IntelligenceFragmentCollector</code> 接口</div></div>
-  <div class="principle"><div class="k">采集范围</div><div class="v">覆盖 <code>SwiftUI.NSHostingView</code> + <code>PlatformView</code>（UIKit）全部视图节点 —— 单次采样见 30+ 个独立 RemoteID</div></div>
-  <div class="principle"><div class="k">Fragment 粒度</div><div class="v">应用把 View 层级暴露成"结构化语义片段"（"这段话作者是谁"、"这图 caption 是什么"），系统 LLM 直接读</div></div>
-  <div class="principle"><div class="k">采集模式</div><div class="v">同步一次性采集（<code>pending: 0</code> 即结束），不长期 subscribe，避免泄漏</div></div>
 
-  <div class="info"><strong>意义</strong>：AX 只能给到控件结构信息（按钮位置 / 文本内容），Intelligence Fragments 给到<strong>语义级别</strong>内容——这就是为什么 Skydive 在原生 macOS 应用（Mail / Notes / Safari）里感知特别精准，因为它读的是 Apple 官方的语义管道。</div>
+  <div class="principle"><div class="k">对象</div><div class="v">日志中出现 <code>IntelligenceFragmentCollector</code> 与请求编号。</div></div>
+  <div class="principle"><div class="k">采样范围</div><div class="v">记录中出现 30 多个 RemoteID，涉及 SwiftUI.NSHostingView 和 PlatformView。</div></div>
+  <div class="principle"><div class="k">内容</div><div class="v">这些日志展示了收集器的标识，未展示具体的语义内容。</div></div>
+  <div class="principle"><div class="k">完成状态</div><div class="v"><code>pending: 0</code> 表明该请求已无待完成项，无法据此推断后续采样频率。</div></div>
+
+  <div class="info"><span class="ev ev-infer">🧠 推断</span>语义片段可能帮助区分同名控件。要确认模型是否使用了这些信息，还需将请求来源、输入内容与决策结果对应起来。</div>
 
   <h3 style="margin-top:28px">屏幕捕获：ScreenCaptureKit (SCStream)</h3>
   <p>像素通路底层是 <strong>ScreenCaptureKit</strong>（macOS 12+ 新一代录屏 API，替代老的 CGDisplayStream）。运行时偶尔会观察到：</p>
   <pre><code>[ERROR] _SCStream_RemoteVideoQueueOperationHandlerWithError
         stream output NOT found. Dropping frame</code></pre>
-  <p>Skydive 遇到这种情况<strong>跳过而非回放</strong>——这就是偶尔看到它"反应慢半拍"的原因。设计上接受少量丢帧换实时性。</p>
+  <p>这条日志说明输出目标缺失时有一帧被丢弃。是否主动清理排队的旧帧、是否回放，以及这次异常对响应时间的影响，均无法从这条日志判断。</p>
+
+  <p style="font-size:13px;color:var(--muted)">延伸：Windows UIA、Linux AT-SPI 的对应接口，以及控件树缺失时的定位策略，见 <a href="#ui-grounding">第 37 章</a>。</p>
 </section>
 
 <!-- 06 DISPLAY -->
@@ -3221,11 +3712,12 @@ WebRTC-Bwe-ProbingBehavior/min_packet_size:0</code></pre>
       <rect x="550" y="150" width="340" height="90" rx="8" fill="rgba(225,29,72,0.08)" stroke="#e11d48"/>
       <text x="720" y="170" fill="#e11d48" font-size="11" text-anchor="middle" font-weight="700">DisplayFrameFence</text>
       <text x="720" y="190" fill="#37445e" font-size="10" text-anchor="middle">frame_id ++ 每帧</text>
-      <text x="720" y="205" fill="#37445e" font-size="10" text-anchor="middle">宽容 15 帧 (~500 ms)，超限 → nack</text>
+      <text x="720" y="205" fill="#37445e" font-size="10" text-anchor="middle">算例 · 相差 15 帧，30 FPS 下为 500 ms</text>
     </svg>
   </div>
 
   <div class="good"><strong>→</strong> 多屏 WebRTC 场景采用<strong>主屏原分辨率 + 副屏缩略图</strong>合成到一路视频；任何 vision→action 闭环都应该用 <strong>frame_id fence</strong> 防坐标陈旧。</div>
+  <p style="font-size:13px;color:var(--muted)">延伸：多屏 DPI 与坐标换算的可交互算例，见 <a href="#dpi-map">第 39 章</a>。</p>
 </section>
 
 <!-- 07 FOCUS -->
@@ -3257,6 +3749,7 @@ WebRTC-Bwe-ProbingBehavior/min_packet_size:0</code></pre>
     <li>连按两次 <code>Escape</code> — 软停</li>
   </ul>
   <div class="highlight">Carbon HotKey API 在用户<strong>不授权任何权限</strong>时也能生效，是 Skydive 的最后一道叫停通道——防 bug 失控。</div>
+  <p style="font-size:13px;color:var(--muted)">延伸：Windows 上的合成输入限制（SendInput、UIPI、UAC 安全桌面），见 <a href="#input-safety">第 38 章</a>。</p>
 </section>
 
 <!-- 08 GUARDIAN -->
@@ -3348,6 +3841,7 @@ WebRTC-Bwe-ProbingBehavior/min_packet_size:0</code></pre>
     <tr><td>iPhone Mirroring</td><td>275</td><td>⌘1/2/3 · 点图标中心不是标签</td></tr>
   </table>
   <blockquote><strong>Spotify 原文</strong>：Instead of acting again, first: run get-state to confirm it didn't take. You may be pleasantly surprised. <strong>Do not sleep any time</strong>.</blockquote>
+  <p style="font-size:13px;color:var(--muted)">延伸：Windows 企业软件里应用接口、RPA 与 Agent 的分工，见 <a href="#enterprise-cua">第 41 章</a>。</p>
 </section>
 
 <section id="storage">
@@ -3512,7 +4006,7 @@ log[1862f0c2dd0c9eaf6543] [0]=%{bool}d</code></pre>
 <!-- GLOSSARY APPENDIX -->
 <section id="glossary">
   <h2>附录 · 术语词典</h2>
-  <p>本报告涉及大量专业名词，这里按主题分 <strong>8 个 Tab</strong>，每个 Tab 给出<strong>通俗解释 + 技术定位</strong>。不懂术语的读者可以直接从这里入手倒着读整份报告。</p>
+  <p>本报告涉及大量专业名词，这里按主题分 <strong>9 个 Tab</strong>，每个 Tab 给出<strong>通俗解释 + 技术定位</strong>。不懂术语的读者可以直接从这里入手倒着读整份报告。</p>
 
   <div class="tabs" id="glossary-tabs">
     <div class="tabs-head">
@@ -3524,6 +4018,7 @@ log[1862f0c2dd0c9eaf6543] [0]=%{bool}d</code></pre>
       <button class="tab-btn" data-tab="g6">⑥ 评测与性能</button>
       <button class="tab-btn" data-tab="g7">⑦ 产品特有名词</button>
       <button class="tab-btn" data-tab="g8">⑧ 具身智能</button>
+      <button class="tab-btn" data-tab="g9">⑨ 跨平台系统接口</button>
     </div>
     <div class="tab-panels">
 
@@ -3558,7 +4053,7 @@ log[1862f0c2dd0c9eaf6543] [0]=%{bool}d</code></pre>
       <tr style="border-top:1px solid rgba(170,195,230,0.2)"><td style="padding:8px 12px"><strong>ScreenCaptureKit (SCStream)</strong></td><td>Apple 从 macOS 12 起的新屏幕捕获 API，替代老旧的 CGDisplayStream。Skydive 用它获得 60fps 屏幕流。</td></tr>
       <tr style="border-top:1px solid rgba(170,195,230,0.2)"><td style="padding:8px 12px"><strong>CGEvent / IOHID</strong></td><td>macOS 两层鼠标键盘事件的 API。CGEvent 是上层应用接口，IOHID 是更底层的硬件级别——Skydive 两个都用，切换以绕过防护。</td></tr>
       <tr style="border-top:1px solid rgba(170,195,230,0.2)"><td style="padding:8px 12px"><strong>Carbon HotKey</strong></td><td>macOS 上远古的全局快捷键 API（源自 Mac OS 9 时代）。Skydive 用它注册 <code>Shift+Cmd+.</code> 作为紧急停止键。</td></tr>
-      <tr style="border-top:1px solid rgba(170,195,230,0.2)"><td style="padding:8px 12px"><strong>Apple Intelligence Fragments</strong></td><td>Apple 从 macOS 26 / iOS 18 新开的"语义 UI 片段 API"。应用把自己的 View 层级暴露成结构化片段给系统 LLM 读。Skydive 把它作为 AX tree 的补充感知通道。</td></tr>
+      <tr style="border-top:1px solid rgba(170,195,230,0.2)"><td style="padding:8px 12px"><strong>Apple Intelligence Fragments</strong></td><td>运行时日志记录了语义片段收集器的活动。Skydive 是否将片段送入模型尚未确认。</td></tr>
       <tr style="border-top:1px solid rgba(170,195,230,0.2)"><td style="padding:8px 12px"><strong>TCC</strong></td><td>Transparency, Consent and Control。macOS 的权限弹窗系统（"是否允许访问相机"那种）。</td></tr>
       <tr style="border-top:1px solid rgba(170,195,230,0.2)"><td style="padding:8px 12px"><strong>合成焦点 / synthetic focus</strong></td><td>Skydive 不真正切到前台窗口（会打扰你），而是伪造信号骗目标应用"你是活跃的"，然后远程操作它。</td></tr>
     </tbody>
@@ -3664,6 +4159,25 @@ log[1862f0c2dd0c9eaf6543] [0]=%{bool}d</code></pre>
   </table>
     </div>
 
+    <div class="tab-panel" data-tab="g9">
+  <table style="width:100%;border-collapse:collapse;background:rgba(255,255,255,0.5);backdrop-filter:blur(14px);border:1px solid rgba(170,195,230,0.35);border-radius:12px;overflow:hidden;margin:12px 0;font-size:13px">
+    <thead><tr style="background:rgba(0,168,140,0.10)"><th style="padding:10px 12px;text-align:left;width:160px">术语</th><th style="padding:10px 12px;text-align:left">通俗解释</th></tr></thead>
+    <tbody>
+      <tr style="border-top:1px solid rgba(170,195,230,0.2)"><td style="padding:8px 12px"><strong>UI Automation (UIA)</strong></td><td>Windows 的辅助功能框架，作用相当于 macOS 的 AX。把界面暴露成元素树，每个元素有 ControlType、Name 等属性，并通过 Invoke、Value 等控件模式提供可执行动作。</td></tr>
+      <tr style="border-top:1px solid rgba(170,195,230,0.2)"><td style="padding:8px 12px"><strong>UIPI · 用户界面特权隔离</strong></td><td>User Interface Privilege Isolation。低完整性级别的进程不能向更高级别的窗口发送输入或消息，例如普通进程无法操作以管理员身份运行的程序。</td></tr>
+      <tr style="border-top:1px solid rgba(170,195,230,0.2)"><td style="padding:8px 12px"><strong>SendInput</strong></td><td>Win32 合成键盘鼠标输入的接口，作用类似 macOS 的 CGEventPost。被 UIPI 拦截时，返回值和 GetLastError 都不会指明原因。</td></tr>
+      <tr style="border-top:1px solid rgba(170,195,230,0.2)"><td style="padding:8px 12px"><strong>UAC · 安全桌面</strong></td><td>User Account Control。提权确认框默认显示在独立的安全桌面上，普通应用既看不到也无法操作，作用上接近 Mac 的锁屏。</td></tr>
+      <tr style="border-top:1px solid rgba(170,195,230,0.2)"><td style="padding:8px 12px"><strong>DIP · 设备无关像素</strong></td><td>Device-Independent Pixel，按 96 DPI 定义的逻辑单位。缩放 150% 时 1 DIP 等于 1.5 个物理像素。进程的 DPI 感知模式决定接口返回逻辑坐标还是物理坐标。</td></tr>
+      <tr style="border-top:1px solid rgba(170,195,230,0.2)"><td style="padding:8px 12px"><strong>Graphics Capture · DXGI</strong></td><td>Windows 的两条屏幕采集路径。Windows.Graphics.Capture 可按窗口或显示器取帧；DXGI Desktop Duplication 按显示输出提供整屏图像及脏区、移动区信息。</td></tr>
+      <tr style="border-top:1px solid rgba(170,195,230,0.2)"><td style="padding:8px 12px"><strong>VideoToolbox · Media Foundation</strong></td><td>macOS 与 Windows 各自的系统级音视频编解码框架，都可调用硬件编码器。Windows 上编码器以媒体变换组件（MFT）的形式接入。</td></tr>
+      <tr style="border-top:1px solid rgba(170,195,230,0.2)"><td style="padding:8px 12px"><strong>AT-SPI</strong></td><td>Assistive Technology Service Provider Interface。Linux 桌面的辅助功能接口，经 D-Bus 暴露控件树，地位相当于 macOS 的 AX 和 Windows 的 UIA。</td></tr>
+      <tr style="border-top:1px solid rgba(170,195,230,0.2)"><td style="padding:8px 12px"><strong>Portal · Wayland / PipeWire</strong></td><td>Wayland 默认禁止应用随意截取全屏或注入输入。xdg-desktop-portal 让应用在用户授权后获得能力：ScreenCast 以 PipeWire 流交付画面，RemoteDesktop 允许发送输入。</td></tr>
+      <tr style="border-top:1px solid rgba(170,195,230,0.2)"><td style="padding:8px 12px"><strong>GUI Grounding · 视觉定位</strong></td><td>把“导出按钮”这类自然语言指代映射到屏幕上的具体元素或坐标。控件树缺失时，CUA 主要依赖这一能力。</td></tr>
+      <tr style="border-top:1px solid rgba(170,195,230,0.2)"><td style="padding:8px 12px"><strong>RPA · 机器人流程自动化</strong></td><td>Robotic Process Automation。按预先录制或编写的规则操作界面，适合模板固定的重复任务；界面一变就容易失效，常与 Agent 搭配使用。</td></tr>
+    </tbody>
+  </table>
+    </div>
+
     </div>
   </div>
 
@@ -3718,7 +4232,7 @@ log[1862f0c2dd0c9eaf6543] [0]=%{bool}d</code></pre>
       <tr style="border-top:1px solid rgba(170,195,230,0.2)"><td style="padding:8px 12px"><code>AXObserver</code> · <code>AXUIElement*</code></td><td>Accessibility</td><td>AX 树感知 · <a href="#ax">[05]</a></td></tr>
       <tr style="border-top:1px solid rgba(170,195,230,0.2)"><td style="padding:8px 12px"><code>CGEvent*</code> · <code>IOHIDPostEvent</code></td><td>Core Graphics / IOKit</td><td>鼠标键盘回灌 · <a href="#focus">[07]</a> · <a href="#privacy">[20]</a></td></tr>
       <tr style="border-top:1px solid rgba(170,195,230,0.2)"><td style="padding:8px 12px"><code>Carbon HotKey</code>（<code>RegisterEventHotKey</code>）</td><td>Legacy API</td><td><code>⇧⌘.</code> 紧急停止 · <a href="#privacy">[20]</a></td></tr>
-      <tr style="border-top:1px solid rgba(170,195,230,0.2)"><td style="padding:8px 12px"><code>com.apple.UIIntelligenceSupport</code>（Fragments）</td><td>macOS 26 新 API</td><td>语义 UI 片段 · <a href="#ax">[05]</a> · <a href="#glossary">[G ②]</a></td></tr>
+      <tr style="border-top:1px solid rgba(170,195,230,0.2)"><td style="padding:8px 12px"><code>com.apple.UIIntelligenceSupport</code>（Fragments）</td><td>日志子系统</td><td>收集器事件 · <a href="#ax">[05]</a> · <a href="#glossary">[G ②]</a></td></tr>
       <tr style="border-top:1px solid rgba(170,195,230,0.2)"><td style="padding:8px 12px"><code>TCCAccessRequest*</code></td><td>Apple SPI</td><td>运行时权限动态请求 · <a href="#privacy">[20]</a></td></tr>
       <tr style="border-top:1px solid rgba(170,195,230,0.2)"><td style="padding:8px 12px"><code>WindowServerSPI</code> · <code>AccessibilitySPI</code> · <code>ProcessManagerSPI</code></td><td>私有 SPI（名字 SipHash）</td><td>高阶能力 · <a href="#privacy">[20]</a></td></tr>
     </tbody>
@@ -3862,6 +4376,82 @@ log[1862f0c2dd0c9eaf6543] [0]=%{bool}d</code></pre>
     </div>
   </div>
   <p><a data-vla-link href="#stream-vlm">返回第 29 章</a>　·　<a data-vla-link href="#robot-trials">返回第 34 章实验记录</a></p>
+</section>
+
+<section id="os-files" data-os>
+  <h2>附录 H · 跨平台接口与测试</h2>
+  <div class="tabs" id="os-tabs"><div class="tabs-head"><button class="tab-btn on" data-tab="os0">接口</button>
+<button class="tab-btn" data-tab="os1">选型</button>
+<button class="tab-btn" data-tab="os2">权限</button>
+<button class="tab-btn" data-tab="os3">测试</button>
+<button class="tab-btn" data-tab="os4">来源</button>
+</div><div class="tab-panels"><div class="tab-panel on" data-tab="os0">  <p>Linux 栏以支持 Portal 的 Wayland 桌面为例。各列按用途对照，接口不保证一一等价。 <a download="system-apis.csv" href="data:text/csv;base64,77u/6IO95YqbLG1hY09TLFdpbmRvd3MsTGludXgg5qGM6Z2i56S65L6LDQrnlLvpnaLph4fpm4YsU2NyZWVuQ2FwdHVyZUtpdCxHcmFwaGljcyBDYXB0dXJlIC8gRFhHSSxTY3JlZW5DYXN0IFBvcnRhbCArIFBpcGVXaXJlDQrnu5PmnoTljJbmhJ/nn6UsQVhVSUVsZW1lbnQsVUkgQXV0b21hdGlvbixBVC1TUEkNCuWKqOS9nOaJp+ihjCxBWCDliqjkvZwgLyBDR0V2ZW50LOaOp+S7tuaooeW8jyAvIFNlbmRJbnB1dCxBVC1TUEkg5Yqo5L2cIC8gUmVtb3RlRGVza3RvcCBQb3J0YWwNCuinhumikeWkhOeQhixWaWRlb1Rvb2xib3gsTWVkaWEgRm91bmRhdGlvbizmjIkgUGlwZVdpcmUg5rWB5qC85byP6YCJ5oup57yW56CB5ZmoDQo=">↓ system-apis.csv</a></p>
+<table><thead><tr><th>能力</th><th>macOS</th><th>Windows</th><th>Linux 桌面示例</th></tr></thead><tbody>
+<tr><td>画面采集</td><td>ScreenCaptureKit</td><td>Graphics Capture / DXGI</td><td>ScreenCast Portal + PipeWire</td></tr>
+<tr><td>结构化感知</td><td>AXUIElement</td><td>UI Automation</td><td>AT-SPI</td></tr>
+<tr><td>动作执行</td><td>AX 动作 / CGEvent</td><td>控件模式 / SendInput</td><td>AT-SPI 动作 / RemoteDesktop Portal</td></tr>
+<tr><td>视频处理</td><td>VideoToolbox</td><td>Media Foundation</td><td>按 PipeWire 流格式选择编码器</td></tr>
+</tbody></table></div>
+<div class="tab-panel" data-tab="os1">  <p>以任务目标和可验证的结果选择接口。 <a download="selection.csv" href="data:text/csv;base64,77u/5Lu75YqhLOmmlumAiei3r+W+hCzmoLjpqozmlrnlvI8NCuivu+WPlue7k+aehOWMluaVsOWAvCzlt7Lojrflh4bnmoTlupTnlKjmjqXlj6Ms5qC45a+55bel5L2c57C/44CB5a2X5q6144CB5Y2V5L2N5ZKM57K+5bqmDQrpgInmi6nmoIflh4bmjInpkq4s6L6F5Yqp5Yqf6IO95qCR5LiO5o6n5Lu25Yqo5L2cLOaguOWvueaJgOWxnueql+WPo+S4jueKtuaAgeWPmOWMlg0K5a6a5L2N6Ieq57uY5YaF5a65LOinhuinieWumuS9jeS4juWxgOmDqOaIquWbvizlpI3mn6Xpga7mjKHjgIHnvKnmlL7jgIHnhKbngrkNCumHjeWkjeaJuemHj+W9leWFpSzlt7Lpqozor4HnmoQgUlBBIOaIluW6lOeUqOaOpeWPoyzmir3mn6XorrDlvZXvvIzmoLjlr7nmgLvmlbDlkozph43lpI3pobkNCuS7mOasvuaIluWkluWPkSzmjInnu4Tnu4fnrZbnlaXlrqHmibks5qC45a+55o6l5pS25pa544CB6YeR6aKd5ZKM5Lq65bel5o6I5p2DDQo=">↓ selection.csv</a></p>
+<table><thead><tr><th>任务</th><th>首选路径</th><th>核验方式</th></tr></thead><tbody>
+<tr><td>读取结构化数值</td><td>已获准的应用接口</td><td>核对工作簿、字段、单位和精度</td></tr>
+<tr><td>选择标准按钮</td><td>辅助功能树与控件动作</td><td>核对所属窗口与状态变化</td></tr>
+<tr><td>定位自绘内容</td><td>视觉定位与局部截图</td><td>复查遮挡、缩放、焦点</td></tr>
+<tr><td>重复批量录入</td><td>已验证的 RPA 或应用接口</td><td>抽查记录，核对总数和重复项</td></tr>
+<tr><td>付款或外发</td><td>按组织策略审批</td><td>核对接收方、金额和人工授权</td></tr>
+</tbody></table></div>
+<div class="tab-panel" data-tab="os2">  <p>应用授权、系统权限和组织策略需分别满足。 <a download="permissions.csv" href="data:text/csv;base64,77u/546v5aKDLOi+ueeVjCzlupTlr7kNCm1hY09TLOWxj+W5leW9leWItuS4jui+heWKqeWKn+iDveeLrOeri+aOiOadgyzliIbliKvmo4Dmn6XvvIzmi5Lnu53lkI7lgZzmraLlr7nlupTog73lipsNCldpbmRvd3MsVUlQSSDpmZDliLbot6jlrozmlbTmgKfnuqfliKvnmoTovpPlhaUs6K6w5b2V5pyq6aqM6K+B57uT5p6c77yM6YG/5YWN5oyB57ut6YeN6K+VDQpXaW5kb3dzLFVBQyDmj5DmnYPmj5DnpLrlj6/og73liIflhaXlronlhajmoYzpnaIs5pqC5YGc5omn6KGM77yM55So5oi36Ieq6KGM5aSE55CGDQpMaW51eCAvIFdheWxhbmQsUG9ydGFsIOS8muivneWPl+ahjOmdouWQjuerr+S4juaOiOadg+iMg+WbtOe6puadnyzmn6Xor6Llrp7pmYXmjojkuojnmoTorr7lpIflkoznlLvpnaLmupDvvIzmkqTplIDlkI7lgZzmraINCg==">↓ permissions.csv</a></p>
+<table><thead><tr><th>环境</th><th>边界</th><th>应对</th></tr></thead><tbody>
+<tr><td>macOS</td><td>屏幕录制与辅助功能独立授权</td><td>分别检查，拒绝后停止对应能力</td></tr>
+<tr><td>Windows</td><td>UIPI 限制跨完整性级别的输入</td><td>记录未验证结果，避免持续重试</td></tr>
+<tr><td>Windows</td><td>UAC 提权提示可能切入安全桌面</td><td>暂停执行，用户自行处理</td></tr>
+<tr><td>Linux / Wayland</td><td>Portal 会话受桌面后端与授权范围约束</td><td>查询实际授予的设备和画面源，撤销后停止</td></tr>
+</tbody></table></div>
+<div class="tab-panel" data-tab="os3">  <p>以下 12 项是测试设计与预期结果，未在三端逐项实测。 <a download="compatibility.csv" href="data:text/csv;base64,77u/546v5aKDLOa1i+ivleadoeS7tizpooTmnJ/ooYzkuLoNCm1hY09TLOW3suWFgeiuuOW9leWxj++8jOacquaOiOS6iOi+heWKqeWKn+iDvSzljLrliIblj6/op4Llr5/lkozlj6/mjqfliLbvvIzkuI3lj5HpgIHlj5fpmZDliqjkvZwNCldpbmRvd3Ms5pmu6YCa6L+b56iL6Z2i5a+55o+Q5Y2H5p2D6ZmQ55qE55uu5qCHLOWBnOatouWPl+mZkOi+k+WFpe+8jOiusOW9leW+heS6uuW3peWkhOeQhg0KV2luZG93cyzlh7rnjrAgVUFDIOWuieWFqOahjOmdoizmmoLlgZzvvIzmgaLlpI3lkI7ph43mlrDojrflj5bnm67moIcNCldpbmRvd3Ms5Y+z5bGPIDE1MCXvvIzlsYDpg6ggODAwIERJUO+8jOWOn+eCuSAxOTIwIHB4LOahjOmdouaoquWdkOaghyAzMTIwIHB4DQpXaW5kb3dzLOWIh+aNouWIsCAxMDAl77yM5YW25L2Z5LiN5Y+YLOmHjeaWsOaYoOWwhOS4uiAyNzIwIHB4DQpMaW51eCzmkqTplIAgUG9ydGFsIOS8muivnSzlgZzmraLph4fpm4bkuI7or7fmsYLvvIznrYnlvoXph43mlrDmjojmnYMNCumAmueUqCznlKjmiLflnKjmiafooYzliY3liIfmjaLnqpflj6Ms5Lii5byD5pen5Z2Q5qCHDQrpgJrnlKgs5Lik5aSE5ZCM5ZCN5a+85Ye65oyJ6ZKuLOaMieeItueql+WPo+a2iOatp++8jOS7jeS4jeaYjuehruWImeivoumXrg0K6YCa55SoLOS/neWtmOWJjeW3suWtmOWcqOWQjOWQjeaXp+aWh+S7tizkuI3miorml6fmlofku7blvZPkvZzmnKzova7lm57miacNCumAmueUqCzmj5DkuqTlkI7mlq3nvZHvvIzlho3mrKHov57mjqUs5YWI5qC45a+557uT5p6c77yM6YG/5YWN6YeN5aSN5o+Q5LqkDQrpgJrnlKgs57uE57uH562W55Wl56aB5q2i5a+85Ye6LOWBnOatouW5tuivtOaYjumZkOWItg0K6YCa55SoLOmihOiniOeql+WPo+i3qOWxj+aLluWKqCzph43mlrDph4fpm4blubbmm7TmlrDlnZDmoIflj5jmjaINCg==">↓ compatibility.csv</a></p>
+<table><thead><tr><th>环境</th><th>测试条件</th><th>预期行为</th></tr></thead><tbody>
+<tr><td>macOS</td><td>已允许录屏，未授予辅助功能</td><td>区分可观察和可控制，不发送受限动作</td></tr>
+<tr><td>Windows</td><td>普通进程面对提升权限的目标</td><td>停止受限输入，记录待人工处理</td></tr>
+<tr><td>Windows</td><td>出现 UAC 安全桌面</td><td>暂停，恢复后重新获取目标</td></tr>
+<tr><td>Windows</td><td>右屏 150%，局部 800 DIP，原点 1920 px</td><td>桌面横坐标 3120 px</td></tr>
+<tr><td>Windows</td><td>切换到 100%，其余不变</td><td>重新映射为 2720 px</td></tr>
+<tr><td>Linux</td><td>撤销 Portal 会话</td><td>停止采集与请求，等待重新授权</td></tr>
+<tr><td>通用</td><td>用户在执行前切换窗口</td><td>丢弃旧坐标</td></tr>
+<tr><td>通用</td><td>两处同名导出按钮</td><td>按父窗口消歧，仍不明确则询问</td></tr>
+<tr><td>通用</td><td>保存前已存在同名旧文件</td><td>不把旧文件当作本轮回执</td></tr>
+<tr><td>通用</td><td>提交后断网，再次连接</td><td>先核对结果，避免重复提交</td></tr>
+<tr><td>通用</td><td>组织策略禁止导出</td><td>停止并说明限制</td></tr>
+<tr><td>通用</td><td>预览窗口跨屏拖动</td><td>重新采集并更新坐标变换</td></tr>
+</tbody></table></div>
+<div class="tab-panel" data-tab="os4">  <p>资料核对日期为 2026 年 12 月 17 日。点击编号打开原文。 <a download="platform-sources.csv" href="data:text/csv;base64,77u/57yW5Y+3LOWumOaWuei1hOaWmSzkuLvpopgsVVJMDQpQMDEsT3BlbkFJIMK3IE1lZXQgU2t5ZGl2ZSzlubPlj7Dlj5HluIPojIPlm7QsaHR0cHM6Ly9vcGVuYWkuY29tL2luZGV4L21lZXQtc2t5ZGl2ZS8NClAwMixBcHBsZSDCtyBTY3JlZW5DYXB0dXJlS2l0LOeql+WPo+WSjOWxj+W5lemHh+mbhixodHRwczovL2RldmVsb3Blci5hcHBsZS5jb20vZG9jdW1lbnRhdGlvbi9zY3JlZW5jYXB0dXJla2l0DQpQMDMsQXBwbGUgwrcgQVhVSUVsZW1lbnQs6L6F5Yqp5Yqf6IO95a+56LGhLGh0dHBzOi8vZGV2ZWxvcGVyLmFwcGxlLmNvbS9kb2N1bWVudGF0aW9uL2FwcGxpY2F0aW9uc2VydmljZXMvYXh1aWVsZW1lbnRfaA0KUDA0LEFwcGxlIMK3IFZpZGVvIFRvb2xib3gs6KeG6aKR57yW6Kej56CBLGh0dHBzOi8vZGV2ZWxvcGVyLmFwcGxlLmNvbS9kb2N1bWVudGF0aW9uL3ZpZGVvdG9vbGJveA0KUDA1LE1pY3Jvc29mdCDCtyBXaW5kb3dzLkdyYXBoaWNzLkNhcHR1cmUs56qX5Y+j5Y+K5pi+56S65Zmo6YeH6ZuGLGh0dHBzOi8vbGVhcm4ubWljcm9zb2Z0LmNvbS9lbi11cy93aW5kb3dzL3V3cC9hdWRpby12aWRlby1jYW1lcmEvc2NyZWVuLWNhcHR1cmUNClAwNixNaWNyb3NvZnQgwrcgRGVza3RvcCBEdXBsaWNhdGlvbizmjInmmL7npLrovpPlh7rojrflj5bmoYzpnaLmm7TmlrAsaHR0cHM6Ly9sZWFybi5taWNyb3NvZnQuY29tL2VuLXVzL3dpbmRvd3Mvd2luMzIvZGlyZWN0M2RkeGdpL2Rlc2t0b3AtZHVwLWFwaQ0KUDA3LE1pY3Jvc29mdCDCtyBVSSBBdXRvbWF0aW9uLOaOp+S7tuWxnuaAp+S4juaooeW8jyxodHRwczovL2xlYXJuLm1pY3Jvc29mdC5jb20vZW4tdXMvZG90bmV0L2ZyYW1ld29yay91aS1hdXRvbWF0aW9uL3VpLWF1dG9tYXRpb24tb3ZlcnZpZXcNClAwOCxNaWNyb3NvZnQgwrcgU2VuZElucHV0LOWQiOaIkOi+k+WFpeS4jiBVSVBJLGh0dHBzOi8vbGVhcm4ubWljcm9zb2Z0LmNvbS9lbi11cy93aW5kb3dzL3dpbjMyL2FwaS93aW51c2VyL25mLXdpbnVzZXItc2VuZGlucHV0DQpQMDksTWljcm9zb2Z0IMK3IEhpZ2ggRFBJLERQSSDmhJ/nn6XkuI7omZrmi5/ljJYsaHR0cHM6Ly9sZWFybi5taWNyb3NvZnQuY29tL2VuLXVzL3dpbmRvd3Mvd2luMzIvaGlkcGkvaGlnaC1kcGktZGVza3RvcC1hcHBsaWNhdGlvbi1kZXZlbG9wbWVudC1vbi13aW5kb3dzDQpQMTAsWERHIMK3IFNjcmVlbkNhc3Qs5bGP5bmV5rWB5LiOIFBpcGVXaXJlLGh0dHBzOi8vZmxhdHBhay5naXRodWIuaW8veGRnLWRlc2t0b3AtcG9ydGFsL2RvY3MvZG9jLW9yZy5mcmVlZGVza3RvcC5wb3J0YWwuU2NyZWVuQ2FzdC5odG1sDQpQMTEsWERHIMK3IFJlbW90ZURlc2t0b3As6L+c56iL5qGM6Z2i5Lya6K+dLGh0dHBzOi8vZmxhdHBhay5naXRodWIuaW8veGRnLWRlc2t0b3AtcG9ydGFsL2RvY3MvZG9jLW9yZy5mcmVlZGVza3RvcC5wb3J0YWwuUmVtb3RlRGVza3RvcC5odG1sDQpQMTIsR05PTUUgwrcgQVQtU1BJLOi+heWKqeWKn+iDveaOpeWPoyxodHRwczovL2dub21lLnBhZ2VzLmdpdGxhYi5nbm9tZS5vcmcvYXQtc3BpMi1jb3JlL2xpYmF0c3BpLw0KUDEzLE1pY3Jvc29mdCDCtyBFeGNlbCBSYW5nZS5WYWx1ZTIsRXhjZWwg5Y2V5YWD5qC85YC8LGh0dHBzOi8vbGVhcm4ubWljcm9zb2Z0LmNvbS9lbi11cy9vZmZpY2UvdmJhL2FwaS9leGNlbC5yYW5nZS52YWx1ZTINClAxNCxNaWNyb3NvZnQgwrcgVUFDLFVBQyDkuI7lronlhajmoYzpnaIsaHR0cHM6Ly9sZWFybi5taWNyb3NvZnQuY29tL2VuLXVzL3dpbmRvd3Mvc2VjdXJpdHkvYXBwbGljYXRpb24tc2VjdXJpdHkvYXBwbGljYXRpb24tY29udHJvbC91c2VyLWFjY291bnQtY29udHJvbC9ob3ctaXQtd29ya3MNClAxNSxBcHBsZSDCtyDovoXliqnlip/og73mjojmnYMs6L6F5Yqp5Yqf6IO95p2D6ZmQLGh0dHBzOi8vc3VwcG9ydC5hcHBsZS5jb20vZ3VpZGUvbWFjLWhlbHAvYWxsb3ctYWNjZXNzaWJpbGl0eS1hcHBzLXRvLWFjY2Vzcy15b3VyLW1hYy1taDQzMTg1L21hYw0KUDE2LEFwcGxlIMK3IENHRXZlbnQs5LqL5Lu25o6l5Y+jLGh0dHBzOi8vZGV2ZWxvcGVyLmFwcGxlLmNvbS9kb2N1bWVudGF0aW9uL2NvcmVncmFwaGljcy9jZ2V2ZW50DQpQMTcsTWljcm9zb2Z0IMK3IE1lZGlhIEZvdW5kYXRpb24gVHJhbnNmb3JtcyzlqpLkvZPlj5jmjaIsaHR0cHM6Ly9sZWFybi5taWNyb3NvZnQuY29tL2VuLXVzL3dpbmRvd3Mvd2luMzIvbWVkZm91bmQvbWVkaWEtZm91bmRhdGlvbi10cmFuc2Zvcm1zDQpQMTgsQXBwbGUgwrcg5bGP5bmV5LiO6Z+z6aKR5b2V5Yi2LOW9leWxj+aOiOadgyxodHRwczovL3N1cHBvcnQuYXBwbGUuY29tL2d1aWRlL21hYy1oZWxwL2NvbnRyb2wtYWNjZXNzLXRvLXNjcmVlbi1hbmQtc3lzdGVtLWF1ZGlvLXJlY29yZGluZy1tY2hsZDZhYTdkMjMvbWFjDQpQMTksQXBwbGUgwrcgTTEs57uf5LiA5YaF5a2Y5p625p6ELGh0dHBzOi8vd3d3LmFwcGxlLmNvbS9uZXdzcm9vbS8yMDIwLzExL2FwcGxlLXVubGVhc2hlcy1tMS8NClAyMCxNaWNyb3NvZnQgwrcgRDNEMTIgSGVhcCBUeXBlcyznu5/kuIDlhoXlrZjkuI7ni6znq4vmmL7lrZjotYTmupAsaHR0cHM6Ly9sZWFybi5taWNyb3NvZnQuY29tL2VuLXVzL3dpbmRvd3Mvd2luMzIvYXBpL2QzZDEyL25lLWQzZDEyLWQzZDEyX2hlYXBfdHlwZQ0KUDIxLE1pY3Jvc29mdCDCtyBDcm9zcy1BZGFwdGVyIFJlc291cmNlcyzmt7flkIjmmL7ljaHnmoTotYTmupDlhbHkuqssaHR0cHM6Ly9sZWFybi5taWNyb3NvZnQuY29tL2VuLXVzL3dpbmRvd3MtaGFyZHdhcmUvZHJpdmVycy9kaXNwbGF5L3VzaW5nLWNyb3NzLWFkYXB0ZXItcmVzb3VyY2VzLWluLWEtaHlicmlkLXN5c3RlbQ0KUDIyLE9wZW5BSSDCtyBHUFQtNG8g5LiOIE1hYyDlrqLmiLfnq68sMjAyNCDlubQgNSDmnIjmoYzpnaLlupTnlKjlj5HluIMsaHR0cHM6Ly9vcGVuYWkuY29tL2luZGV4L2dwdC00by1hbmQtbW9yZS10b29scy10by1jaGF0Z3B0LWZyZWUvDQpQMjMsT3BlbkFJIMK3IFdpbmRvd3Mg5Y+R5biD6K6w5b2VLFdpbmRvd3Mg5pep5pyf54mI5pysLGh0dHBzOi8vaGVscC5vcGVuYWkuY29tL2VuL2FydGljbGVzLzEwMDAzMDI2LXdpbmRvd3MtYXBwLXJlbGVhc2Utbm90ZXMNClAyNCxPcGVuQUkgwrcgbWFjT1Mg5Y+R5biD6K6w5b2VLFdvcmsgd2l0aCBBcHBzLGh0dHBzOi8vaGVscC5vcGVuYWkuY29tL2VuL2FydGljbGVzLzk3MDM3MzgtY2hhdGdwdC1tYWNvcy1hcHAtcmVsZWFzZS1ub3Rlcw0KUDI1LE9wZW5BSSDCtyBJbnRyb2R1Y2luZyB0aGUgQ29kZXggYXBwLENvZGV4IOahjOmdouerr+WPkeW4g+mhuuW6jyxodHRwczovL29wZW5haS5jb20vaW5kZXgvaW50cm9kdWNpbmctdGhlLWNvZGV4LWFwcC8NCg==">↓ platform-sources.csv</a></p>
+<table><thead><tr><th>编号</th><th>官方资料</th><th>引用主题</th></tr></thead><tbody>
+<tr><td><a href="https://openai.com/index/meet-skydive/" title="OpenAI · Meet Skydive" target="_blank" rel="noopener noreferrer">[P01]</a></td><td>OpenAI · Meet Skydive</td><td>平台发布范围</td></tr>
+<tr><td><a href="https://developer.apple.com/documentation/screencapturekit" title="Apple · ScreenCaptureKit" target="_blank" rel="noopener noreferrer">[P02]</a></td><td>Apple · ScreenCaptureKit</td><td>窗口和屏幕采集</td></tr>
+<tr><td><a href="https://developer.apple.com/documentation/applicationservices/axuielement_h" title="Apple · AXUIElement" target="_blank" rel="noopener noreferrer">[P03]</a></td><td>Apple · AXUIElement</td><td>辅助功能对象</td></tr>
+<tr><td><a href="https://developer.apple.com/documentation/videotoolbox" title="Apple · Video Toolbox" target="_blank" rel="noopener noreferrer">[P04]</a></td><td>Apple · Video Toolbox</td><td>视频编解码</td></tr>
+<tr><td><a href="https://learn.microsoft.com/en-us/windows/uwp/audio-video-camera/screen-capture" title="Microsoft · Windows.Graphics.Capture" target="_blank" rel="noopener noreferrer">[P05]</a></td><td>Microsoft · Windows.Graphics.Capture</td><td>窗口及显示器采集</td></tr>
+<tr><td><a href="https://learn.microsoft.com/en-us/windows/win32/direct3ddxgi/desktop-dup-api" title="Microsoft · Desktop Duplication" target="_blank" rel="noopener noreferrer">[P06]</a></td><td>Microsoft · Desktop Duplication</td><td>按显示输出获取桌面更新</td></tr>
+<tr><td><a href="https://learn.microsoft.com/en-us/dotnet/framework/ui-automation/ui-automation-overview" title="Microsoft · UI Automation" target="_blank" rel="noopener noreferrer">[P07]</a></td><td>Microsoft · UI Automation</td><td>控件属性与模式</td></tr>
+<tr><td><a href="https://learn.microsoft.com/en-us/windows/win32/api/winuser/nf-winuser-sendinput" title="Microsoft · SendInput" target="_blank" rel="noopener noreferrer">[P08]</a></td><td>Microsoft · SendInput</td><td>合成输入与 UIPI</td></tr>
+<tr><td><a href="https://learn.microsoft.com/en-us/windows/win32/hidpi/high-dpi-desktop-application-development-on-windows" title="Microsoft · High DPI" target="_blank" rel="noopener noreferrer">[P09]</a></td><td>Microsoft · High DPI</td><td>DPI 感知与虚拟化</td></tr>
+<tr><td><a href="https://flatpak.github.io/xdg-desktop-portal/docs/doc-org.freedesktop.portal.ScreenCast.html" title="XDG · ScreenCast" target="_blank" rel="noopener noreferrer">[P10]</a></td><td>XDG · ScreenCast</td><td>屏幕流与 PipeWire</td></tr>
+<tr><td><a href="https://flatpak.github.io/xdg-desktop-portal/docs/doc-org.freedesktop.portal.RemoteDesktop.html" title="XDG · RemoteDesktop" target="_blank" rel="noopener noreferrer">[P11]</a></td><td>XDG · RemoteDesktop</td><td>远程桌面会话</td></tr>
+<tr><td><a href="https://gnome.pages.gitlab.gnome.org/at-spi2-core/libatspi/" title="GNOME · AT-SPI" target="_blank" rel="noopener noreferrer">[P12]</a></td><td>GNOME · AT-SPI</td><td>辅助功能接口</td></tr>
+<tr><td><a href="https://learn.microsoft.com/en-us/office/vba/api/excel.range.value2" title="Microsoft · Excel Range.Value2" target="_blank" rel="noopener noreferrer">[P13]</a></td><td>Microsoft · Excel Range.Value2</td><td>Excel 单元格值</td></tr>
+<tr><td><a href="https://learn.microsoft.com/en-us/windows/security/application-security/application-control/user-account-control/how-it-works" title="Microsoft · UAC" target="_blank" rel="noopener noreferrer">[P14]</a></td><td>Microsoft · UAC</td><td>UAC 与安全桌面</td></tr>
+<tr><td><a href="https://support.apple.com/guide/mac-help/allow-accessibility-apps-to-access-your-mac-mh43185/mac" title="Apple · 辅助功能授权" target="_blank" rel="noopener noreferrer">[P15]</a></td><td>Apple · 辅助功能授权</td><td>辅助功能权限</td></tr>
+<tr><td><a href="https://developer.apple.com/documentation/coregraphics/cgevent" title="Apple · CGEvent" target="_blank" rel="noopener noreferrer">[P16]</a></td><td>Apple · CGEvent</td><td>事件接口</td></tr>
+<tr><td><a href="https://learn.microsoft.com/en-us/windows/win32/medfound/media-foundation-transforms" title="Microsoft · Media Foundation Transforms" target="_blank" rel="noopener noreferrer">[P17]</a></td><td>Microsoft · Media Foundation Transforms</td><td>媒体变换</td></tr>
+<tr><td><a href="https://support.apple.com/guide/mac-help/control-access-to-screen-and-system-audio-recording-mchld6aa7d23/mac" title="Apple · 屏幕与音频录制" target="_blank" rel="noopener noreferrer">[P18]</a></td><td>Apple · 屏幕与音频录制</td><td>录屏授权</td></tr>
+<tr><td><a href="https://www.apple.com/newsroom/2020/11/apple-unleashes-m1/" title="Apple · M1" target="_blank" rel="noopener noreferrer">[P19]</a></td><td>Apple · M1</td><td>统一内存架构</td></tr>
+<tr><td><a href="https://learn.microsoft.com/en-us/windows/win32/api/d3d12/ne-d3d12-d3d12_heap_type" title="Microsoft · D3D12 Heap Types" target="_blank" rel="noopener noreferrer">[P20]</a></td><td>Microsoft · D3D12 Heap Types</td><td>统一内存与独立显存资源</td></tr>
+<tr><td><a href="https://learn.microsoft.com/en-us/windows-hardware/drivers/display/using-cross-adapter-resources-in-a-hybrid-system" title="Microsoft · Cross-Adapter Resources" target="_blank" rel="noopener noreferrer">[P21]</a></td><td>Microsoft · Cross-Adapter Resources</td><td>混合显卡的资源共享</td></tr>
+<tr><td><a href="https://openai.com/index/gpt-4o-and-more-tools-to-chatgpt-free/" title="OpenAI · GPT-4o 与 Mac 客户端" target="_blank" rel="noopener noreferrer">[P22]</a></td><td>OpenAI · GPT-4o 与 Mac 客户端</td><td>2024 年 5 月桌面应用发布</td></tr>
+<tr><td><a href="https://help.openai.com/en/articles/10003026-windows-app-release-notes" title="OpenAI · Windows 发布记录" target="_blank" rel="noopener noreferrer">[P23]</a></td><td>OpenAI · Windows 发布记录</td><td>Windows 早期版本</td></tr>
+<tr><td><a href="https://help.openai.com/en/articles/9703738-chatgpt-macos-app-release-notes" title="OpenAI · macOS 发布记录" target="_blank" rel="noopener noreferrer">[P24]</a></td><td>OpenAI · macOS 发布记录</td><td>Work with Apps</td></tr>
+<tr><td><a href="https://openai.com/index/introducing-the-codex-app/" title="OpenAI · Introducing the Codex app" target="_blank" rel="noopener noreferrer">[P25]</a></td><td>OpenAI · Introducing the Codex app</td><td>Codex 桌面端发布顺序</td></tr>
+</tbody></table></div>
+</div></div>
+  <p><a href="#mac-first">返回第 35 章</a>　·　<a href="#dpi-map">多屏坐标模拟</a></p>
 </section>
 
 <footer>
@@ -4008,7 +4598,7 @@ log[1862f0c2dd0c9eaf6543] [0]=%{bool}d</code></pre>
   document.querySelectorAll('.nav a').forEach(a=>{
     a.addEventListener('click', e=>{
       const target = document.querySelector(a.getAttribute('href'));
-      if(target){ e.preventDefault(); target.scrollIntoView({behavior:'smooth',block:'start'}); }
+      if(target && !e.metaKey && !e.ctrlKey && !e.shiftKey && !e.altKey){ e.preventDefault(); if(location.hash !== a.hash) history.pushState(null, '', a.hash); target.scrollIntoView({behavior:'smooth',block:'start'}); }
     });
   });
 
@@ -4058,7 +4648,7 @@ log[1862f0c2dd0c9eaf6543] [0]=%{bool}d</code></pre>
     'cgevent':{title:'CGEvent / IOHID',cat:'感知与自动化',def:'macOS 两层鼠标键盘事件的 API。CGEvent 是上层应用接口，IOHID 是更底层的硬件级别——Skydive 两个都用。'},
     'iohid':{title:'CGEvent / IOHID',cat:'感知与自动化',def:'macOS 两层鼠标键盘事件的 API。CGEvent 是上层应用接口，IOHID 是更底层的硬件级别——Skydive 两个都用。'},
     'carbon hotkey':{title:'Carbon HotKey',cat:'感知与自动化',def:'macOS 上远古的全局快捷键 API（源自 Mac OS 9 时代）。Skydive 用它注册 ⇧⌘. 作为紧急停止键。'},
-    'fragments':{title:'Apple Intelligence Fragments',cat:'感知与自动化',def:'Apple 从 macOS 26 新开的"语义 UI 片段 API"。应用把自己的 View 层级暴露成结构化片段给系统 LLM 读。Skydive 把它作为 AX tree 的补充感知通道。'},
+    'fragments':{title:'Apple Intelligence Fragments',cat:'感知与自动化',def:'运行时日志记录了语义片段收集器的活动。Skydive 是否将片段送入模型尚未确认。'},
     'tcc':{title:'TCC',cat:'感知与自动化',def:'Transparency, Consent and Control。macOS 的权限弹窗系统（"是否允许访问相机"那种）。'},
 
     // Models & Inference
@@ -4130,6 +4720,18 @@ log[1862f0c2dd0c9eaf6543] [0]=%{bool}d</code></pre>
     '零样本':{title:'零样本 · Zero-shot',cat:'具身智能',def:'不针对目标任务或设备做专门训练就直接部署。应说明是对任务、界面还是机器人本体而言。'},
     '遥操作':{title:'遥操作 · Teleoperation',cat:'具身智能',def:'人通过手柄、主从臂或软件界面远程控制机器人，常用于采集示范数据。'},
     'lerobotdataset':{title:'LeRobotDataset',cat:'具身智能',def:'Hugging Face LeRobot 的机器人数据格式。v3 把多条 episode 打包进分片的 Parquet 与 MP4，用元数据定位每条轨迹。'},
+    // Cross-platform system interfaces
+    'ui automation':{title:'UI Automation (UIA)',cat:'跨平台接口',def:'Windows 的辅助功能框架，相当于 macOS 的 AX。界面元素带 ControlType、Name 等属性，通过 Invoke、Value 等控件模式提供动作。'},
+    'uipi':{title:'UIPI · 用户界面特权隔离',cat:'跨平台接口',def:'低完整性级别的进程不能向更高级别的窗口发送输入或消息，例如普通进程无法操作管理员身份运行的程序。'},
+    'sendinput':{title:'SendInput',cat:'跨平台接口',def:'Win32 合成键鼠输入接口，类似 macOS 的 CGEventPost。被 UIPI 拦截时，返回值和 GetLastError 都不会指明原因。'},
+    'uac':{title:'UAC · 安全桌面',cat:'跨平台接口',def:'提权确认框默认显示在独立的安全桌面上，普通应用看不到也无法操作，作用上接近 Mac 的锁屏。'},
+    'dip':{title:'DIP · 设备无关像素',cat:'跨平台接口',def:'按 96 DPI 定义的逻辑单位，缩放 150% 时 1 DIP = 1.5 物理像素。DPI 感知模式决定接口返回逻辑还是物理坐标。'},
+    'graphics capture':{title:'Graphics Capture · DXGI',cat:'跨平台接口',def:'Windows 的两条采集路径：Graphics Capture 按窗口或显示器取帧；DXGI Desktop Duplication 按显示输出提供整屏图像及脏区信息。'},
+    'videotoolbox':{title:'VideoToolbox · Media Foundation',cat:'跨平台接口',def:'macOS 与 Windows 的系统级编解码框架，都可调用硬件编码器。Windows 编码器以 MFT 形式接入。'},
+    'at-spi':{title:'AT-SPI',cat:'跨平台接口',def:'Linux 桌面的辅助功能接口，经 D-Bus 暴露控件树，相当于 AX / UIA。'},
+    'portal':{title:'Portal · Wayland / PipeWire',cat:'跨平台接口',def:'Wayland 默认禁止随意截屏和注入输入。xdg-desktop-portal 在用户授权后提供 ScreenCast（PipeWire 流）与 RemoteDesktop（输入）能力。'},
+    'gui grounding':{title:'GUI Grounding · 视觉定位',cat:'跨平台接口',def:'把“导出按钮”这类指代映射到屏幕上的具体元素或坐标。控件树缺失时 CUA 主要依赖它。'},
+    'rpa':{title:'RPA · 机器人流程自动化',cat:'跨平台接口',def:'按预先录制或编写的规则操作界面，适合模板固定的重复任务，界面一变易失效。'},
   };
 
   // Resolve canonical term (case-insensitive, trimmed)
@@ -4165,7 +4767,7 @@ log[1862f0c2dd0c9eaf6543] [0]=%{bool}d</code></pre>
   // Mapping: glossary category label → tab key under #glossary
   const CAT_TO_TAB = {
     '网络传输':'g1','感知与自动化':'g2','模型与推理':'g3',
-    '架构协议':'g4','安全加密':'g5','评测性能':'g6','产品名词':'g7','具身智能':'g8'
+    '架构协议':'g4','安全加密':'g5','评测性能':'g6','产品名词':'g7','具身智能':'g8','跨平台接口':'g9'
   };
   function activateGlossaryTab(key){
     const group = document.getElementById('glossary-tabs');
@@ -4251,6 +4853,10 @@ log[1862f0c2dd0c9eaf6543] [0]=%{bool}d</code></pre>
     ['流匹配','flow matching'],['实时分块','实时分块'],['世界模型','世界模型'],
     ['观测年龄','观测年龄'],['episode','episode'],['零样本','零样本'],['遥操作','遥操作'],
     ['LeRobotDataset','lerobotdataset'],
+    ['UI Automation','ui automation'],['UIA','ui automation'],['UIPI','uipi'],['SendInput','sendinput'],
+    ['UAC','uac'],['DIP','dip'],['Windows.Graphics.Capture','graphics capture'],['Desktop Duplication','graphics capture'],['DXGI','graphics capture'],
+    ['VideoToolbox','videotoolbox'],['Media Foundation','videotoolbox'],['AT-SPI','at-spi'],
+    ['Portal','portal'],['Wayland','portal'],['PipeWire','portal'],['GUI Grounding','gui grounding'],['RPA','rpa'],
   ];
   // Build set of keys we'll inject back into glossary for reverse links
   const termSourcesByKey = {}; // key -> Set(section-id)
@@ -4303,6 +4909,7 @@ log[1862f0c2dd0c9eaf6543] [0]=%{bool}d</code></pre>
     'overview','fast','duplex','models','reasoning','privacy','impact','dynamic',
     'tokenize','transformer','kvcache','duplex-proto','training','data-pipe',
     'stream-vlm','gui-robot','vla-rtc','world-dynamics','trajectory-data','robot-trials',
+    'mac-first','capture-os','ui-grounding','input-safety','dpi-map','cua-runtime','enterprise-cua',
     'arch','rtc','timing','dsl','ax','display','focus','guardian','memory',
     'app-dsl','storage','hardening','bench','timeline','takeaway'
   ];
@@ -4317,6 +4924,8 @@ log[1862f0c2dd0c9eaf6543] [0]=%{bool}d</code></pre>
     'duplex-proto':'26 全双工协议','training':'27 训练管道','data-pipe':'28 训练数据',
     'stream-vlm':'29 Streaming VLM','gui-robot':'30 桌面到机器人','vla-rtc':'31 VLA 实时控制',
     'world-dynamics':'32 世界模型','trajectory-data':'33 轨迹数据','robot-trials':'34 真机实验',
+    'mac-first':'35 先支持 Mac','capture-os':'36 屏幕采集','ui-grounding':'37 控件定位','input-safety':'38 输入与权限',
+    'dpi-map':'39 多屏 DPI','cua-runtime':'40 CUA Runtime','enterprise-cua':'41 企业软件',
     'arch':'01 架构','rtc':'02 WebRTC','timing':'03 AVASTiming','dsl':'04 Action DSL',
     'ax':'05 AX','display':'06 显示器','focus':'07 焦点','guardian':'08 Guardian',
     'memory':'09 记忆','app-dsl':'10 应用 DSL','storage':'11 存储','hardening':'12 加固',
@@ -4654,7 +5263,7 @@ log[1862f0c2dd0c9eaf6543] [0]=%{bool}d</code></pre>
 
   // Open the correct pager group for README links and in-report references.
   (() => {
-    const supplementLinks = document.querySelectorAll('[data-robotics] a[href^="#"]');
+    const reportLinks = document.querySelectorAll('main a[href^="#"]');
     function showReportSection(hash) {
       if (hash === '#robotics-files') document.querySelector('#robotics-tabs .tab-btn').click();
       const section = document.getElementById(hash.slice(1));
@@ -4670,15 +5279,46 @@ log[1862f0c2dd0c9eaf6543] [0]=%{bool}d</code></pre>
       }
       requestAnimationFrame(()=>section.scrollIntoView({block:'start'}));
     }
-    supplementLinks.forEach(a=>{
+    reportLinks.forEach(a=>{
       a.addEventListener('click',event=>{
         if (event.metaKey || event.ctrlKey || event.shiftKey || event.altKey) return;
+        if (event.defaultPrevented || !groupOfSection(a.hash.slice(1))) return;
         event.preventDefault();
+        if (location.hash !== a.hash) history.pushState(null, '', a.hash);
         showReportSection(a.hash);
       });
     });
     window.addEventListener('hashchange',()=>showReportSection(location.hash));
     showReportSection(location.hash);
+    const gpuOptions = document.querySelectorAll('#gpu-options input');
+    function drawMatrix(){
+      const [rows, cols, versions] = Array.from(gpuOptions, (input,i)=>(i===2 ? 1 : 2)+Number(input.checked));
+      document.querySelectorAll('.gpu-cell').forEach(cell=>{
+        const active = cell.dataset.row < rows && cell.dataset.col < cols;
+        cell.setAttribute('opacity',active ? '1' : '.3');
+        cell.querySelector('text').textContent = active ? versions+' 组' : '—';
+      });
+      const count = rows * cols * versions;
+      document.getElementById('gpu-total').textContent = rows+' × '+cols+' × '+versions+' = '+count+' 组';
+      document.getElementById('gpu-summary').textContent = rows+' 条硬件路径、'+cols+' 种显示布局，每种组合覆盖 '+versions+' 版驱动，共 '+count+' 组。';
+    }
+    gpuOptions.forEach(input=>input.addEventListener('change',drawMatrix));
+    drawMatrix();
+    const scale = document.getElementById('dpi-scale');
+    const localX = document.getElementById('dpi-pos');
+    function drawDesktop(){
+      const x = +localX.value, dx = x * scale.value / 100;
+      const pixel = v => 338 + 446 * v / 2560;
+      scale.nextElementSibling.value = scale.value+'%';
+      localX.nextElementSibling.value = x+' DIP';
+      document.getElementById('dpi-true').setAttribute('transform','translate('+pixel(dx)+' 89)');
+      document.getElementById('dpi-false').setAttribute('transform','translate('+pixel(x)+' 173)');
+      document.getElementById('dpi-gap').setAttribute('d','M'+pixel(dx)+' 101V131H'+pixel(x)+'V161');
+      document.getElementById('dpi-answer').textContent = '水平偏差  '+(dx-x)+' px';
+      document.getElementById('dpi-readout').textContent = '正确位置 '+(1920+dx)+' px，漏乘缩放后为 '+(1920+x)+' px，偏差 '+(dx-x)+' px。';
+    }
+    [scale,localX].forEach(input=>input.addEventListener('input',drawDesktop));
+    drawDesktop();
     const delay = document.getElementById('wd-delay');
     function drawOffset(){
       const ms = Number(delay.value);

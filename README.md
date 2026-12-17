@@ -1,10 +1,12 @@
 # GPT Skydive 技术拆解
 
-[在线阅读](https://dreamer-35.github.io/dream-gpt/) · 34 章 · 30 张图表 · 3 份附录
+[在线阅读](https://dreamer-35.github.io/dream-gpt/) · 41 章 · 39 张图表 · 4 份附录
 
 在 Mac 上，Skydive 可以通过辅助功能树（AX）定位按钮，也可以按屏幕坐标点击。两次点击之间，窗口可能已经移位，用户也可能接管鼠标。
 
-报告结合 macOS 客户端的协议字段和运行日志，追踪画面采集、指令下发和执行回执。第 29–34 章沿着这条线索，讨论持续视觉感知、机器人控制和真机实验。涉及模型内部结构和训练流程的推测在文中单独标注。
+报告结合 macOS 客户端的协议字段和运行日志，追踪画面采集、指令下发和执行回执。第 29–34 章沿着这条线索，讨论持续视觉感知、机器人控制和真机实验。第 35–41 章以导出报表为例，比较 macOS、Windows 和 Linux 的屏幕采集、控件定位与操作权限。
+
+涉及模型内部结构和训练流程的推测在文中单独标注。
 
 ## 报告目录
 
@@ -49,6 +51,19 @@
 - [32　世界模型与物理时序推理](https://dreamer-35.github.io/dream-gpt/#world-dynamics)
 - [33　多模态交互轨迹与数据基础设施](https://dreamer-35.github.io/dream-gpt/#trajectory-data)
 - [34　机器人实验、失败案例与技术争议](https://dreamer-35.github.io/dream-gpt/#robot-trials)
+
+</details>
+
+<details>
+<summary><strong>跨平台 CUA 与操作系统</strong>　35–41</summary>
+
+- [35　为什么 Skydive 优先支持 macOS](https://dreamer-35.github.io/dream-gpt/#mac-first)
+- [36　屏幕采集、图形系统与硬件编码](https://dreamer-35.github.io/dream-gpt/#capture-os)
+- [37　Accessibility、UI Automation 与 GUI Grounding](https://dreamer-35.github.io/dream-gpt/#ui-grounding)
+- [38　输入注入、焦点管理与权限隔离](https://dreamer-35.github.io/dream-gpt/#input-safety)
+- [39　多显示器、DPI 与坐标映射](https://dreamer-35.github.io/dream-gpt/#dpi-map)
+- [40　跨平台 CUA Runtime 架构设计](https://dreamer-35.github.io/dream-gpt/#cua-runtime)
+- [41　Windows 企业软件、RPA 与 Agent](https://dreamer-35.github.io/dream-gpt/#enterprise-cua)
 
 </details>
 
@@ -98,11 +113,12 @@
 </details>
 
 <details>
-<summary><strong>附录</strong>　G、E、F</summary>
+<summary><strong>附录</strong>　G、E、F、H</summary>
 
 - [G　术语词典](https://dreamer-35.github.io/dream-gpt/#glossary)
 - [E　Mac 客户端二进制证据索引](https://dreamer-35.github.io/dream-gpt/#evidence)
 - [F　VLM、VLA 与具身智能资料及数据文件](https://dreamer-35.github.io/dream-gpt/#robotics-files)
+- [H　跨平台接口、技术选型、权限与兼容性测试](https://dreamer-35.github.io/dream-gpt/#os-files)
 
 </details>
 
